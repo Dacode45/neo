@@ -1,0 +1,105 @@
+# Builds "NEO Mia", this fork's own copy of NEO Pocket for iPad and iPhone.
+# Lives on the mia branch only; main stays the same as hughhowey/neo.
+#
+#   simulator   always: compiles the app, opens it on an iPad simulator and
+#               keeps a screenshot. Needs no secrets.
+#   testflight  once the repo variable TESTFLIGHT is "on": signs and uploads.
+#               Secrets: ASC_ISSUER_ID, ASC_KEY_ID, ASC_PRIVATE_KEY (the .p8's
+#               text), IOS_CERT_KEY (the distribution certificate's RSA key).
+#
+# The app's own IDs are written in at build time, so the Xcode project never
+# differs from upstream's.
+
+name: Build NEO Mia
+
+on:
+  push:
+    branches: [mia]
+    paths-ignore: ['**/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neo-mia
+  cancel-in-progress: true
+
+env:
+  BUNDLE_ID: dev.dacode.neo
+  TEAM_ID: 92NGHT5RTY
+  APP_NAME: NEO Mia
+  BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assemble the app
+        run: bash scripts/neo-mia-ios.sh
+      - name: Build for the simulator
+        run: |
+          xcodebuild -version
+          xcodebuild -project pocket/ios/App/App.xcodeproj -scheme App \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build
+      - name: Open it on an iPad
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPad' | grep -oE '[0-9A-F-]{36}')
+          test -n "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/dd/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          sleep 30
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/ipad.png"
+          # still running? (launch succeeds even when the app dies a moment later)
+          xcrun simctl spawn "$UDID" launchctl list | grep "$BUNDLE_ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipad-screenshot
+          path: ${{ runner.temp }}/ipad.png
+
+  testflight:
+    needs: simulator
+    if: vars.TESTFLIGHT == 'on'
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assemble the app
+        run: bash scripts/neo-mia-ios.sh
+      - name: Sign, build and upload
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.IOS_CERT_KEY }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cm"
+          "$RUNNER_TEMP/cm/bin/pip" install --quiet codemagic-cli-tools==0.73.3
+          export PATH="$RUNNER_TEMP/cm/bin:$PATH"
+          keychain initialize
+          # strict match: Apple filters identifiers by prefix
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE --create --strict-match-identifier
+          keychain add-certificates
+          xcode-project use-profiles --project pocket/ios/App/App.xcodeproj \
+            --export-options-plist "$RUNNER_TEMP/export.plist"
+          xcode-project build-ipa --project pocket/ios/App/App.xcodeproj --scheme App \
+            --export-options-plist "$RUNNER_TEMP/export.plist" --ipa-directory build/ipa
+          ls build/ipa/*.ipa
+          app-store-connect publish --path 'build/ipa/*.ipa'
