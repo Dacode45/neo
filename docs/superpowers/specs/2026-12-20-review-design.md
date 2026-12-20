@@ -724,3 +724,13 @@ The review on 2026-12-20 changed these points. They win where another section di
 - lead/led is a sound-alike set and is allowed as Check each. choose/chose and lose/loose: the first is a tense and goes to By hand, the second is a sound-alike.
 - The heading in `brief.md` is `## Standing rules`. NEO and the script read it with or without the marks, case ignored.
 - The measure counts By hand slips apart from missed slips: a By hand row that names the slip is a find.
+
+### 19.8 Interface notes from the built core
+
+- Read files and proof files have `text`, the chapter's plain text at read time (`NeoBible.plain(html).text`), and `words`. With `text`, `wordsChanged` is exact.
+- Give the guard `pre` and `post` from `NeoReview.anchor` on the chapter as it is now. Without them it refuses a fix whose last mark goes.
+- Fetch suggestions for every word that the dictionary rejects. A missing answer hides the fix.
+- A pass ruling has the quotes of its notes in `quote`, joined by `|`. `dropRuled` matches on them.
+- A failed entry in `review/status.json` has `kind`: `review`, `proof` or `second`.
+- The caller applies the "twice or more in the book" rule to names from found files, for `own`. It protects each part of a name of several words.
+- The built guard is stricter than section 7 in places: a fixed list of sound-alikes, joins and splits only for a fixed set of compounds, and a narrower Sure group. The code and its tests win.
