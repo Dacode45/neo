@@ -22,6 +22,7 @@ const MINUTE = 60000;
 const POLL_MS = 30000;
 const RETRY_MIN = [1, 5, 30]; // after the first, second and third failure; then it waits for a new text or an ask
 const CAP = 40; // NeoBible.packet's own page of related facts
+const RULES = 60; // a broken rule seldom shares a word with the fact that breaks it, so nearly all go along
 const SPLIT_WORDS = 4000;
 const WRITER = '_writer';
 const AUDIT = '_audit';
@@ -163,7 +164,8 @@ function passagesFor(book, packet, need) {
 }
 
 // Judges packets until none is left, or maxPackets. packetAt(skip) gives each one.
-async function judge({ book, packetAt, maxPackets, model, maxBudgetUsd, run }) {
+// `text` is the changed chapter: its facts leave out much of what breaks a rule.
+async function judge({ book, packetAt, text = '', maxPackets, model, maxBudgetUsd, run }) {
   const seen = new Set();
   const findings = new Map();
   let dropped = 0;
@@ -174,7 +176,8 @@ async function judge({ book, packetAt, maxPackets, model, maxBudgetUsd, run }) {
     for (const id of p.ids) seen.add(id);
     if (p.ids.length < 2) break; // nothing to compare
     const chapters = storyOrder(book, new Set([...p.own, ...p.removed, ...p.related, ...p.mentions, ...p.rules].map((x) => x.chapter)));
-    const ask = (passages) => run({ system: P.judgeSystem(passages.length > 0), prompt: P.judgePrompt(p.text, chapters, passages), schema: P.JUDGE_SCHEMA, model, maxBudgetUsd });
+    const token = text && P.newToken(text + p.text);
+    const ask = (passages) => run({ system: P.judgeSystem(passages.length > 0, token), prompt: P.judgePrompt(p.text, chapters, passages, text && P.tagged(token, text)), schema: P.JUDGE_SCHEMA, model, maxBudgetUsd });
     let { output } = await ask([]);
     const passages = passagesFor(book, p, output.need);
     if (passages.length) ({ output } = await ask(passages));
@@ -200,7 +203,7 @@ async function judgeWriter(book, m, opts) {
   const fresh = (rows) => rows.filter((r) => !before.has(r.sig)).map((r) => r.id);
   const changed = { facts: fresh(facts), rules: fresh(rules) };
   const ids = new Set([...changed.facts, ...changed.rules]);
-  const out = ids.size ? await judge({ book, packetAt: (skip) => B.writerPacket(m, changed, { skip }), ...opts }) : { seen: [], dropped: 0, rejected: 0, findings: [] };
+  const out = ids.size ? await judge({ book, packetAt: (skip) => B.writerPacket(m, changed, { skip, maxRules: RULES }), ...opts }) : { seen: [], dropped: 0, rejected: 0, findings: [] };
   // the rows that did not change keep what the last check said of them
   if (ids.size < facts.length + rules.length) {
     out.dropped += Number(old.dropped) || 0;
@@ -217,7 +220,7 @@ async function judgeChapter({ lib, bookId, chapterId, model = DEFAULTS.model, ma
   const m = modelOf(book);
   const opts = { maxPackets, model, maxBudgetUsd, now, run, all };
   if (chapterId === WRITER) return judgeWriter(book, m, opts);
-  const out = await judge({ book, packetAt: (skip) => B.packet(m, chapterId, { skip }), ...opts });
+  const out = await judge({ book, packetAt: (skip) => B.packet(m, chapterId, { skip, maxRules: RULES }), text: book.order.includes(chapterId) ? B.plain(book.chapters[chapterId].html || '').text : '', ...opts });
   // an open orphan stays until someone mends it, also when this answer leaves it out
   const pairs = new Set(out.findings.map((n) => B.conflictKey(n.a, n.b)));
   const old = list((book.checks[chapterId] || {}).findings);
@@ -406,7 +409,7 @@ async function audit({ lib, bookId, config, now, run, log = () => {} }) {
     if (fids.length <= CAP) continue;
     await step('entity:' + id, `bible/checks/${AUDIT}.json`, '', async (args) => {
       const book = await readBook(lib, bookId);
-      const packetAt = () => ({ ...B.writerPacket(modelOf(book), { facts: fids }, { cap: 0, maxOwn: Infinity }), dropped: 0 });
+      const packetAt = () => ({ ...B.writerPacket(modelOf(book), { facts: fids }, { cap: 0, maxOwn: Infinity, maxRules: RULES }), dropped: 0 });
       const out = await judge({ ...args, book, packetAt, maxPackets: 1 });
       const old = [...done].some((k) => k.startsWith('entity:')) ? list((book.checks[AUDIT] || {}).findings) : []; // the first one starts the file anew
       const fresh = new Set(out.findings.map((n) => B.conflictKey(n.a, n.b)));
@@ -559,8 +562,9 @@ async function main(argv) {
   });
 }
 
+// before main runs: eval.js requires this file back
+module.exports = { DEFAULTS, readChapter, judgeChapter, jobsOf, modelOf, openSession, tick, audit, loadConfig, takeLock, lockHolder };
+
 if (require.main === module) {
   main(process.argv.slice(2)).then((code) => { if (typeof code === 'number') process.exitCode = code; }, (err) => { console.error(err.message); process.exitCode = 1; });
 }
-
-module.exports = { DEFAULTS, readChapter, judgeChapter, jobsOf, modelOf, openSession, tick, audit, loadConfig, takeLock, lockHolder };

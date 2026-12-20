@@ -662,3 +662,9 @@ A new or changed row in `facts.csv` or `rules.csv` can contradict chapters that 
 - A conflict has `rule` (`R1` to `R6`, or null). The window writes the sentence for a rule conflict from it, through `t()`. `why` is English.
 - `bibleWrite` takes the exact value of the last `bibleRead` as `expected`, `null` too. Only `ask-*.json` leaves it out.
 - A table that holds the character U+FFFD was saved in another encoding. The window does not write over it. It asks the writer to save it as CSV UTF-8.
+
+### 17.7 Changes from the first measure
+
+- The judge also gets the text of the chapter that changed, between tags with a random token. It never gets the text of the whole book: other chapters come as facts, and as short passages that it asks for.
+- A packet takes up to 60 rules, not 12.
+- Known gap: a plan or a deadline that two chapters name in different words does not reach the packet. A fix is to add the open `when = after` facts of earlier chapters.

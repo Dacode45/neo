@@ -193,6 +193,20 @@ test('the AI gets the passages it asks for once, and the story order of the chap
   assert.ok(judged[1].prompt.endsWith(`PASSAGES\n${idOf(judged[0].prompt, '= grey')} [c1]: "${GREY}"`));
 });
 
+test('a judgment gets the text of its own chapter between tags, and every world rule of a book with many', async (t) => {
+  const rules = Array.from({ length: 30 }, (_, i) => `r${i},Law ${i} binds the moles.`);
+  const L1 = library(t, { c1: GREY, c2: `${BROWN}\nNobody listed this sentence.` }, { 'rules.csv': `id,text\n${rules.join('\n')}\n` });
+  const a = ai();
+  await tick({ lib: L1.lib, config, now: NOW, run: a.run });
+  const { system, prompt } = a.calls.find((c) => c.kind === 'judge' && c.prompt.includes('CHANGED CHAPTER c2'));
+  const [, token, text] = prompt.match(/<chapter-(\w+)>\n([^]*)\n<\/chapter-\1>/);
+  assert.equal(text, `${BROWN}\nNobody listed this sentence.`);
+  assert.ok(system.includes(`<chapter-${token}>`));
+  assert.equal(prompt.match(/ RULE Law /g).length, 30);
+  const own = a.calls.find((c) => c.kind === 'judge' && c.prompt.includes('CHANGED CHAPTER _writer'));
+  assert.ok(!own.system.includes('<chapter-') && !own.prompt.includes('<chapter-'), "the writer's rows have no chapter");
+});
+
 /* ---------------- when it works ---------------- */
 
 test('tick waits while a chapter still changes or is being saved; an ask skips the wait', async (t) => {
@@ -523,4 +537,14 @@ test('the eval counts what was caught, missed and wrongly reported', async (t) =
   assert.equal(r.calls, a.calls.length);
   assert.equal(r.planted[0].rank[0], 1);
   assert.ok(lines.some((l) => /Planted caught: 1 of 2/.test(l)));
+});
+
+test('the eval command runs from the command line', (t) => {
+  const dir = tempDir(t);
+  fs.writeFileSync(path.join(dir, 'one.txt'), GREY);
+  fs.writeFileSync(path.join(dir, 'gold.json'), '{"planted":[],"controls":[]}');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'bible-ai', 'watch.js'), 'eval', '--runs', '1', '--chapters', dir, '--gold', path.join(dir, 'gold.json')],
+    { encoding: 'utf8', env: { ...process.env, PATH: '', Path: '', NEO_BIBLE_HOME: dir } }); // no CLI on the PATH, so no call
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /not done: bible\/found\/ch-001\.json, "claude" is not on the PATH/);
 });

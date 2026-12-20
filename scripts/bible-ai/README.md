@@ -1,6 +1,6 @@
 # The story bible checker
 
-A script that runs on your PC beside NEO. When you save a chapter, it has Claude read that chapter into facts. Then it has Claude compare those facts with the few facts of other chapters that they touch. No call sees the whole book. NEO shows the results in the Notes tab, under Story Bible.
+A script that runs on your PC beside NEO. When you save a chapter, it has Claude read that chapter into facts. Then it has Claude compare that chapter and its facts with the few facts of other chapters that they touch, and with up to 60 world rules. No call sees the whole book. NEO shows the results in the Notes tab, under Story Bible.
 
 It is not part of the NEO app. NEO works without it.
 
@@ -85,4 +85,8 @@ npm run bible:eval -- --runs 1
 npm run bible:eval -- --chapters "<folder of .txt or .md files>" --gold "<gold.json>"
 ```
 
-The first reads the invented book in `scripts/fixtures/bible`. It works in a temporary copy. It prints the planted contradictions that it caught, the false alarms, the calls and the cost. Without `--runs` it reads the book three times. `gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
+The first reads the invented book in `scripts/fixtures/bible`. It works in a temporary copy. It prints the planted contradictions that it caught, the false alarms, the calls and the cost. Without `--runs` it reads the book three times. One read of the invented book took 69 calls and $3.10 at list prices on 2026-12-20.
+
+Two runs of the same prompts do not catch the same contradictions: a difference of one or two says nothing. The script counts a catch only when both sides stand in the planted sentences, so also read what it lists as likely.
+
+`gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
