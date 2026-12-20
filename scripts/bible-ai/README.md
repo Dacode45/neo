@@ -91,8 +91,6 @@ Two runs of the same prompts do not catch the same contradictions: a difference 
 
 `gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
 
-The first reads the invented book in `scripts/fixtures/bible`. It works in a temporary copy. It prints the planted contradictions that it caught, the false alarms, the calls and the cost. Without `--runs` it reads the book three times. `gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
-
 ## The editor's review
 
 The same script reviews and proofreads a chapter when you ask for it in NEO. Nothing else starts a read. The review is a short letter and at most five passes, each one problem that you can fix in one trip through the chapter. The proofread is a list of spelling and punctuation fixes. NEO checks each one with fixed code, and it changes a word only when you accept.
