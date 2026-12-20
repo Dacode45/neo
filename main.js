@@ -1395,65 +1395,74 @@ ipcMain.handle('snapshot:remove', (_e, bookId, name) => {
   return true;
 });
 
-// The story bible: book-…/bible/ holds the writer's tables and this device's
-// own files (decisions-…, ask-…). found/, checks/ and status.json belong to the
-// script on the PC: the window reads those names and can never write them, so
-// neither side overwrites the other. (The two patterns are shared with Pocket's
-// bridge.)
+// Two folders beside a book's chapters, each shared with a script on the PC.
+// The window reads every name the first pattern allows and writes only those of
+// the second (the writer's own files and this device's), so neither side
+// overwrites the other. (The patterns are shared with Pocket's bridge.)
+// The story bible, book-…/bible/: found/, checks/ and status.json are the script's
 const BIBLE_FILE = /^((found|checks)\/)?[\w-]+\.(csv|json)$/;
 const BIBLE_OWN = /^(entities|facts|rules|keys|times|questions)\.csv$|^decisions-[a-z0-9]{4,12}\.csv$|^ask-[a-z0-9]{4,12}\.json$/;
-function bibleFile(bookId, name, allowed) {
-  if (typeof name !== 'string' || !allowed.test(name)) throw new Error('Invalid bible file');
-  return path.join(bookDir(bookId), 'bible', ...name.split('/').map(libName));
-}
+// The editor's review, book-…/review/: read/, proof/, past/ and status.json are the script's
+const REVIEW_FILE = /^((read|proof|past)\/)?[\w-]+\.(csv|json|md)$/;
+const REVIEW_OWN = /^(brief\.md|habits\.csv)$|^marks-[a-z0-9]{4,12}\.csv$|^ask-[a-z0-9]{4,12}\.json$/;
+sidecarFolder('bible', BIBLE_FILE, BIBLE_OWN, ['', 'found/', 'checks/']);
+sidecarFolder('review', REVIEW_FILE, REVIEW_OWN, ['', 'read/', 'proof/', 'past/']);
+
 // older macOS holds a file it hasn't downloaded as ".<name>.icloud": the file
 // is there, just not here yet, so it must not pass for a missing one
-function bibleInCloud(file) {
+function sidecarInCloud(file) {
   return isCloudOnly(file) || fs.existsSync(path.join(path.dirname(file), '.' + path.basename(file) + '.icloud'));
 }
-// {name, stamp} for every bible file, the stamp as in chapter:stamps
-ipcMain.handle('bible:list', (_e, bookId) => {
-  const root = path.join(bookDir(bookId), 'bible');
-  const out = [];
-  for (const sub of ['', 'found/', 'checks/']) {
-    let files = [];
-    try { files = fs.readdirSync(path.join(root, sub)); } catch (err) { if (err.code !== 'ENOENT') throw err; }
-    for (const f of files) {
-      const name = sub + f.replace(/^\.(.+)\.icloud$/, '$1');
-      if (!BIBLE_FILE.test(name)) continue;
-      try {
-        const st = fs.statSync(path.join(root, sub, f));
-        out.push({ name, stamp: st.mtimeMs + ':' + st.size });
-      } catch { /* vanished */ }
-    }
-  }
-  return out;
-});
-// null only when there is no such file; one that can't be read throws
-ipcMain.handle('bible:read', (_e, bookId, name) => {
-  const file = bibleFile(bookId, name, BIBLE_FILE);
-  const read = () => {
-    if (bibleInCloud(file)) { requestDownload([file]); throw cloudError(file); }
-    return readAuxFile(file);
+// <folder>:list, <folder>:read and <folder>:write
+function sidecarFolder(folder, readable, own, subs) {
+  const fileOf = (bookId, name, allowed) => {
+    if (typeof name !== 'string' || !allowed.test(name)) throw new Error(`Invalid ${folder} file`);
+    return path.join(bookDir(bookId), folder, ...name.split('/').map(libName));
   };
-  return afterLocal([file], read, () => { throw cloudError(file); });
-});
-// `expected` is what bible:read last gave for this file, or the text last
-// written: null means it wasn't there. When the disk holds something else, that
-// text is kept as a .bak first (as for aux:write) and its name returned. Left
-// out, nothing is compared (an ask-… file holds no words of the writer's).
-ipcMain.handle('bible:write', (_e, bookId, name, text, expected) => {
-  const file = bibleFile(bookId, name, BIBLE_OWN);
-  if (bibleInCloud(file)) { requestDownload([file]); throw cloudError(file); }
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  let kept = null;
-  if (expected !== undefined) {
-    const cur = readAuxFile(file);
-    if (cur && cur !== expected && cur !== text) kept = keepAuxBackup(file, cur);
-  }
-  writeFileDurable(file, text);
-  return kept ? { kept: path.basename(kept) } : true;
-});
+  // {name, stamp} for every file, the stamp as in chapter:stamps
+  ipcMain.handle(`${folder}:list`, (_e, bookId) => {
+    const root = path.join(bookDir(bookId), folder);
+    const out = [];
+    for (const sub of subs) {
+      let files = [];
+      try { files = fs.readdirSync(path.join(root, sub)); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+      for (const f of files) {
+        const name = sub + f.replace(/^\.(.+)\.icloud$/, '$1');
+        if (!readable.test(name)) continue;
+        try {
+          const st = fs.statSync(path.join(root, sub, f));
+          out.push({ name, stamp: st.mtimeMs + ':' + st.size });
+        } catch { /* vanished */ }
+      }
+    }
+    return out;
+  });
+  // null only when there is no such file; one that can't be read throws
+  ipcMain.handle(`${folder}:read`, (_e, bookId, name) => {
+    const file = fileOf(bookId, name, readable);
+    const read = () => {
+      if (sidecarInCloud(file)) { requestDownload([file]); throw cloudError(file); }
+      return readAuxFile(file);
+    };
+    return afterLocal([file], read, () => { throw cloudError(file); });
+  });
+  // `expected` is what the read last gave for this file, or the text last
+  // written: null means it wasn't there. When the disk holds something else, that
+  // text is kept as a .bak first (as for aux:write) and its name returned. Left
+  // out, nothing is compared (an ask-… file holds no words of the writer's).
+  ipcMain.handle(`${folder}:write`, (_e, bookId, name, text, expected) => {
+    const file = fileOf(bookId, name, own);
+    if (sidecarInCloud(file)) { requestDownload([file]); throw cloudError(file); }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    let kept = null;
+    if (expected !== undefined) {
+      const cur = readAuxFile(file);
+      if (cur && cur !== expected && cur !== text) kept = keepAuxBackup(file, cur);
+    }
+    writeFileDurable(file, text);
+    return kept ? { kept: path.basename(kept) } : true;
+  });
+}
 
 // macOS only: the system dictionary panel for the word selected in the window (#179). Other
 // platforms have no equivalent, and the renderer only offers the menu item on darwin.

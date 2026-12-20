@@ -42,3 +42,9 @@ test('bibleWrite forwards the expected base to bible:write', () => {
   api.bibleWrite('b', 'facts.csv', 'new', 'base');
   assert.deepStrictEqual(calls[0], ['bible:write', 'b', 'facts.csv', 'new', 'base']);
 });
+
+test('reviewWrite forwards the expected base to review:write', () => {
+  const { api, calls } = loadPreload();
+  api.reviewWrite('b', 'brief.md', 'new', 'base');
+  assert.deepStrictEqual(calls[0], ['review:write', 'b', 'brief.md', 'new', 'base']);
+});

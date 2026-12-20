@@ -180,17 +180,18 @@
     return words !== '';
   }
 
-  // the story bible's names, the same rule as main.js: the window reads every
-  // bible file, and writes only the writer's tables and this device's own files
+  // the story bible and the editor's review, the same rule as main.js: the
+  // window reads every file of the folder, and writes only the writer's own
+  // files and this device's
   const BIBLE_FILE = /^((found|checks)\/)?[\w-]+\.(csv|json)$/;
   const BIBLE_OWN = /^(entities|facts|rules|keys|times|questions)\.csv$|^decisions-[a-z0-9]{4,12}\.csv$|^ask-[a-z0-9]{4,12}\.json$/;
-  function bibleFile(bookId, name, allowed) {
-    if (typeof name !== 'string' || !allowed.test(name)) throw new Error('Invalid bible file');
-    return p(bookId, 'bible', name);
-  }
+  const REVIEW_FILE = /^((read|proof|past)\/)?[\w-]+\.(csv|json|md)$/;
+  const REVIEW_OWN = /^(brief\.md|habits\.csv)$|^marks-[a-z0-9]{4,12}\.csv$|^ask-[a-z0-9]{4,12}\.json$/;
+  const bible = sidecarFolder('bible', BIBLE_FILE, BIBLE_OWN, ['', 'found/', 'checks/']);
+  const review = sidecarFolder('review', REVIEW_FILE, REVIEW_OWN, ['', 'read/', 'proof/', 'past/']);
   // null only when there is no such file. One still in iCloud
   // (".<name>.icloud") throws: taken for missing, it would be written over.
-  async function readBible(file, own) {
+  async function readSidecar(file, own) {
     await ready; // (until then it isn't known whether this is iCloud)
     await fetchCloud(file);
     const cur = await readAuxText(file);
@@ -202,7 +203,46 @@
     // The script's own .tmp may be half a file, so it's never read.)
     return own ? readAuxText(file + '.tmp') : null;
   }
-  let bibleWrites = Promise.resolve(); // one at a time, as on the desktop
+  function sidecarFolder(folder, readable, own, subs) {
+    const fileOf = (bookId, name, allowed) => {
+      if (typeof name !== 'string' || !allowed.test(name)) throw new Error(`Invalid ${folder} file`);
+      return p(bookId, folder, name);
+    };
+    let writes = Promise.resolve(); // one at a time, as on the desktop
+    return {
+      list: async (bookId) => {
+        await ready;
+        const out = [];
+        for (const sub of subs) {
+          const dir = p(bookId, folder, sub).replace(/\/$/, '');
+          let files = [];
+          try { files = (await FS().readdir(at(dir))).files || []; } catch (err) {
+            let there = true;
+            try { await FS().stat(at(dir)); } catch { there = false; }
+            if (there) throw err;
+          }
+          const names = new Set(files.map((f) => f.name));
+          for (const f of files) {
+            let name = f.name.replace(/^\.(.+)\.icloud$/, '$1');
+            // only the .tmp of a cut-short swap is left: readSidecar reads it
+            const spare = name.replace(/\.tmp$/, '');
+            if (!names.has(spare) && own.test(sub + spare)) name = spare;
+            if (readable.test(sub + name)) out.push({ name: sub + name, stamp: (f.mtime || 0) + ':' + (f.size || 0) });
+          }
+        }
+        return out;
+      },
+      read: async (bookId, name) => readSidecar(fileOf(bookId, name, readable), own.test(name)),
+      write: (bookId, name, text, expected) => (writes = writes.catch(() => {}).then(async () => {
+        const file = fileOf(bookId, name, own);
+        const cur = await readSidecar(file, true);
+        let kept = null;
+        if (expected !== undefined && cur && cur !== expected && cur !== text) kept = await keepAuxBackup(file, cur);
+        await writeText(file, text);
+        return kept ? { kept: kept.split('/').pop() } : true;
+      }))
+    };
+  }
 
   const bookDir = (bookId) => p(bookId);
 
@@ -433,38 +473,13 @@
       return true;
     },
 
-    /* ---------- the story bible (bible:* in main.js) ---------- */
-    bibleList: async (bookId) => {
-      await ready;
-      const out = [];
-      for (const sub of ['', 'found/', 'checks/']) {
-        const dir = p(bookId, 'bible', sub).replace(/\/$/, '');
-        let files = [];
-        try { files = (await FS().readdir(at(dir))).files || []; } catch (err) {
-          let there = true;
-          try { await FS().stat(at(dir)); } catch { there = false; }
-          if (there) throw err;
-        }
-        const names = new Set(files.map((f) => f.name));
-        for (const f of files) {
-          let name = f.name.replace(/^\.(.+)\.icloud$/, '$1');
-          // only the .tmp of a cut-short swap is left: readBible reads it
-          const spare = name.replace(/\.tmp$/, '');
-          if (!names.has(spare) && BIBLE_OWN.test(sub + spare)) name = spare;
-          if (BIBLE_FILE.test(sub + name)) out.push({ name: sub + name, stamp: (f.mtime || 0) + ':' + (f.size || 0) });
-        }
-      }
-      return out;
-    },
-    bibleRead: async (bookId, name) => readBible(bibleFile(bookId, name, BIBLE_FILE), BIBLE_OWN.test(name)),
-    bibleWrite: (bookId, name, text, expected) => (bibleWrites = bibleWrites.catch(() => {}).then(async () => {
-      const file = bibleFile(bookId, name, BIBLE_OWN);
-      const cur = await readBible(file, true);
-      let kept = null;
-      if (expected !== undefined && cur && cur !== expected && cur !== text) kept = await keepAuxBackup(file, cur);
-      await writeText(file, text);
-      return kept ? { kept: kept.split('/').pop() } : true;
-    })),
+    /* ---------- the story bible and the editor's review (sidecarFolder in main.js) ---------- */
+    bibleList: bible.list,
+    bibleRead: bible.read,
+    bibleWrite: bible.write,
+    reviewList: review.list,
+    reviewRead: review.read,
+    reviewWrite: review.write,
 
     /* ---------- notes / outline / json sidecars ---------- */
     readAux: async (bookId, name) => {
