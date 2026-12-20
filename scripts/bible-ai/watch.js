@@ -517,7 +517,7 @@ async function printStatus(config) {
 async function main(argv) {
   const { values: flags, positionals: [command] } = parseArgs({
     args: argv, allowPositionals: true,
-    options: Object.fromEntries(['library', 'book', 'fixture', 'chapters', 'gold', 'runs'].map((k) => [k, { type: 'string' }]))
+    options: Object.fromEntries(['library', 'book', 'fixture', 'chapters', 'gold', 'runs', 'chapter', 'kind'].map((k) => [k, { type: 'string' }]))
   });
   if (command === 'stop') {
     if (!lockHolder()) { console.log('The checker does not run.'); return 0; }
@@ -527,7 +527,8 @@ async function main(argv) {
   }
   const config = loadConfig(flags);
   if (command === 'eval') return require('./eval.js').runEval({ flags, config, home: home() });
-  if (!['watch', 'once', 'audit', 'status'].includes(command)) throw new Error('say watch, once, audit, status, stop or eval');
+  if (command === 'review-eval') return require('./review-eval.js').runEval({ flags, config, home: home() });
+  if (!['watch', 'once', 'audit', 'status', 'review'].includes(command)) throw new Error('say watch, once, audit, status, stop, eval, review or review-eval');
   if (!config.library) throw new Error(`say where the library is: --library "<folder>", or "library" in ${homeFile('config.json')}`);
   if (!fs.existsSync(config.library)) throw new Error('no such folder: ' + config.library);
   if (command === 'status') {
@@ -537,12 +538,26 @@ async function main(argv) {
   }
   if (command === 'audit' && !flags.book) throw new Error('say which book: --book <the name of its folder>');
 
+  const only = command === 'review' && (flags.book || flags.chapter || flags.kind) ? { book: flags.book, chapter: flags.chapter, kind: flags.kind } : null;
+  if (only && !(only.book && only.chapter && /^(?:review|proof)$/.test(only.kind))) throw new Error('say all three: --book <the name of its folder> --chapter <id> --kind review or proof');
+
   return asTheOnlyOne(config, async () => {
     const opts = { lib: config.library, config, now: Date.now, log: logLine };
+    const { reviewTick, usage } = require('./review.js');
+    if (command === 'review') {
+      const did = await reviewTick({ ...opts, only, retry: true });
+      if (!did.length) logLine('No review was done.');
+      return did.every((d) => d.ok) && (did.length || !only) ? 0 : 1;
+    }
     if (command === 'watch') {
       logLine(`Watching ${config.library}. Ctrl+C or npm run bible:stop ends it.`);
       for (;;) {
-        try { await tick(opts); } catch (err) { logLine('Error: ' + err.message); }
+        try {
+          // the reviews and the bible share one daily limit
+          const { review } = await usage(config.library, Date.now());
+          await tick({ ...opts, config: { ...config, maxCallsPerDay: config.maxCallsPerDay - review } });
+          await reviewTick(opts);
+        } catch (err) { logLine('Error: ' + err.message); }
         await new Promise((resolve) => { setTimeout(resolve, POLL_MS); });
       }
     }
