@@ -3250,7 +3250,8 @@ function buildMenu() {
           // key and one press did both (#282).
           registerAccelerator: false,
           click: () => sendToWindow({ type: 'spellcheck' })
-        }
+        },
+        { feature: 'bible', label: t('Check Continuity'), click: () => sendToWindow({ type: 'bible-check' }) }
       ]
     },
     {

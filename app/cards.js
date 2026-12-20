@@ -2443,7 +2443,7 @@ function sectionOf(body, p) {
 function queueSideCards() {
   if (sideCardsQueued) return;
   sideCardsQueued = true;
-  requestAnimationFrame(() => { sideCardsQueued = false; sideCardsUpdate(); });
+  requestAnimationFrame(() => { sideCardsQueued = false; sideCardsUpdate(); bibleSideBlock(); });
 }
 function sideCardsUpdate(force) {
   const box = sideCardsBox();

@@ -481,7 +481,8 @@ let notesPeeksBook = '';
 const notesKind = (page) => (page === 'book' ? 'notes' : 'notes-' + page);
 // a chapter's own page is behind Show More Features; one with notes on it
 // already stays open to the writer
-const notesPageOk = (page) => page === 'book' || (!!book && book.chapterOrder.includes(page) && isStory(page) && (featureOn('notesPages') || !!notesPeeks[page]));
+// (the story bible's pages are here too: 'bible:…', app/bible.js)
+const notesPageOk = (page) => page === 'book' || (bibleOn() && bibleIsPage(page)) || (!!book && book.chapterOrder.includes(page) && isStory(page) && (featureOn('notesPages') || !!notesPeeks[page]));
 
 // what a page holds: the text waiting to be saved, else the file
 function readNotesPage(bookId, page) {
@@ -570,6 +571,7 @@ function renderNotesNav() {
     item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     list.appendChild(item);
   };
+  bibleNavRows(list);
   row('book', t('The Book'), notesPeeksBook);
   // simple NEO lists only the chapter pages that have notes on them
   const shown = (chId) => featureOn('notesPages') || !!notesPeeks[chId];
@@ -612,23 +614,25 @@ function notesHeading() {
   if (!up) {
     up = document.createElement('button');
     up.id = 'notes-up';
-    up.addEventListener('click', () => openNotesPage('book'));
+    up.addEventListener('click', () => openNotesPage(up.dataset.page || 'book'));
     $('#aux-title').before(up);
     line = document.createElement('p');
     line.id = 'notes-outline';
     $('#aux-title').after(line);
   }
-  const chapter = notesPage !== 'book';
-  up.hidden = !chapter;
-  up.textContent = '‹ ' + t('The Book');
-  $('#aux-title').textContent = chapter ? (notesPage === soloStory() ? notesLabel(notesPage) : chapterHeading(notesPage) || notesLabel(notesPage)) : tabName('notes');
+  const sb = bibleIsPage(notesPage) ? bibleHeading(notesPage) : null;
+  const chapter = notesPage !== 'book' && !sb;
+  up.hidden = sb ? !sb.up : !chapter;
+  up.dataset.page = (sb && sb.up) || 'book';
+  up.textContent = '‹ ' + ((sb && sb.upLabel) || t('The Book'));
+  $('#aux-title').textContent = sb ? sb.title : chapter ? (notesPage === soloStory() ? notesLabel(notesPage) : chapterHeading(notesPage) || notesLabel(notesPage)) : tabName('notes');
   aux.classList.toggle('notes-chapter', chapter);
   notesOutlineLine();
 }
 function notesOutlineLine() {
   const line = $('#notes-outline');
   if (!line) return;
-  const note = notesPage !== 'book' && currentTab === 'notes' ? ((book.chapterNotes || {})[notesPage] || '').trim() : '';
+  const note = !bibleIsPage(notesPage) && notesPage !== 'book' && currentTab === 'notes' ? ((book.chapterNotes || {})[notesPage] || '').trim() : '';
   line.hidden = !note;
   line.innerHTML = '';
   if (!note) return;
@@ -672,7 +676,7 @@ function copyToNotes(text) {
 function renderNotesSide() {
   if (!book || currentTab !== 'notes') return;
   const list = notesSideList();
-  const chapter = notesPage !== 'book';
+  const chapter = notesPage !== 'book' && !bibleIsPage(notesPage);
   $('#side-head .side-title-chnotes').textContent = chapter ? t('From this chapter') : t('Across the book');
   list.innerHTML = '';
   const label = (text, count) => {
@@ -714,6 +718,7 @@ function renderNotesSide() {
     c.appendChild(acts);
     list.appendChild(c);
   };
+  bibleLinksSide(list);
   const goTo = (sid) => [t('Go to') + ' ↗', () => returnToMark(sid)];
   const open = stickies.filter((s) => !s.resolved && book.chapterOrder.includes(s.chapterId));
 
@@ -785,6 +790,7 @@ function notesTyped() {
     if (currentTab !== 'notes') return;
     const text = htmlText(ed.innerHTML);
     if (notesPage === 'book') notesPeeksBook = text; else notesPeeks[notesPage] = text;
+    bibleLinks();
     if (!document.activeElement || !document.activeElement.closest('#notes-nav')) renderNotesNav();
   }, 400);
 }

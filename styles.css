@@ -2359,6 +2359,7 @@ body.light .side-card textarea::placeholder { color: #a39d90; }
 #editor-view.notes-tab .nav-title-notes { display: inline; }
 #editor-view.notes-tab #notes-nav { display: block; }
 #editor-view.notes-tab .side-title-notes, #editor-view.notes-tab #sticky-list, #editor-view.notes-tab #side-cards { display: none; }
+#editor-view:is(.outline-tab, .darlings-tab, .notes-tab) #side-bible { display: none; }
 #editor-view.notes-tab .side-title-chnotes { display: inline; }
 #editor-view.notes-tab #notes-side { display: block; }
 .notes-item .n-row { cursor: pointer; }
@@ -2407,6 +2408,115 @@ body.light .notes-sep { background: #dedad2; }
 body.light .notes-part, body.light .ns-label { color: #8f8a80; }
 body.light .ns-empty, body.light .ns-outline:empty::before { color: #a39d92; }
 body.light #notes-outline { color: #6f6b63; }
+
+/* ---------- the Story Bible (Notes tab): app/bible.js ---------- */
+.bible-item { padding-top: 5px; padding-bottom: 5px; }
+.sb-count { color: var(--accent); }
+#side-bible:not(:empty) { margin: 0 12px 22px; }
+#side-bible .sb-side-open { display: block; margin: 8px 4px 2px; padding: 0; background: none; border: none; font-size: 12px; color: var(--accent); cursor: pointer; }
+.sb-names { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 4px 0; }
+.sb-names button { background: none; border: none; padding: 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: left; cursor: pointer; }
+.sb-names button:hover, .sb-names button:focus-visible, #side-bible .sb-side-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.sb-link { display: block; width: 100%; padding: 3px 18px; background: none; border: none; text-align: left; font-size: 13px; line-height: 1.45; color: inherit; cursor: pointer; }
+.sb-link:hover, .sb-link:focus-visible { color: var(--accent); }
+.sb-nowhere { color: var(--muted); font-style: italic; cursor: default; }
+.sb-nowhere:hover { color: var(--muted); }
+#bible-links:not(:empty) { margin-bottom: 10px; }
+::highlight(neo-bible-link) { text-decoration: underline; text-decoration-color: rgba(201, 168, 106, 0.75); text-underline-offset: 3px; }
+
+/* on the page: its ink, and softer mixes of it, so every page theme holds */
+#bible-view {
+  --sb-soft: color-mix(in srgb, var(--ink) 64%, var(--paper));
+  --sb-line: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --sb-link: color-mix(in srgb, var(--accent) 62%, var(--ink));
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: var(--ink);
+}
+#bible-view p { margin: 0; }
+#bible-view button { font: inherit; background: none; border: none; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+#bible-view button:disabled { cursor: default; }
+.sb-coverage { color: var(--sb-soft); }
+.sb-coverage b { color: var(--ink); font-weight: 600; }
+.sb-soft, .sb-tags { color: var(--sb-soft); font-size: 12px; }
+.sb-pre { white-space: pre-wrap; }
+.sb-section { margin-top: 34px; }
+.sb-section > h3, .sb-section > summary { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.sb-section > summary { cursor: pointer; color: var(--sb-soft); }
+.sb-section + details.sb-section { margin-top: 18px; }
+.sb-n { margin-left: 8px; font-weight: 400; font-size: 13px; color: var(--sb-soft); }
+.sb-card { position: relative; margin-top: 14px; padding: 14px 18px 12px; border: 1px solid var(--sb-line); border-left: 3px solid var(--sb-line); border-radius: 4px; }
+.sb-card.sb-certain { border-left-color: var(--red); }
+.sb-card.sb-possible { border-left-color: var(--accent); }
+.sb-head b { font-size: 14px; font-weight: 600; }
+.sb-head span { margin-left: 8px; color: var(--sb-soft); }
+summary.sb-head { cursor: pointer; }
+.sb-why { margin-top: 2px !important; color: var(--sb-soft); }
+.sb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 26px; margin: 12px 0 8px; }
+.sb-recheck > .sb-side { margin: 10px 0; }
+#bible-view .sb-ch { font-size: 12px; color: var(--sb-link); }
+#bible-view .sb-ch:disabled { color: var(--sb-soft); }
+#bible-view .sb-ch:disabled .sb-go { display: none; }
+.sb-ch:not(:disabled):hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.sb-go { margin-left: 8px; }
+.sb-meta .sb-go { display: none; }
+.sb-words { font-family: var(--body-font); font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.sb-side .sb-words { margin-top: 2px; }
+.sb-cut { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink) 35%, var(--paper)); }
+.sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#bible-view .sb-actions button, #bible-view .sb-add {
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper)); border-radius: 4px; padding: 3px 10px; font-size: 12px; color: var(--sb-soft);
+}
+#bible-view .sb-actions button:hover, #bible-view .sb-add:hover { border-color: var(--accent); color: var(--ink); }
+#bible-view .sb-add { display: block; margin-top: 20px; }
+/* with a pointer, a card's buttons come in over its own first line, so no room waits for them */
+@media (hover: hover) and (min-width: 641px) {
+  .sb-card > .sb-quiet { position: absolute; top: 12px; right: 16px; margin: 0; padding-left: 16px; background: var(--paper); }
+}
+#bible-view .sb-text { font-size: 12px; color: var(--sb-link); }
+#bible-view .sb-text:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sb-hot { font-size: 12px; color: var(--red); }
+
+/* what can be done waits for the pointer or the keyboard, as everywhere */
+.sb-quiet { opacity: 0; transition: opacity 0.15s ease; }
+:is(.sb-card, .sb-row, .sb-fact, .sb-side):hover .sb-quiet, :is(.sb-card, .sb-row, .sb-fact, .sb-side):focus-within .sb-quiet,
+#bible-view > .sb-quiet { opacity: 1; }
+@media (hover: none) { .sb-quiet { opacity: 1; } }
+
+/* a list of cards, and one card */
+.sb-row { padding: 14px 0 12px; border-bottom: 1px solid var(--sb-line); }
+.sb-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+#bible-view .sb-name { font-family: var(--body-font); font-size: 19px; line-height: 1.3; }
+#bible-view .sb-name:hover, #bible-view .sb-name:focus-visible { color: var(--sb-link); }
+.sb-row .sb-tags { flex-shrink: 0; }
+.sb-first { margin-top: 3px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-field { outline: none; cursor: text; border-radius: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sb-field:focus { box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--sb-line); }
+.sb-field:empty::before { content: attr(data-ph); color: color-mix(in srgb, var(--ink) 50%, var(--paper)); font-style: italic; }
+.sb-title { font-family: var(--body-font); font-size: 28px; line-height: 1.2; }
+.sb-aka { margin-top: 4px; color: var(--sb-soft); }
+.sb-note { margin-top: 16px; font-family: var(--body-font); font-size: 17px; line-height: 1.5; }
+.sb-group { display: grid; grid-template-columns: 110px 1fr; gap: 0 18px; padding: 12px 0; border-bottom: 1px solid var(--sb-line); }
+.sb-key { padding-top: 2px; color: var(--sb-soft); }
+.sb-value { font-size: 15px; font-weight: 600; }
+.sb-value:not(:first-child) { margin-top: 10px !important; }
+.sb-fact { margin: 4px 0 6px; }
+.sb-fact .sb-words { font-size: 15px; }
+.sb-label { font-weight: 600; }
+.sb-recheck .sb-fact { margin-top: 12px; }
+.sb-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+#bible-view .sb-names button { font-size: 13px; color: var(--sb-link); }
+#bible-view .sb-names { padding-left: 0; }
+.sb-delete { margin-top: 26px; }
+.sb-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-width: 440px; }
+#bible-view :is(input, select) {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper)); border-radius: 4px; padding: 6px 8px;
+}
+#bible-view .sb-meta select { padding: 2px 6px; font-size: 12px; }
+#bible-view :is(input, select):focus { outline: none; border-color: var(--accent); }
+#bible-view .sb-form .sb-ok { border-color: var(--accent); color: var(--ink); }
+@media (max-width: 640px) {
+  .sb-pair, .sb-group { grid-template-columns: 1fr; }
+  .sb-pair { gap: 12px; }
+}
 
 /* ---------- footnotes (FOOTNOTES in app.js) ---------- */
 /* the number is the page's own count, one series through the book (as the
