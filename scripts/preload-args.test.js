@@ -36,3 +36,9 @@ test('writeChapter forwards the expected stamp to chapter:write', () => {
   api.writeChapter('b', 'c1', '<p>x</p>', 'stamp');
   assert.deepStrictEqual(calls[0], ['chapter:write', 'b', 'c1', '<p>x</p>', 'stamp']);
 });
+
+test('bibleWrite forwards the expected base to bible:write', () => {
+  const { api, calls } = loadPreload();
+  api.bibleWrite('b', 'facts.csv', 'new', 'base');
+  assert.deepStrictEqual(calls[0], ['bible:write', 'b', 'facts.csv', 'new', 'base']);
+});
