@@ -784,6 +784,7 @@ function snapWhy(kind) {
   if (kind === SNAP_KEPT) return t('Taken by you');
   if (kind === 'd') return t('Start of the day');
   if (kind === 'r') return t('Before a restore');
+  if (kind === 'p') return t('Before proofreading');
   return '';
 }
 

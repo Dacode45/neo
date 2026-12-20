@@ -378,7 +378,8 @@ navList.addEventListener('drop', async (e) => {
 });
 
 function highlightNav() {
-  $$('.nav-item').forEach((el) => el.classList.toggle('current', el.dataset.id === currentChapterId));
+  // (the chapters alone: the Notes tab's rows mark their own page)
+  $$('.nav-item[data-id]').forEach((el) => el.classList.toggle('current', el.dataset.id === currentChapterId));
 }
 
 function scheduleNavRefresh() {
@@ -481,8 +482,9 @@ let notesPeeksBook = '';
 const notesKind = (page) => (page === 'book' ? 'notes' : 'notes-' + page);
 // a chapter's own page is behind Show More Features; one with notes on it
 // already stays open to the writer
-// (the story bible's pages are here too: 'bible:…', app/bible.js)
-const notesPageOk = (page) => page === 'book' || (bibleOn() && bibleIsPage(page)) || (!!book && book.chapterOrder.includes(page) && isStory(page) && (featureOn('notesPages') || !!notesPeeks[page]));
+// (the story bible's pages are here too: 'bible:…', app/bible.js; and the
+// editor's review's: 'review:…', app/review.js)
+const notesPageOk = (page) => page === 'book' || (bibleOn() && bibleIsPage(page)) || (reviewIsPage(page) && reviewOn()) || (!!book && book.chapterOrder.includes(page) && isStory(page) && (featureOn('notesPages') || !!notesPeeks[page]));
 
 // what a page holds: the text waiting to be saved, else the file
 function readNotesPage(bookId, page) {
@@ -572,6 +574,7 @@ function renderNotesNav() {
     list.appendChild(item);
   };
   bibleNavRows(list);
+  reviewNavRows(list);
   row('book', t('The Book'), notesPeeksBook);
   // simple NEO lists only the chapter pages that have notes on them
   const shown = (chId) => featureOn('notesPages') || !!notesPeeks[chId];
@@ -620,7 +623,7 @@ function notesHeading() {
     line.id = 'notes-outline';
     $('#aux-title').after(line);
   }
-  const sb = bibleIsPage(notesPage) ? bibleHeading(notesPage) : null;
+  const sb = bibleIsPage(notesPage) ? bibleHeading(notesPage) : reviewIsPage(notesPage) ? reviewHeading(notesPage) : null;
   const chapter = notesPage !== 'book' && !sb;
   up.hidden = sb ? !sb.up : !chapter;
   up.dataset.page = (sb && sb.up) || 'book';
@@ -632,7 +635,7 @@ function notesHeading() {
 function notesOutlineLine() {
   const line = $('#notes-outline');
   if (!line) return;
-  const note = !bibleIsPage(notesPage) && notesPage !== 'book' && currentTab === 'notes' ? ((book.chapterNotes || {})[notesPage] || '').trim() : '';
+  const note = !bibleIsPage(notesPage) && !reviewIsPage(notesPage) && notesPage !== 'book' && currentTab === 'notes' ? ((book.chapterNotes || {})[notesPage] || '').trim() : '';
   line.hidden = !note;
   line.innerHTML = '';
   if (!note) return;
@@ -676,7 +679,7 @@ function copyToNotes(text) {
 function renderNotesSide() {
   if (!book || currentTab !== 'notes') return;
   const list = notesSideList();
-  const chapter = notesPage !== 'book' && !bibleIsPage(notesPage);
+  const chapter = notesPage !== 'book' && !bibleIsPage(notesPage) && !reviewIsPage(notesPage);
   $('#side-head .side-title-chnotes').textContent = chapter ? t('From this chapter') : t('Across the book');
   list.innerHTML = '';
   const label = (text, count) => {

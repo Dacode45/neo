@@ -3260,7 +3260,9 @@ function buildMenu() {
           registerAccelerator: false,
           click: () => sendToWindow({ type: 'spellcheck' })
         },
-        { feature: 'bible', label: t('Check Continuity'), click: () => sendToWindow({ type: 'bible-check' }) }
+        { feature: 'bible', label: t('Check Continuity'), click: () => sendToWindow({ type: 'bible-check' }) },
+        { feature: 'review', label: t('Ask for a Review'), click: () => sendToWindow({ type: 'review-ask', kind: 'review' }) },
+        { feature: 'review', label: t('Ask for a Proofread'), click: () => sendToWindow({ type: 'review-ask', kind: 'proof' }) }
       ]
     },
     {
@@ -3431,6 +3433,7 @@ function buildMenu() {
             { label: t('Off'), type: 'radio', checked: viewState.focus === 'off', click: () => sendToWindow({ type: 'focus', value: 'off' }) }
           ]
         },
+        { feature: 'review', label: t('Review Marks'), click: () => sendToWindow({ type: 'review-marks' }) },
         { type: 'separator' },
         {
           label: t('Page'),

@@ -73,7 +73,8 @@ const BEHIND = {
   pages: ['Show Pages', 'Two Pages Side by Side', 'Page Width'],
   poetry: ['Poetry Paragraph'],
   focus: ['Focus Mode'],
-  bible: ['Check Continuity']
+  bible: ['Check Continuity'],
+  review: ['Ask for a Review', 'Ask for a Proofread', 'Review Marks']
 };
 // settings that moved into Options: never in the menus again
 const GONE = ['Show More Features', 'Chapter Titles Only', 'New Books Open To', 'Spellcheck Language', 'Non-Breaking Marks',

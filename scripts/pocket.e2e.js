@@ -118,7 +118,7 @@ async function main() {
       await js(`[...document.querySelectorAll('#pocket-menu-sheet button')].find((b) => b.textContent === 'Options…').click()`);
       await until(`!!document.querySelector('.options-modal')`, 'Options');
       const boxes = await js(`[...document.querySelectorAll('.options-modal [data-opt^="feature:"]')].map((b) => b.dataset.opt.slice(8))`);
-      assert.deepEqual(boxes.sort(), ['bible', 'cards', 'exports', 'footnotes', 'notesPages', 'penNames', 'poetry', 'vim']);
+      assert.deepEqual(boxes.sort(), ['bible', 'cards', 'exports', 'footnotes', 'notesPages', 'penNames', 'poetry', 'review', 'vim']);
       assert.equal(await js(`!!document.querySelector('.options-modal [data-zoom]')`), false);
       assert.equal(await js(`document.getElementById('pocket-menu').hidden`), true);
       assert.match(await js(`document.querySelector('.options-modal').innerText`), /Plain text, Markdown and web page, beside Word and EPUB\./);

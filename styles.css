@@ -2425,15 +2425,15 @@ body.light #notes-outline { color: #6f6b63; }
 ::highlight(neo-bible-link) { text-decoration: underline; text-decoration-color: rgba(201, 168, 106, 0.75); text-underline-offset: 3px; }
 
 /* on the page: its ink, and softer mixes of it, so every page theme holds */
-#bible-view {
+:is(#bible-view, #review-view) {
   --sb-soft: color-mix(in srgb, var(--ink) 64%, var(--paper));
   --sb-line: color-mix(in srgb, var(--ink) 16%, var(--paper));
   --sb-link: color-mix(in srgb, var(--accent) 62%, var(--ink));
   font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: var(--ink);
 }
-#bible-view p { margin: 0; }
-#bible-view button { font: inherit; background: none; border: none; padding: 0; color: inherit; text-align: left; cursor: pointer; }
-#bible-view button:disabled { cursor: default; }
+:is(#bible-view, #review-view) p { margin: 0; }
+:is(#bible-view, #review-view) button { font: inherit; background: none; border: none; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+:is(#bible-view, #review-view) button:disabled { cursor: default; }
 .sb-coverage { color: var(--sb-soft); }
 .sb-coverage b { color: var(--ink); font-weight: 600; }
 .sb-soft, .sb-tags { color: var(--sb-soft); font-size: 12px; }
@@ -2452,9 +2452,9 @@ summary.sb-head { cursor: pointer; }
 .sb-why { margin-top: 2px !important; color: var(--sb-soft); }
 .sb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 26px; margin: 12px 0 8px; }
 .sb-recheck > .sb-side { margin: 10px 0; }
-#bible-view .sb-ch { font-size: 12px; color: var(--sb-link); }
-#bible-view .sb-ch:disabled { color: var(--sb-soft); }
-#bible-view .sb-ch:disabled .sb-go { display: none; }
+:is(#bible-view, #review-view) .sb-ch { font-size: 12px; color: var(--sb-link); }
+:is(#bible-view, #review-view) .sb-ch:disabled { color: var(--sb-soft); }
+:is(#bible-view, #review-view) .sb-ch:disabled .sb-go { display: none; }
 .sb-ch:not(:disabled):hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 .sb-go { margin-left: 8px; }
 .sb-meta .sb-go { display: none; }
@@ -2462,30 +2462,30 @@ summary.sb-head { cursor: pointer; }
 .sb-side .sb-words { margin-top: 2px; }
 .sb-cut { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink) 35%, var(--paper)); }
 .sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-#bible-view .sb-actions button, #bible-view .sb-add {
+:is(#bible-view, #review-view) .sb-actions button, :is(#bible-view, #review-view) .sb-add {
   border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper)); border-radius: 4px; padding: 3px 10px; font-size: 12px; color: var(--sb-soft);
 }
-#bible-view .sb-actions button:hover, #bible-view .sb-add:hover { border-color: var(--accent); color: var(--ink); }
-#bible-view .sb-add { display: block; margin-top: 20px; }
+:is(#bible-view, #review-view) .sb-actions button:hover, :is(#bible-view, #review-view) .sb-add:hover { border-color: var(--accent); color: var(--ink); }
+:is(#bible-view, #review-view) .sb-add { display: block; margin-top: 20px; }
 /* with a pointer, a card's buttons come in over its own first line, so no room waits for them */
 @media (hover: hover) and (min-width: 641px) {
   .sb-card > .sb-quiet { position: absolute; top: 12px; right: 16px; margin: 0; padding-left: 16px; background: var(--paper); }
 }
-#bible-view .sb-text { font-size: 12px; color: var(--sb-link); }
-#bible-view .sb-text:hover { text-decoration: underline; text-underline-offset: 3px; }
+:is(#bible-view, #review-view) .sb-text { font-size: 12px; color: var(--sb-link); }
+:is(#bible-view, #review-view) .sb-text:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sb-hot { font-size: 12px; color: var(--red); }
 
 /* what can be done waits for the pointer or the keyboard, as everywhere */
 .sb-quiet { opacity: 0; transition: opacity 0.15s ease; }
 :is(.sb-card, .sb-row, .sb-fact, .sb-side):hover .sb-quiet, :is(.sb-card, .sb-row, .sb-fact, .sb-side):focus-within .sb-quiet,
-#bible-view > .sb-quiet { opacity: 1; }
+:is(#bible-view, #review-view) > .sb-quiet { opacity: 1; }
 @media (hover: none) { .sb-quiet { opacity: 1; } }
 
 /* a list of cards, and one card */
 .sb-row { padding: 14px 0 12px; border-bottom: 1px solid var(--sb-line); }
 .sb-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-#bible-view .sb-name { font-family: var(--body-font); font-size: 19px; line-height: 1.3; }
-#bible-view .sb-name:hover, #bible-view .sb-name:focus-visible { color: var(--sb-link); }
+:is(#bible-view, #review-view) .sb-name { font-family: var(--body-font); font-size: 19px; line-height: 1.3; }
+:is(#bible-view, #review-view) .sb-name:hover, :is(#bible-view, #review-view) .sb-name:focus-visible { color: var(--sb-link); }
 .sb-row .sb-tags { flex-shrink: 0; }
 .sb-first { margin-top: 3px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-field { outline: none; cursor: text; border-radius: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2503,20 +2503,96 @@ summary.sb-head { cursor: pointer; }
 .sb-label { font-weight: 600; }
 .sb-recheck .sb-fact { margin-top: 12px; }
 .sb-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-#bible-view .sb-names button { font-size: 13px; color: var(--sb-link); }
-#bible-view .sb-names { padding-left: 0; }
+:is(#bible-view, #review-view) .sb-names button { font-size: 13px; color: var(--sb-link); }
+:is(#bible-view, #review-view) .sb-names { padding-left: 0; }
 .sb-delete { margin-top: 26px; }
 .sb-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-width: 440px; }
-#bible-view :is(input, select) {
+:is(#bible-view, #review-view) :is(input, select) {
   font: inherit; color: var(--ink); background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper)); border-radius: 4px; padding: 6px 8px;
 }
-#bible-view .sb-meta select { padding: 2px 6px; font-size: 12px; }
-#bible-view :is(input, select):focus { outline: none; border-color: var(--accent); }
-#bible-view .sb-form .sb-ok { border-color: var(--accent); color: var(--ink); }
+:is(#bible-view, #review-view) .sb-meta select { padding: 2px 6px; font-size: 12px; }
+:is(#bible-view, #review-view) :is(input, select):focus { outline: none; border-color: var(--accent); }
+:is(#bible-view, #review-view) .sb-form .sb-ok { border-color: var(--accent); color: var(--ink); }
 @media (max-width: 640px) {
   .sb-pair, .sb-group { grid-template-columns: 1fr; }
   .sb-pair { gap: 12px; }
 }
+
+/* ---------- the editor's review (Notes tab): app/review.js, in the Story Bible's clothes ---------- */
+.rv-chapters { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 14px; margin: -22px 0 26px; }
+.rv-chapters > :last-child { justify-self: end; }
+.rv-chapters b { font-weight: 600; text-align: center; }
+.rv-letter { margin-top: 26px; font-family: var(--body-font); font-size: 17px; line-height: 1.55; }
+.rv-letter p + p { margin-top: 12px; }
+.rv-pass > summary { list-style: none; }
+.rv-pass > summary::-webkit-details-marker { display: none; }
+.rv-pass.rv-open { border-left-color: var(--accent); }
+.rv-pass:not([open]) { padding-bottom: 14px; }
+.rv-pass.rv-done > summary, .rv-pass.rv-ruled > summary { color: var(--sb-soft); }
+.rv-why { margin-top: 6px !important; }
+.rv-rule { margin-top: 6px !important; font-weight: 600; }
+.rv-second { margin-top: 10px !important; padding-left: 12px; border-left: 2px solid var(--accent); }
+.rv-note { margin-top: 20px; }
+.rv-note .rv-say { margin-top: 2px; }
+.rv-ruled > .sb-words { color: var(--sb-soft); }
+.rv-note .sb-pair { margin: 6px 0 0; }
+.rv-model, .rv-try, .rv-demo { margin-top: 18px; }
+.rv-keeper { margin-top: 18px; }
+.rv-model .rv-keeper { margin-top: 2px; }
+.rv-demo > summary { cursor: pointer; font-size: 12px; color: var(--sb-soft); }
+.rv-demo[open] > .sb-words { margin-top: 6px; }
+.rv-grades { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px 18px; margin-top: 12px; }
+.rv-skill { margin: 22px 0 0; font-size: 13px; font-weight: 600; }
+.rv-skill + .rv-keeper { margin-top: 4px; }
+.rv-habit-name { font-size: 14px; font-weight: 600; }
+.rv-counts { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 10px 0 4px !important; color: var(--sb-soft); font-variant-numeric: tabular-nums; }
+.rv-counts > span { display: grid; justify-items: end; }
+.rv-counts span span { font-size: 11px; }
+.rv-counts b { font-size: 14px; color: var(--ink); font-weight: 600; }
+.rv-counts .rv-zero b { color: inherit; font-weight: 400; }
+.rv-brief { margin-top: 18px; min-height: 12em; font-family: var(--body-font); font-size: 17px; line-height: 1.55; }
+.rv-tick { display: flex; align-items: baseline; gap: 8px; }
+/* a fix: the sentence, with the words as they are and as they would be */
+.rv-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 20px; padding: 12px 0; border-bottom: 1px solid var(--sb-line); }
+.rv-row > .sb-soft, .rv-row > .rv-said { grid-column: 1; grid-row: 2; }
+.rv-said { font-size: 12px; color: var(--red); }
+.rv-row:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.rv-old { color: var(--sb-soft); text-decoration-color: color-mix(in srgb, var(--ink) 45%, var(--paper)); }
+.rv-new { font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.rv-row mark { color: inherit; background: none; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.rv-acts { display: flex; gap: 14px; white-space: nowrap; }
+:is(#bible-view, #review-view) .rv-acts button { font-size: 12px; color: var(--sb-link); }
+:is(#bible-view, #review-view) .rv-acts button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rv-skipped { margin-top: 26px !important; }
+:is(.rv-row, .rv-note, .rv-keeper, .rv-try, #review-side):hover .sb-quiet,
+:is(.rv-row, .rv-note, .rv-keeper, .rv-try, #review-side):focus-within .sb-quiet { opacity: 1; }
+/* a note's links wait for that note, not for the whole card */
+.rv-pass:hover :is(.rv-note, .rv-keeper, .rv-try):not(:hover, :focus-within) .sb-quiet { opacity: 0; }
+/* with a pointer, they come in over the room between two notes */
+@media (hover: hover) and (min-width: 641px) {
+  :is(.rv-note, .rv-keeper) > .sb-meta:not(:has(> :not(.sb-quiet))) { margin-bottom: -16px; }
+  .rv-try > .sb-meta { margin-bottom: -8px; }
+}
+@media (hover: none) { .rv-pass:hover :is(.rv-note, .rv-keeper, .rv-try) .sb-quiet { opacity: 1 !important; } }
+@media (max-width: 640px) {
+  .rv-row { grid-template-columns: 1fr; }
+  .rv-row > .rv-acts { grid-row: 3; margin-top: 4px; }
+  .rv-grades { grid-template-columns: 1fr auto; }
+  .rv-grades .sb-soft { grid-column: 1 / -1; margin-top: -8px; }
+}
+
+/* the pass in work, beside the page; its marks in the manuscript */
+#editor-view:is(.outline-tab, .darlings-tab, .notes-tab) #review-side { display: none; }
+#review-side { margin: 0 12px 22px; font-size: 13px; line-height: 1.5; }
+#review-side p { margin: 6px 4px 0; }
+.rv-side-title { font-weight: 600; }
+.rv-side-rule { color: var(--muted); }
+#review-side .rv-side-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); }
+.rv-steps { display: flex; gap: 12px; margin: 10px 4px 0; }
+.rv-steps button { background: none; border: none; padding: 0; font-size: 12px; color: var(--accent); cursor: pointer; }
+.rv-steps .rv-off { margin-left: auto; color: var(--muted); }
+body { --rv-mark: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
+::highlight(neo-review) { text-decoration: underline dotted var(--rv-mark); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 /* ---------- footnotes (FOOTNOTES in app.js) ---------- */
 /* the number is the page's own count, one series through the book (as the

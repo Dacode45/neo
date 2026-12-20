@@ -257,6 +257,7 @@ function switchTab(name) {
   if (book && name === 'notes' && currentTab !== 'notes') {
     notesPage = currentChapterId && notesPageOk(currentChapterId) ? currentChapterId : 'book';
     loadNotesPeeks();
+    reviewEnter(); // reads the story bible first, when it is on
     bibleLoad();
   }
   if (book && !notesPageOk(notesPage)) notesPage = 'book';
@@ -297,6 +298,7 @@ function switchTab(name) {
   dList.hidden = true;
   oList.hidden = true;
   $('#bible-view').hidden = true;
+  $('#review-view').hidden = true;
   // the outline's cards, their List/Cards switch and their hint belong to the Outline alone
   for (const id of ['#outline-board', '#outline-views', '#outline-board-hint']) { const el = $(id); if (el) el.hidden = true; }
 
@@ -323,6 +325,14 @@ function switchTab(name) {
     $('#bible-view').hidden = false;
     notesHeading();
     renderBiblePage(returnTo);
+    findHere();
+  } else if (reviewIsPage(notesPage)) {
+    auxEditor.textContent = '';
+    auxEditor.dataset.kind = '';
+    auxEditor.dataset.book = '';
+    $('#review-view').hidden = false;
+    notesHeading();
+    renderReviewPage(returnTo);
     findHere();
   } else {
     notesHeading();
