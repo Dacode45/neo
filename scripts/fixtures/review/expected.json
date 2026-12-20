@@ -1,0 +1,93 @@
+{
+  "given": {
+    "own": ["tarrel", "skerling", "Wenna", "Strake", "Bessa", "Crake", "Corm", "Adley", "Piet", "Lorrin", "Hobday", "Ostermere"],
+    "unknown": {
+      "becuase": [ "because", "barbecue" ],
+      "leter": [ "leer", "letter", "lefter", "liter", "later", "deter" ],
+      "Companys": [ "Company", "Company's", "Company s", "Companions" ],
+      "recieve": [ "receive", "relieve", "reverie" ],
+      "explaned": [ "explained", "enplaned", "ex planed", "ex-planed", "planed", "planned" ],
+      "definately": [ "definitely", "effeminately", "definitively", "indefinably" ],
+      "egde": [ "edge", "geed", "deg" ],
+      "beleive": [ "believe", "bevel" ],
+      "compleatly": [ "completely", "complacently", "complexly", "compactly" ],
+      "tarrel": [ "carrel", "tarred", "barrel", "Darrel", "tar rel", "tar-rel" ],
+      "lanthorn": [ "blackthorn" ]
+    },
+    "english": true, "asks": [], "past": [], "status": null
+  },
+  "states": { "proof": "none", "strong": "none", "middle": "read", "weak": "none" },
+  "proofStates": { "proof": "read", "strong": "none", "middle": "none", "weak": "none" },
+  "passes": [
+    {"chapter":"middle","id":"p-want","state":"open","ready":false,"model":"k-charged","notes":{"n-want-1":"open","n-want-2":"open","n-want-3":"open","n-want-4":"open"}},
+    {"chapter":"middle","id":"p-place","state":"open","ready":false,"model":null,"notes":{"n-place-1":"open","n-place-2":"open","n-place-3":"open"}},
+    {"chapter":"middle","id":"p-feeling","state":"ruled","model":"k-fish"}
+  ],
+  "passesAfterRevision": [
+    {"chapter":"middle","id":"p-want","state":"open","ready":false,"notes":{"n-want-1":"rewritten","n-want-2":"open","n-want-3":"rewritten","n-want-4":"rewritten"}},
+    {"chapter":"middle","id":"p-place","state":"open","ready":true,"notes":{"n-place-1":"rewritten","n-place-2":"rewritten","n-place-3":"rewritten"}},
+    {"chapter":"middle","id":"p-feeling","state":"ruled"}
+  ],
+  "grades": [
+    {"chapter":"middle","area":"opening","mid":"C","low":"C","high":"C","moved":null},
+    {"chapter":"middle","area":"clarity","mid":"C-","low":"C-","high":"C","moved":null},
+    {"chapter":"middle","area":"scene","mid":"C-","low":"D+","high":"C-","moved":null},
+    {"chapter":"middle","area":"character","mid":"C+","low":"C+","high":"B-","moved":null},
+    {"chapter":"middle","area":"prose","mid":"B-","low":"C+","high":"B-","moved":null}
+  ],
+  "habitCounts": [
+    {"id":"hfelt01","source":"writer","n":{"strong":0,"middle":5,"weak":2}},
+    {"id":"hthink1","source":"writer","n":{"proof":3,"strong":0,"middle":3,"weak":4}},
+    {"id":"h-hedge","source":"ai","n":{"proof":0,"strong":0,"middle":8,"weak":0}},
+    {"id":"h-look","source":"ai","n":{"proof":5,"strong":1,"middle":5,"weak":0}}
+  ],
+  "fixes": [
+    {"chapter":"proof","slip":"S3","source":"ai","before":"becuase","after":"because","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S4","source":"ai","before":"leter","after":"letter","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S5","source":"ai","before":"Companys","after":"Company’s","kind":"apostrophe","group":"check"},
+    {"chapter":"proof","slip":"S6","source":"ai","before":"she turned","after":"She turned","kind":"capital","group":"check"},
+    {"chapter":"proof","slip":"S7","source":"ai","before":"recieve","after":"receive","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S14","source":"ai","before":"Its always","after":"It’s always","kind":"apostrophe","group":"check"},
+    {"chapter":"proof","slip":"S15","source":"ai","before":"their to","after":"there to","kind":"soundalike","group":"check"},
+    {"chapter":"proof","slip":"S18","source":"ai","before":"the the","after":"the","kind":"doubled","group":"check"},
+    {"chapter":"proof","slip":"S19","source":"ai","before":"explaned","after":"explained","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S20","source":"ai","before":"were the jetty","after":"where the jetty","kind":"soundalike","group":"check"},
+    {"chapter":"proof","slip":"S25","source":"ai","before":"definately","after":"definitely","kind":"misspelling","group":"check"},
+    {"chapter":"proof","slip":"S26","source":"ai","before":"quite on","after":"quiet on","kind":"soundalike","group":"check"},
+    {"chapter":"proof","slip":"S32","source":"ai","before":"egde","after":"edge","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S33","source":"ai","before":"beleive","after":"believe","kind":"misspelling","group":"check"},
+    {"chapter":"proof","slip":"S42","source":"ai","before":"her self","after":"herself","kind":"join","group":"check"},
+    {"chapter":"proof","slip":"S54","source":"ai","before":"compleatly","after":"completely","kind":"misspelling","group":"check"},
+    {"chapter":"proof","slip":"S56","source":"ai","before":"Marigold”, said","after":"Marigold,” said","kind":"punct","group":"check","apply":"by hand"},
+    {"chapter":"proof","slip":"S61","source":"ai","before":"becuase","after":"because","kind":"misspelling","group":"sure"},
+    {"chapter":"proof","slip":"S64","source":"ai","before":"same way.”","after":"same way?”","kind":"tone","group":"call"},
+    {"chapter":"proof","slip":"S67","source":"ai","before":"form behind","after":"from behind","kind":"soundalike","group":"check"},
+    {"chapter":"proof","slip":"S9","source":"fixed","kind":"doubled","group":"check"},
+    {"chapter":"proof","slip":"S12","source":"fixed","kind":"punct","group":"check"},
+    {"chapter":"proof","slip":"S36","source":"fixed","kind":"doubled","group":"check"},
+    {"chapter":"proof","slip":"S52","source":"fixed","kind":"punct","group":"check"},
+    {"chapter":"proof","slip":"S60","source":"fixed","kind":"punct","group":"check"}
+  ],
+  "byHand": [
+    {"chapter":"proof","source":"guard","quote":"He was not a dog who helped","after":"He was never a helpful dog","reason":"a rewrite"},
+    {"chapter":"proof","slip":"S8","source":"guard","quote":"end was number","after":"end was a number","reason":"an added word"},
+    {"chapter":"proof","slip":"S28","source":"guard","quote":"run ahead","after":"ran ahead","reason":"a verb form"},
+    {"chapter":"proof","source":"guard","quote":"The ice bent. It really did","after":"The ice bent—it really did","reason":"a dash and a capital: the dash is style"},
+    {"chapter":"proof","slip":"S39","source":"guard","quote":"did now move","after":"did not move","reason":"section 19.1: \"now\" and \"not\""},
+    {"chapter":"proof","slip":"S34","source":"ai","quote":"She past the third"},
+    {"chapter":"proof","slip":"S31","source":"ai","quote":"who had owe her"},
+    {"chapter":"proof","slip":"S66","source":"ai","quote":"wanted go home"},
+    {"chapter":"proof","slip":"S13","source":"fixed"},
+    {"chapter":"proof","slip":"S59","source":"fixed"},
+    {"chapter":"proof","slip":"S65","source":"fixed"}
+  ],
+  "absent": [
+    {"chapter":"proof","before":"tarrel","after":"barrel","reason":"the writer’s own word"},
+    {"chapter":"proof","before":"lanthorn","after":"lantern","reason":"kept in marks-fixt01.csv"}
+  ],
+  "skipped": { "proof": 2 },
+  "skippedFixes": [
+    {"chapter":"proof","before":"there own","after":"their own","reason":"two equal sentences"},
+    {"chapter":"proof","before":"sealing wacks","after":"sealing wax","reason":"the writer cut the sentence"}
+  ]
+}

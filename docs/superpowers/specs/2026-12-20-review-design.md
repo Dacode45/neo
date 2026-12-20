@@ -711,3 +711,16 @@ The review on 2026-12-20 changed these points. They win where another section di
 4. **The writer's own words** are the custom words, the names and aliases in `entities.csv`, kept words, and a name from a found file only when it stands twice or more in the book. A slip that the AI took for a name is not protected for ever.
 5. **Custom words** that the writer adds count at the next draw of the list, and at the moment of the change.
 6. **A read is the reader's private page.** Nothing from `review/` goes into an export, an emailed PDF or a shared copy. A test proves it.
+
+### 19.7 Rulings from the fixture
+
+- **One slip, two finders.** Two fixes are the same when their smallest changes (`span`) cover the same characters of the chapter and put in the same text. The list shows one row, as `ai`.
+- A fixed-code fix holds the shortest run of whole words, with their marks, that shows the slip.
+- **Speech that runs on.** A paragraph with no closing mark is silent when the next paragraph opens with a quotation mark. Straight quotes are not paired by this check.
+- The proof file has `words`, the count of words at proofread time. `mechanics.per1000` uses it.
+- The notes of a ruled pass are `ruled`. The notes of a done pass keep their own state.
+- `skipped` counts only fixes with no place now.
+- "felt-lined" does not count as "felt". A habit matches whole words that no hyphen joins to another.
+- lead/led is a sound-alike set and is allowed as Check each. choose/chose and lose/loose: the first is a tense and goes to By hand, the second is a sound-alike.
+- The heading in `brief.md` is `## Standing rules`. NEO and the script read it with or without the marks, case ignored.
+- The measure counts By hand slips apart from missed slips: a By hand row that names the slip is a find.
