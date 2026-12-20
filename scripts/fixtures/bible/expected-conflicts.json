@@ -1,0 +1,16 @@
+[
+  {"level":"certain","kind":"value","aChapter":"ch-01","bChapter":"ch-12","key":"eye_colour"},
+  {"level":"certain","kind":"value","aChapter":"ch-03","bChapter":"ch-11","key":"handedness"},
+  {"level":"certain","kind":"value","aChapter":"ch-01","bChapter":"ch-12","key":"made_by"},
+  {"level":"possible","kind":"value","aChapter":"ch-07","bChapter":"ch-08","key":"lamp_count"},
+  {"level":"possible","kind":"value","aChapter":"ch-02","bChapter":"ch-08","key":"duration"},
+  {"level":"possible","kind":"value","aChapter":"ch-01","bChapter":"ch-06","key":"born_in"},
+  {"level":"certain","kind":"number","aChapter":"ch-06","bChapter":"ch-10","key":"level"},
+  {"level":"certain","kind":"number","aChapter":"ch-03","bChapter":"ch-10","key":"age"},
+  {"level":"certain","kind":"death","aChapter":"ch-02","bChapter":"ch-12","key":"alive"},
+  {"level":"possible","kind":"death","aChapter":"ch-04","bChapter":"ch-09","key":"present"},
+  {"level":"possible","kind":"state","aChapter":"ch-03","bChapter":"ch-10","key":"rank"},
+  {"level":"possible","kind":"state","aChapter":"ch-05","bChapter":"ch-13","key":"owner"},
+  {"level":"possible","kind":"state","aChapter":"ch-07","bChapter":"ch-01","key":"class"},
+  {"level":"possible","kind":"who","aChapter":"ch-01","bChapter":"ch-09","key":null}
+]

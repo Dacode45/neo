@@ -24,6 +24,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding a feature. The product is 
 | `app/*.js` | The whole UI (the window), one file per area, loaded in order by `index.html` and Pocket's page (`scripts/app-files.js` holds the order). They share one global scope, as one file did |
 | `styles.css` | All styling. Tokens are CSS variables at the top |
 | `covers.js` | Shelf covers in the window: seeded canvas art plus real title type. `window.NeoCovers` |
+| `bible.js` | The Story Bible's core: facts, conflicts, the AI's packets. Plain JavaScript that also runs in Node, and loads before `app/`. `window.NeoBible` |
+| `review.js` | The editor's review's core: what a fix may change, where it stands now, habits, grades. Plain JavaScript that also runs in Node, and loads after `bible.js`, which it uses. `window.NeoReview` |
 | `art.js` | Painted covers in the main process. OpenAI only. Title and author are never sent to the image model |
 | `i18n.js` | `t()` / `tk()`, shared by main and the window. English source text is the key |
 | `spell-worker.js` | Hunspell WASM, forked with `utilityProcess`. Messages: `load`, `check`, `suggest`, `add` |
@@ -35,7 +37,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding a feature. The product is 
 | `pocket/` | Capacitor shell. It does not contain its own editor |
 | `print/` | Vendored Paged.js and hyphenation patterns for paperback PDFs |
 
-The window's files, in load order: `core` (state, helpers, the library), `shelf` (bookshelf, bound shelves), `editor` (open, render), `typing`, `paragraphs` (poetry, flush), `litrpg`, `typing-rules` (scene breaks, the opening line, paste, emphasis, capitals, quotes, dashes), `vim`, `screenplay`, `footnotes` (and placeholders, stickies), `nav` (and notes pages), `tabs` (and the structured outline), `cards`, `saving` (counters, saving, snapshots, refresh), `undo` (and read aloud), `find` (and import), `spellcheck` (and typewriter, focus, goals, cover art settings), `menu`, `options` (features and the Options window), `export` (and manuscript format), `print` (paperback, the export builders), `startup` (safety net, fonts, accessibility, launch). Inside each, section banners look like `/*  SAVING  */`.
+The window's files, in load order: `core` (state, helpers, the library), `shelf` (bookshelf, bound shelves), `editor` (open, render), `typing`, `paragraphs` (poetry, flush), `litrpg`, `typing-rules` (scene breaks, the opening line, paste, emphasis, capitals, quotes, dashes), `vim`, `screenplay`, `footnotes` (and placeholders, stickies), `nav` (and notes pages), `tabs` (and the structured outline), `cards`, `saving` (counters, saving, snapshots, refresh), `bible` (the Story Bible's pages), `review` (the editor's review's pages, its marks, accepted fixes), `undo` (and read aloud), `find` (and import), `spellcheck` (and typewriter, focus, goals, cover art settings), `menu`, `options` (features and the Options window), `export` (and manuscript format), `print` (paperback, the export builders), `startup` (safety net, fonts, accessibility, launch). Inside each, section banners look like `/*  SAVING  */`.
 
 - Code that runs while a file loads (not inside a function that waits for the writer) may only call what earlier files define: a later file isn't there yet. Event handlers, menu messages and anything after the library loads are free to call anything.
 - A `let` shared between files must stay `let` (lint can't see another file's assignment, so `prefer-const` and `no-unused-vars` are off for `app/`).
@@ -48,12 +50,12 @@ Menus are built in `buildMenu()` in `main.js`. A menu click sends `{ type, ... }
 One NEO for everyone. NEO → Options… (File → Options… off the Mac; FEATURES & OPTIONS in `app/options.js`) turns NEO's features on and off and holds the settings that used to be menu ticks. The features are `FEATURES` in `app/core.js`; `featureOn(key)` asks whether one is on (`library.features`, in library.json, so every device of the library follows it).
 
 - A menu item that belongs to a feature carries `feature: '<key>'` in `buildMenu()`; `featureTemplate` leaves it out (and the separators it would strand) while that feature is off. The window reports the features with `window.neo.featuresState` (`reportFeatures`). A key, right-click choice or pane asks `featureOn('<key>')`.
-- The features: `cards` (outline cards, loose cards, cards beside the page), `notesPages` (chapter notes pages), `poetry`, `footnotes`, `formatting` (alignment, Align Book Prose, Other Font…), `penNames` (pen names, binding shelves, the anthology, Duplicate, Reshelve), `covers` (painted covers, Cover Art…), `pages` (Show Pages, two pages, page width), `focus`, `readAloud` (and Look Up), `vim`, `exports` (Manuscript Format, txt/md/html, Import Chapters). Scripts, LitRPG boxes, the tab keys and Fountain/Final Draft import are for everyone.
+- The features: `cards` (outline cards, loose cards, cards beside the page), `notesPages` (chapter notes pages), `bible` (the Story Bible), `review` (Editor’s review), `poetry`, `footnotes`, `formatting` (alignment, Align Book Prose, Other Font…), `penNames` (pen names, binding shelves, the anthology, Duplicate, Reshelve), `covers` (painted covers, Cover Art…), `pages` (Show Pages, two pages, page width), `focus`, `readAloud` (and Look Up), `vim`, `exports` (Manuscript Format, txt/md/html, Import Chapters). Scripts, LitRPG boxes, the tab keys and Fountain/Final Draft import are for everyone.
 - The settings in Options: Markdown emphasis (`library.markdownOff`), non-breaking marks, press and hold for accents (Mac), new books open to, chapter titles only (with More exports), the interface and spellcheck languages, the interface size. Menus hold actions; Options holds settings. The page (Night, Paper, Light), Brighter Interface, Typewriter Scrolling, the fonts and drop cap stay in the menus: the writer's eyes decide them while writing.
 - A feature that's off takes NEO's defaults (`applyLook`) and never erases the writer's choices: they wait in library.json for its return.
 - Nothing a book already holds is hidden. A footnote, poetry paragraph, bound shelf, painted cover, loose card or chapter notes page with notes on it opens and exports as before, and other pen names stay reachable.
 - A new library starts with every feature off and Markdown typing off. A library from before 2.0 is set up once (`setupFeatures`): Show More Features on → every feature on (vim keys only if they were on); off → every feature off and simple NEO's quiet defaults written in; older still → judged by what it uses.
-- Pocket shows a feature only where its `FEATURES` entry says `pocket: true` (cards, notes pages, poetry, footnotes, pen names, vim, and More exports as txt/md/html; `pocketDesc` is its wording there). The rest need the desktop. Its ⋯ sheet has Options… at the foot, and rows for poetry and the extra exports while those are on. On Pocket, Options lists only its own features, and Turn all on/off leaves the desktop's alone. `npm run test:pocket` runs Pocket's own page with a stand-in for Capacitor's Filesystem.
+- Pocket shows a feature only where its `FEATURES` entry says `pocket: true` (cards, notes pages, the Story Bible, poetry, footnotes, pen names, vim, and More exports as txt/md/html; `pocketDesc` is its wording there). The rest need the desktop. Its ⋯ sheet has Options… at the foot, and rows for poetry and the extra exports while those are on. On Pocket, Options lists only its own features, and Turn all on/off leaves the desktop's alone. `npm run test:pocket` runs Pocket's own page with a stand-in for Capacitor's Filesystem.
 - The shortcuts window (`bookShortcutSections`) lists a key only when its feature is on.
 - A new feature gets an entry in `FEATURES` (off for a new library) unless Hugh says it's for everyone. `scripts/features.test.js`, `npm run test:options`.
 
@@ -99,6 +101,31 @@ A book whose `book.json` says `"format": "screenplay"` is a script. Right-click 
 - In the HTML-based exports (PDF, paperback, EPUB) a run of spaces goes out as alternating no-break spaces (`litrpgSpaces`) so no reader collapses a column, and box lines carry `lt-top` / `lt-end` for their edges. Markdown gets a fenced block, plain text the lines as typed.
 - `npm run test:litrpg` (`scripts/litrpg.e2e.js`; `OUT=<folder>` keeps the exported files and a picture of the page).
 
+## Story bible
+
+Characters, places, skills, terms and world rules in the Notes tab, and a check for contradictions between chapters. Feature `bible`; a book that already has a `bible/` folder shows it with the feature off. The design is `docs/superpowers/specs/2026-12-20-story-bible-design.md` (its section 17 wins over the rest).
+
+- `bible.js` (`NeoBible`) is pure: `build(input, cache)` takes the chapters and the files, and gives the model (entities, facts, rules, mentions, coverage, conflicts, recheck). Nothing it works out is saved. `app/bible.js` reads, draws and saves. `scripts/bible-ai/` is the AI checker that runs on a PC; NEO never calls an AI and works without it.
+- Who writes what in `book-…/bible/`: the writer's tables (`entities`, `facts`, `rules`, `keys`, `times`, `questions`, all `.csv`) by NEO and the writer's own programs; `decisions-<device>.csv` and `ask-<device>.json` by one device each (`neo.bibleDevice` in localStorage); `found/`, `checks/` and `status.json` by the AI checker alone. The window can write only the first two groups.
+- A table changes through `bibleEdit`: it reads the file, changes the rows and writes with the text it read as `expected`. If another device wrote in between, `bible:write` keeps that version as a `.bak` and NEO says so. Words that can't be saved, and rows that are deleted, go to Darlings. A table with a `U+FFFD` in it was saved in another encoding, and NEO won't write it.
+- It runs when the caret comes to another chapter, when Notes opens, when the window takes the focus on a bible page, and on Edit → Check Continuity. Nothing runs on `input` in a chapter and nothing is drawn on the manuscript. `bibleSideBlock` is called on every `selectionchange` and returns at once while the chapter is the same.
+- The pages are notes pages named `bible:…` (`bibleIsPage`), drawn in `#bible-view` while `#aux-editor` is empty and hidden, so no notes file is read or saved for them. The hooks are one call each: `bibleNavRows` and `bibleLinksSide` in `nav.js`, `renderBiblePage` in `switchTab`, `bibleSideBlock` in `cards.js`.
+- What a file says goes on the page with `textContent` (`bibleEl`), never as HTML. `[[Name]]` in a notes page or a card's note is a link: its underline is a CSS highlight, so the saved HTML has only the brackets.
+- The page always says which chapters the AI has not checked. "No conflicts" alone appears only when it has checked them all.
+- `scripts/bible-core.test.js`, `scripts/bible-files.test.js`, `npm run test:e2e -- bible` (`NEO_SHOTS=<folder>` saves pictures of the pages). The test book is `scripts/fixtures/bible/`.
+
+## Editor's review
+
+A letter, passes and small fixes for a chapter, in the Notes tab, when the writer asks for them. Feature `review`; a book that already has a `review/` folder shows it with the feature off. The design is `docs/superpowers/specs/2026-12-20-review-design.md` (its section 19 wins over the rest).
+
+- `review.js` (`NeoReview`) is pure: `build(input)` gives the model, `guard` says if a fix changes only spelling or punctuation, `locate` finds it in the text as it is now. `app/review.js` reads, draws and saves. NEO never calls an AI.
+- `reviewApply` is the only code here that changes a chapter, and it changes only the data of text nodes. It waits for everything first (saves, the disk, a `p` snapshot for two fixes or more, the dictionary). From reading the page to the last `replaceData` there is no `await`: put one there and a word typed meanwhile moves a fix onto the wrong letters. Every fix goes through `locate` and `guard` again on the page as it stands. A fix whose words cross the end of an element is left for the writer.
+- Who writes what in `book-…/review/`: `brief.md` and `habits.csv` by the writer; `marks-<device>.csv` and `ask-<device>.json` by one device each; `read/`, `proof/`, `past/` and `status.json` by the script on the PC alone. Writes go through `reviewEdit`, with the text it read as `expected`, like `bibleEdit`.
+- The pages are notes pages named `review:…` (`reviewIsPage`), drawn in `#review-view` with the Story Bible's `sb-` classes and its helpers (`bibleEl`, `bibleField`, `bibleForm`…). What a file says goes on the page with `textContent`.
+- Review marks are the CSS highlight `neo-review`, so a chapter's HTML never holds one. They are off when a book opens. Only while they are on does `input` in a chapter set a timer (600 ms), which draws them again.
+- The hooks are one call each: `reviewNavRows` in `nav.js`, `reviewEnter` and `renderReviewPage` in `switchTab`, `reviewSideBlock` in `cards.js`.
+- `scripts/review-core.test.js`, `scripts/review-files.test.js`, `npm run test:e2e -- review` (`NEO_SHOTS=<folder>` saves pictures). The test book is `scripts/fixtures/review/`; its test applies every fix and compares the chapter's whole HTML with the original. Keep that test.
+
 ## Manuscript format
 
 File → Export → Manuscript Format… (MANUSCRIPT FORMAT in `app/`, the pages in `manuscript.js`) writes the open book the way agents and editors ask for it (William Shunn's novel format): a title page with the writer's contact block, "about 90,000 words" (`roundWords`: to the thousand from 10,000 up, else the hundred) and the title and byline halfway down, no header; then the story numbered from 1 under "Surname / TITLE / page", double-spaced 12 point Times New Roman (or Courier), one-inch margins, every paragraph indented half an inch, each chapter on a new page a third of the way down, `#` for scene breaks, parts on their own page, an epigraph kept, END at the close. The copyright, dedication, contents, acknowledgments and about pages stay out. One story with no chapters gets the short-story layout (title halfway down page 1, the text under it, the header from page 2).
@@ -126,7 +153,7 @@ Export → Paperback for KDP… (also on the shelf's right-click Export) writes 
 ⌘S (Ctrl+S; File → Take Snapshot) snapshots the whole book (SNAPSHOTS in `app/`). NEO also takes one before the first change of each writing day (`maybeDailySnapshot`, from `scheduleChapterSave` and `snapshotStructure`, built from `savedHTML` so it holds the day's start). No timer, and nothing is taken when nothing changed.
 
 - One folder per snapshot, `book-…/snapshots/<UTC stamp>Z-<kind>-<chapters changed>-<words>-<rand>/`, holding only the chapters that changed since the last snapshot and, written last, `snapshot.json` (order, titles, kinds, a `textHash` of every chapter). Files are written once (`snapshot:list/read/write/remove` in `main.js`, the same four in Pocket's bridge). A chapter's text at a snapshot is in the newest snapshot at or before it holding the file (`snapHolder`).
-- Kinds: `k` ⌘S, kept until deleted; `d` start of a day and `r` just before a restore, which go after 30 days (`snapsToThin`). A snapshot that goes first copies its chapter files into the next one that lacks them, so later snapshots still read whole.
+- Kinds: `k` ⌘S, kept until deleted; `d` start of a day, `r` just before a restore and `p` just before a group of proofreading fixes, which go after 30 days (`snapsToThin`). A snapshot that goes first copies its chapter files into the next one that lacks them, so later snapshots still read whole.
 - The Darlings tab's right-hand pane lists them (and stays open there); picking one shows the book as it was in `#snap-view`, read-only, words gone since marked with the CSS Highlight API (`wordsGone`). Restore This Chapter and Restore Whole Book take an `r` snapshot and a `snapshotStructure` first, so ⌘Z undoes them. A passage can be set aside as a darling from the right-click menu. Pocket takes snapshots but has no list yet.
 - Right-click a snapshot in the list (or Delete on it) for Delete Snapshot…: `deleteOneSnapshot` hands its chapters on to the next one, as thinning does, then `snapshot:trash` puts the folder in the system trash. Not while the order is uncertain.
 - The daily backup zip leaves `snapshots/` out. `scripts/snapshots.test.js` covers the names, the fingerprint, thinning, where a chapter's text is and the marks.
@@ -171,6 +198,8 @@ NEO Library/
     outline.html
     darlings.json
     stickies.json
+    bible/              the Story Bible's tables and the AI's files (Story bible, above)
+    review/             the editor's review: the brief, habits, rulings and the AI's files (Editor's review, above)
     cover-<ts>.<ext>    writer-chosen image
     art-<ts>.<ext>      painted image, plus art.json
 ```
@@ -223,7 +252,7 @@ Italian has no spellcheck dictionary: the only Hunspell package on npm is GPL-3.
 
 `pocket/` is a Capacitor app that runs the desktop editor. Its bridge (`pocket/www/pocket-bridge.js`) implements `window.neo` against the phone's library folder. Android shares `Documents/NEO Library` via sync. iOS uses the app folder, optionally iCloud, with `LibraryHome.swift` locating that folder.
 
-`scripts/pocket-www.js` (run by CI, and by hand before a local build) copies `app/`, `covers.js`, `styles.css`, `i18n.js`, `fonts/`, `locales/`, Hunspell's browser build, and the `SPELL_LANGUAGES` dictionaries from `main.js` into `pocket/www/`. Pocket's checker is `pocket/www/pocket-spell.js`, a module worker with the same messages as `spell-worker.js`. A change to those files changes Pocket. Pocket-only behavior belongs in `pocket-bridge.js` or the native projects, not behind a desktop-only branch scattered through `app/`.
+`scripts/pocket-www.js` (run by CI, and by hand before a local build) copies `app/`, `bible.js`, `review.js`, `covers.js`, `styles.css`, `i18n.js`, `fonts/`, `locales/`, Hunspell's browser build, and the `SPELL_LANGUAGES` dictionaries from `main.js` into `pocket/www/`. Pocket's checker is `pocket/www/pocket-spell.js`, a module worker with the same messages as `spell-worker.js`. A change to those files changes Pocket. Pocket-only behavior belongs in `pocket-bridge.js` or the native projects, not behind a desktop-only branch scattered through `app/`.
 
 ## Commands
 

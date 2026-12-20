@@ -28,6 +28,16 @@ contextBridge.exposeInMainWorld('neo', {
   snapshotRemove: (bookId, name) => ipcRenderer.invoke('snapshot:remove', bookId, name),
   snapshotTrash: (bookId, name) => ipcRenderer.invoke('snapshot:trash', bookId, name),
 
+  // the story bible (book-…/bible/): names as '<file>', 'found/<file>' or 'checks/<file>'
+  bibleList: (bookId) => ipcRenderer.invoke('bible:list', bookId),
+  bibleRead: (bookId, name) => ipcRenderer.invoke('bible:read', bookId, name),
+  bibleWrite: (bookId, name, text, expected) => ipcRenderer.invoke('bible:write', bookId, name, text, expected),
+
+  // the editor's review (book-…/review/): names as '<file>', 'read/<file>', 'proof/<file>' or 'past/<file>'
+  reviewList: (bookId) => ipcRenderer.invoke('review:list', bookId),
+  reviewRead: (bookId, name) => ipcRenderer.invoke('review:read', bookId, name),
+  reviewWrite: (bookId, name, text, expected) => ipcRenderer.invoke('review:write', bookId, name, text, expected),
+
   readJSON: (bookId, name, fallback) => ipcRenderer.invoke('json:read', bookId, name, fallback),
   writeJSON: (bookId, name, data) => ipcRenderer.invoke('json:write', bookId, name, data),
 

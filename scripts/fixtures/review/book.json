@@ -1,0 +1,11 @@
+{
+  "id": "book-the-winter-post",
+  "title": "The Winter Post",
+  "chapterOrder": [
+    "proof",
+    "strong",
+    "middle",
+    "weak"
+  ],
+  "chapterKinds": {}
+}

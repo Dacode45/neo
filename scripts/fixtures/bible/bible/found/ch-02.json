@@ -1,0 +1,39 @@
+{
+"v": 1, "chapter": "ch-02", "rev": "1w7g01phy66",
+"at": "2026-12-20T09:11:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Tobin Lisk","kind":"character","aliases":["Tobin"]},
+  {"name":"Marrick Stowe","kind":"character","aliases":["Stowe","Marrick"]},
+  {"name":"Hedda Lisk","kind":"character","aliases":["Hedda"]},
+  {"name":"Ambrose Keld","kind":"character","aliases":[]},
+  {"name":"the Eel and Crown","kind":"place","aliases":["Eel and Crown"]},
+  {"name":"the Patient Widow","kind":"term","aliases":["Patient Widow"]},
+  {"name":"the Long Flood","kind":"term","aliases":["Long Flood"]},
+  {"name":"the harbour key","kind":"term","aliases":["harbour key"]},
+  {"name":"the bell of Skerrow","kind":"term","aliases":[]}
+],
+"facts": [
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"who was putting bowls down in front of people","topics":["presence"],"passes":2},
+  {"subject":"Marrick Stowe","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He pushed it round the bowl","topics":["presence"],"passes":2},
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Fenwick moved his spoon an inch to the left","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She had come round the bar with a cloth","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"said Nessa.","topics":["presence"],"passes":1},
+  {"subject":"the Eel and Crown","key":"location","value":"foot of the causeway","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"The Eel and Crown stood at the foot of the causeway","topics":["inn","place"],"passes":2},
+  {"subject":"the Long Flood","key":"duration","value":"19 days","vtype":"num","mode":"fixed","how":"is","by":"Marrick Stowe","truth":"true","when":"before","quote":"Nineteen days of water on that floor","topics":["flood","duration"],"passes":2},
+  {"subject":"Marrick Stowe","key":"age","value":"62","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"Stowe was sixty-two and had opinions about soup","topics":["age"],"passes":2},
+  {"subject":"Tobin Lisk","key":"age","value":"12","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"Tobin was twelve","topics":["age"],"passes":2},
+  {"subject":"Petra Lisk","key":"kin:Tobin Lisk","value":"sister","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"He had his sister’s way of standing","topics":["family"],"passes":2},
+  {"subject":"Hedda Lisk","key":"alive","value":"no","vtype":"word","mode":"final","how":"is","by":"narrator","truth":"true","when":"now","quote":"Hedda Lisk, was two years in the churchyard","topics":["death","family"],"passes":2},
+  {"subject":"Hedda Lisk","key":"kin:Tobin Lisk","value":"mother","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Their mother, Hedda Lisk","topics":["family"],"passes":2},
+  {"subject":"Petra Lisk","key":"occupation","value":"innkeeper","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"while she ran a taproom with the other","topics":["work","inn"],"passes":2},
+  {"subject":"the bell of Skerrow","key":"made_by","value":"Ambrose Keld","vtype":"entity","mode":"fixed","how":"is","by":"Tobin Lisk","truth":"true","when":"before","quote":"Ambrose Keld cast it","topics":["bell","maker"],"passes":2},
+  {"subject":"the harbour key","key":"held_by","value":"Petra Lisk","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"the harbour key swung out of her apron","topics":["key","harbour"],"passes":2},
+  {"subject":"the Patient Widow","key":"owner","value":"Marrick Stowe","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She was his and had been his father’s","topics":["boat","owner"],"passes":2},
+  {"subject":"the Patient Widow","key":"hull","value":"black","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"tarred black from her keel to her rail","topics":["boat","colour"],"passes":2}
+],
+"rules": [
+  {"text":"A drowned person can say anything except his own name.","quote":"A drowned man can say anything in the world except his own name","topics":["drowned","names"]}
+],
+"removed": []
+}

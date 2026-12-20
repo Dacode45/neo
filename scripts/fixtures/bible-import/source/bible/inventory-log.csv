@@ -1,0 +1,4 @@
+id,chapter,scene,owner,item,event_type,quantity,unit,transfer_id,context,source_chapter,source_revision,quote,canon
+inv-knife,b1-c1,1,ch-hesper,term-knife,opening,1,item,,In her belt.,b1-c1,abc,She kept the Moon Knife in her boot.,established
+inv-salt,b1-c2,1,ch-hesper,term-salt,transfer,2,bags,t1,,b1-c2,abc,Bram paid her two bags of River Salt.,established
+inv-ghost,b1-c2,2,ch-nobody,term-salt,change,-1,bags,,,b1-c2,abc,A stranger dropped one bag.,established

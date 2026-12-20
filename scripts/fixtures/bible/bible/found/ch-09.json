@@ -1,0 +1,25 @@
+{
+"v": 1, "chapter": "ch-09", "rev": "251zkexng96",
+"at": "2026-12-20T09:18:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Fenwick Dray","kind":"character","aliases":["Old Fen"]},
+  {"name":"Wilf","kind":"character","aliases":[]},
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Edrin Vask","kind":"character","aliases":[]},
+  {"name":"the brass whistle","kind":"term","aliases":["brass whistle"]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She got down on her knees on the stones to see","topics":["presence"],"passes":2},
+  {"subject":"Old Fen","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He passed her the rag and she wiped down the pane","topics":["presence"],"passes":2},
+  {"subject":"Wilf","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He was holding the kite up out of the wet","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra stood in the doorway with her sleeves rolled","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"It was Edrin Vask, without his badge","topics":["presence"],"passes":2},
+  {"subject":"the hearing","key":"days_until","value":"1","vtype":"num","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"the hearing was tomorrow","topics":["hearing","date"],"passes":2},
+  {"subject":"Nessa Corrow","key":"drew_salt","value":"stopped the ferry on the young flood","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"she had the salt, she had it all the way down","topics":["salt","tide"],"passes":2},
+  {"subject":"Nessa Corrow","key":"opened_sea","value":"for the boy, with the same flood still making","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"reached in again and took hold, and the sea opened on both sides of him","topics":["tide","magic"],"passes":2},
+  {"subject":"Petra Lisk","key":"eye_colour","value":"grey","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"those grey eyes going over Nessa’s hands","topics":["eyes","looks"],"passes":2},
+  {"subject":"the brass whistle","key":"held_by","value":"Nessa Corrow","vtype":"entity","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"She picked it up. It was warm from him","topics":["whistle"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

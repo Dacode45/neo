@@ -1,0 +1,34 @@
+{
+"v": 1, "chapter": "ch-06", "rev": "2a6i0gffqb5",
+"at": "2026-12-20T09:15:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa","the Heron"]},
+  {"name":"Joram Aldercott","kind":"character","aliases":["Captain Aldercott"]},
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Tobin Lisk","kind":"character","aliases":["Tobin"]},
+  {"name":"Marrick Stowe","kind":"character","aliases":["Old Stowe","Stowe"]},
+  {"name":"Threlk","kind":"place","aliases":[]},
+  {"name":"the tide-glass","kind":"term","aliases":["tide-glass"]}
+],
+"facts": [
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Tobin laughed, and then put his hand over his mouth","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra put a cup of something hot down on the hearth","topics":["presence"],"passes":2},
+  {"subject":"Joram Aldercott","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"put his hat on his knee and looked into it","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa sat on the floor against the bar","topics":["presence"],"passes":2},
+  {"subject":"Marrick Stowe","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Stowe was asleep in the settle","topics":["presence"],"passes":2},
+  {"subject":"Joram Aldercott","key":"location","value":"the Eel and Crown","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"who had been in the chair by the fire since supper","topics":["inn","night"],"passes":2},
+  {"subject":"Joram Aldercott","key":"eye_colour","value":"brown","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"His eyes were brown and very tired","topics":["eyes","looks"],"passes":2},
+  {"subject":"Petra Lisk","key":"eye_colour","value":"grey","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Her own eyes were as grey as the slip","topics":["eyes","looks"],"passes":2},
+  {"subject":"Fenwick Dray","key":"born_in","value":"Threlk","vtype":"entity","mode":"fixed","how":"is","by":"Petra Lisk","truth":"true","when":"before","quote":"He was born in Threlk, you know","topics":["birth","origin"],"passes":2},
+  {"subject":"Fenwick Dray","key":"age","value":"9","vtype":"num","mode":"up","how":"is","by":"Petra Lisk","truth":"true","when":"before","quote":"He came over the hill with a bundle when he was nine","topics":["age","origin"],"passes":2},
+  {"subject":"Nessa Corrow","key":"injury","value":"broken wrist in a splint","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"with her wrist splinted to a wooden spoon","topics":["injury","wrist"],"passes":2},
+  {"subject":"the tide-glass","key":"showed","value":"a man with an axe, the evening before","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"That’s yesterday, before we started","topics":["glass","past","axe"],"passes":2},
+  {"subject":"the tide-glass","key":"made_by","value":"Old Stowe","vtype":"entity","mode":"fixed","how":"is","by":"Nessa Corrow","truth":"true","when":"now","quote":"Old Stowe makes a good glass","topics":["glass","maker"],"passes":2},
+  {"subject":"the Heron","key":"level","value":"9","vtype":"num","mode":"up","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"It says nine. It said seven","topics":["level","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"level","value":"10","vtype":"num","mode":"up","how":"is","by":"Petra Lisk","truth":"true","when":"after","quote":"Level ten by midsummer","topics":["level","plan"],"passes":2}
+],
+"rules": [
+  {"text":"A slate does not light for anyone under thirteen.","quote":"A slate stays dark for anybody under thirteen","topics":["slate","age"]}
+],
+"removed": []
+}

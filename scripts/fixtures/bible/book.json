@@ -1,0 +1,29 @@
+{
+  "id": "book-the-gannet-road",
+  "title": "The Gannet Road",
+  "chapterOrder": [
+    "ch-01",
+    "ch-02",
+    "ch-03",
+    "ch-04",
+    "ch-05",
+    "ch-06",
+    "ch-07",
+    "ch-08",
+    "ch-09",
+    "ch-10",
+    "ch-11",
+    "ch-12",
+    "ch-13",
+    "ch-14"
+  ],
+  "chapterKinds": {},
+  "sectionNotes": {
+    "ch-10": [
+      {
+        "id": "sec-walk",
+        "text": "Nessa and Petra walk home. She is at level 12 by now? Petra’s eyes are green in the rain, make something of it."
+      }
+    ]
+  }
+}

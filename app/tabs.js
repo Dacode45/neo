@@ -257,6 +257,8 @@ function switchTab(name) {
   if (book && name === 'notes' && currentTab !== 'notes') {
     notesPage = currentChapterId && notesPageOk(currentChapterId) ? currentChapterId : 'book';
     loadNotesPeeks();
+    reviewEnter(); // reads the story bible first, when it is on
+    bibleLoad();
   }
   if (book && !notesPageOk(notesPage)) notesPage = 'book';
   currentTab = name;
@@ -295,6 +297,8 @@ function switchTab(name) {
   auxEditor.hidden = true;
   dList.hidden = true;
   oList.hidden = true;
+  $('#bible-view').hidden = true;
+  $('#review-view').hidden = true;
   // the outline's cards, their List/Cards switch and their hint belong to the Outline alone
   for (const id of ['#outline-board', '#outline-views', '#outline-board-hint']) { const el = $(id); if (el) el.hidden = true; }
 
@@ -312,6 +316,23 @@ function switchTab(name) {
     if (!book.chapterOrder.some((c) => isStory(c))) createChapterAt(storyEnd());
     renderOutline();
     returnTo();
+    findHere();
+  } else if (bibleIsPage(notesPage)) {
+    // no notes file is open: nothing here is read into the editor or saved from it
+    auxEditor.textContent = '';
+    auxEditor.dataset.kind = '';
+    auxEditor.dataset.book = '';
+    $('#bible-view').hidden = false;
+    notesHeading();
+    renderBiblePage(returnTo);
+    findHere();
+  } else if (reviewIsPage(notesPage)) {
+    auxEditor.textContent = '';
+    auxEditor.dataset.kind = '';
+    auxEditor.dataset.book = '';
+    $('#review-view').hidden = false;
+    notesHeading();
+    renderReviewPage(returnTo);
     findHere();
   } else {
     notesHeading();
@@ -335,6 +356,7 @@ function switchTab(name) {
       auxEditor.dataset.book = bookId;
       auxEditor.contentEditable = 'true';
       auxEditor.focus({ preventScroll: true });
+      bibleLinks();
       returnTo();
       findHere();
       vimRest();

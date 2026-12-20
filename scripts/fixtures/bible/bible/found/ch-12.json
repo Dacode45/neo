@@ -1,0 +1,30 @@
+{
+"v": 1, "chapter": "ch-12", "rev": "1224wzlhv1u",
+"at": "2026-12-20T09:21:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa"]},
+  {"name":"Ida Corrow","kind":"character","aliases":[]},
+  {"name":"Hedda Lisk","kind":"character","aliases":["Tobin's mother"]},
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit"]},
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Cray Street","kind":"place","aliases":[]},
+  {"name":"the tide-glass","kind":"term","aliases":[]},
+  {"name":"Fenwick's hook","kind":"term","aliases":[]},
+  {"name":"the tower of Skerrow","kind":"place","aliases":[]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa got up on the bench and took it down","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Dorrit was on the quay when she got down there","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra had the accounts spread out over two tables","topics":["presence"],"passes":2},
+  {"subject":"Hedda Lisk","key":"alive","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Tobin’s mother had kept it since the summer","topics":["family","stall"],"passes":2},
+  {"subject":"the Patient Widow","key":"fate","value":"to be broken up for timber","vtype":"text","mode":"state","how":"becomes","by":"Dorrit Vane","truth":"true","when":"after","quote":"she meant to break her up there for the timber","topics":["boat","plan"],"passes":2},
+  {"subject":"Petra Lisk","key":"eye_colour","value":"brown","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"She had fine brown eyes, large and a little sleepy","topics":["eyes","looks"],"passes":2},
+  {"subject":"the tide-glass","key":"made_by","value":"Ida Corrow","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"before","quote":"Ida Corrow had blown it herself in the shed behind the house","topics":["glass","maker"],"passes":2},
+  {"subject":"the tower of Skerrow","key":"seen_in_glass","value":"fallen, at sunrise","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"The tower lay across the rocks with its back broken","topics":["glass","tower"],"passes":2},
+  {"subject":"the tower of Skerrow","key":"state","value":"standing","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"the tower stood up as straight as a nail","topics":["tower"],"passes":2},
+  {"subject":"Fenwick's hook","key":"held_by","value":"Nessa Corrow","vtype":"entity","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"Nessa got up on the bench and took it down","topics":["hook"],"passes":2},
+  {"subject":"Fenwick's hook","key":"location","value":"over the taproom door","vtype":"text","mode":"state","how":"is","by":"Petra Lisk","truth":"true","when":"now","quote":"It’s over the door, where it always is","topics":["hook","inn"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

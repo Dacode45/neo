@@ -296,6 +296,8 @@ const IS_POCKET = !!window.Capacitor;
 const FEATURES = [
   { key: 'cards', label: tk('Outline cards'), desc: tk('The outline as index cards, loose cards, and the cards beside the page.'), pocket: true },
   { key: 'notesPages', label: tk('Chapter notes pages'), desc: tk('A notes page for each chapter, beside the book’s own.'), pocket: true },
+  { key: 'bible', label: tk('Story bible'), desc: tk('Characters, places and rules in the Notes tab, with a check for contradictions between chapters.'), pocket: true },
+  { key: 'review', label: tk('Editor’s review'), desc: tk('A review and a proofread of a chapter, when you ask for one. Fixes to spelling and punctuation wait for your yes.'), pocket: true },
   { key: 'poetry', label: tk('Poetry paragraphs'), desc: tk('Lines set in from the margins, in italic.'), pocket: true },
   { key: 'footnotes', label: tk('Footnotes'), desc: tk('Numbered notes at the foot of the page.'), pocket: true },
   { key: 'formatting', label: tk('Alignment and other fonts'), desc: tk('Center, right-align or justify paragraphs or the whole book, and use any font on your computer.'), pocket: false },

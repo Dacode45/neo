@@ -1,0 +1,213 @@
+{
+  "v": 1,
+  "chapter": "middle",
+  "rev": "2cn1tg7jex7",
+  "at": "2026-12-20T09:00:00.000Z",
+  "model": "sonnet",
+  "prompt": 1,
+  "words": 505,
+  "rejected": 0,
+  "letter": "The talk in this chapter is dry and quick, and Bessa’s line about the bad news is the best thing in it. The room feels lived in: the dented kettle and the route book belong to these people and to nobody else. What holds the chapter back is that nobody in the room wants anything until the last page. The letter is bad news, and all three of them take it politely. Decide what Wenna wants before the kettle boils, and let somebody stand in the way of it.",
+  "keepers": [
+    {
+      "id": "k-charged",
+      "quote": "I’d have charged more if I’d known some of it was mine",
+      "skill": "voice",
+      "why": "A joke and a wound in one sentence. She complains about the price, and the reader hears the loss."
+    },
+    {
+      "id": "k-fish",
+      "quote": "Corm read letters the way other men ate fish, slowly and expecting a bone",
+      "skill": "detail",
+      "why": "One habit shows his whole temper, and the picture comes from a kitchen he could be in."
+    },
+    {
+      "id": "k-dent",
+      "quote": "a dent in the kettle the shape of the last postmaster’s forehead",
+      "skill": "detail",
+      "why": "It hints at a story and declines to tell it."
+    },
+    {
+      "id": "k-knock",
+      "quote": "the lake knocked once, like a man who has the wrong house",
+      "skill": "image",
+      "why": "The threat arrives as bad manners, which suits this book."
+    }
+  ],
+  "passes": [
+    {
+      "id": "p-want",
+      "title": "Give each person a want",
+      "skill": "want",
+      "level": "story",
+      "why": "The three of them hear the news and agree to be sad about it. With nothing to win, the reader has nothing to fear for.",
+      "rule": "A scene moves when one person wants something now and another person is in the way.",
+      "model": "k-charged",
+      "try": "On a scratch page, write one sentence for each of the three: what I want before the tea is poured.",
+      "demo": "",
+      "notes": [
+        {
+          "id": "n-want-1",
+          "quote": "it seemed like the wrong moment",
+          "para": "Wenna turned from the window. It had started to snow a little. She felt that somebody ought to say something, but it seemed like the wrong moment, and she looked at Bessa, who was looking at the stove.",
+          "note": "She has something to say and keeps it. What is it, and what would it cost her?"
+        },
+        {
+          "id": "n-want-2",
+          "quote": "They can do what they like. It’s their route",
+          "para": "“They can do what they like. It’s their route.”",
+          "note": "Corm gives in at once. Is he tired, afraid, or hiding something?"
+        },
+        {
+          "id": "n-want-3",
+          "quote": "It might not do any good",
+          "para": "“It might not do any good.”",
+          "note": "Two people agree to do nothing. The scene rests here when it could turn."
+        },
+        {
+          "id": "n-want-4",
+          "quote": "Somebody could go to Highgarth and talk to them",
+          "para": "“Or somebody could go,” she said. “To the office. Somebody could go to Highgarth and talk to them.”",
+          "note": "This is the first want in the chapter, and it comes near the end, as a suggestion."
+        }
+      ]
+    },
+    {
+      "id": "p-place",
+      "title": "Keep track of hands and feet",
+      "skill": "blocking",
+      "level": "scene",
+      "why": "People change places between sentences, so the reader stops to rebuild the room.",
+      "rule": "When a person or an object moves, show the move before you use the new place.",
+      "model": "",
+      "try": "Draw the table, the stove, the window and the door. Walk the letter from hand to hand.",
+      "demo": "",
+      "notes": [
+        {
+          "id": "n-place-1",
+          "quote": "Wenna turned from the window",
+          "para": "Wenna turned from the window. It had started to snow a little. She felt that somebody ought to say something, but it seemed like the wrong moment, and she looked at Bessa, who was looking at the stove.",
+          "note": "She sat down at the table in the first paragraph. When did she get up?"
+        },
+        {
+          "id": "n-place-2",
+          "quote": "Corm handed her the letter and she read it too",
+          "para": "She picked up the letter and read it. The kettle was starting to boil. There was a dent in the kettle the shape of the last postmaster’s forehead, and nobody had ever told Wenna the whole story. Corm handed her the letter and she read it too. It was sort of what she had expected, but it was still a shock to see it written down.",
+          "note": "Bessa had the letter three sentences ago."
+        },
+        {
+          "id": "n-place-3",
+          "quote": "Bessa laughed from the doorway",
+          "para": "Bessa laughed from the doorway. “They’ve seen the numbers. Take them the hen.”",
+          "note": "She sat down in the pause. How did she come to be at the door?"
+        }
+      ]
+    },
+    {
+      "id": "p-feeling",
+      "title": "Let one exact act carry the feeling",
+      "skill": "interior",
+      "level": "sentence",
+      "why": "The feelings come with a hedge, so the reader is told that Wenna is unsure and not what it is like.",
+      "rule": "Show what the feeling makes the person do, or name it once without a hedge.",
+      "model": "k-fish",
+      "try": "Take one “felt” and write what her hands do in that second.",
+      "demo": "",
+      "notes": [
+        {
+          "id": "n-feel-1",
+          "quote": "Wenna felt nervous, although she wasn’t sure why",
+          "para": "The meeting was supposed to be at six, but it was nearly seven before everybody was there. It was cold in the sorting room. Wenna felt nervous, although she wasn’t sure why, and she sat down at the table and looked at the letter from the Company.",
+          "note": "The hedge takes back the feeling as it arrives."
+        },
+        {
+          "id": "n-feel-2",
+          "quote": "She felt sort of proud, and also a bit frightened",
+          "para": "Corm seemed to think about it. He put the cups out. He went over to the cupboard and came back with the route book, which was green and had belonged to every carrier since the first one, and he gave it to her. It was heavier than she remembered. She felt sort of proud, and also a bit frightened.",
+          "note": "The book in her hands could say both of these."
+        }
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "id": "h-hedge",
+      "label": "hedges",
+      "words": [
+        "seemed",
+        "a little",
+        "sort of"
+      ],
+      "why": "Each one asks the reader not to rely on the sentence."
+    },
+    {
+      "id": "h-look",
+      "label": "people looking",
+      "words": [
+        "looked",
+        "looking"
+      ],
+      "why": "A look often stands where a small action could."
+    }
+  ],
+  "grades": {
+    "runs": 3,
+    "areas": [
+      {
+        "area": "opening",
+        "grades": [
+          "C",
+          "C",
+          "C"
+        ],
+        "quote": "It was cold in the sorting room",
+        "reason": "A place and people, but no reason yet to read on."
+      },
+      {
+        "area": "clarity",
+        "grades": [
+          "C-",
+          "C",
+          "C-"
+        ],
+        "quote": "Corm handed her the letter and she read it too",
+        "reason": "The letter and the people change places unseen."
+      },
+      {
+        "area": "scene",
+        "grades": [
+          "D+",
+          "C-",
+          "C-"
+        ],
+        "quote": "She had never really thought about it before",
+        "reason": "Nobody wants anything until the last third."
+      },
+      {
+        "area": "character",
+        "grades": [
+          "C+",
+          "B-",
+          "C+"
+        ],
+        "quote": "Forty years I carried other people’s bad news over that lake",
+        "reason": "Bessa is vivid. The other two only react."
+      },
+      {
+        "area": "prose",
+        "grades": [
+          "B-",
+          "C+",
+          "B-"
+        ],
+        "quote": "slowly and expecting a bone",
+        "reason": "Exact pictures between stretches of hedged summary."
+      }
+    ]
+  },
+  "second": {},
+  "unsure": [
+    "Whether Highgarth means something to the reader by now. I read this chapter alone.",
+    "Whether Corm hides something about the first letter."
+  ]
+}

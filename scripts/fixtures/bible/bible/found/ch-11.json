@@ -1,0 +1,33 @@
+{
+"v": 1, "chapter": "ch-11", "rev": "xio7jizrvh",
+"at": "2026-12-20T09:20:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Tobin Lisk","kind":"character","aliases":["Tobin"]},
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit"]},
+  {"name":"Edric Vask","kind":"character","aliases":["Edric"]},
+  {"name":"Edrin Vask","kind":"character","aliases":["Edrin"]},
+  {"name":"Linnet Ashby","kind":"character","aliases":[]},
+  {"name":"Ambrose Keld","kind":"character","aliases":[]},
+  {"name":"the bell of Skerrow","kind":"term","aliases":[]},
+  {"name":"the Eel and Crown","kind":"place","aliases":["Eel and Crown"]}
+],
+"facts": [
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Tobin got right inside","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Now she sat with her boots off","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Dorrit had the rolling pin","topics":["presence"],"passes":2},
+  {"subject":"Edric Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edric Vask had a chair by the door","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He had hold of the loop at the top","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra bent down with the lamp and looked for herself","topics":["presence"],"passes":2},
+  {"subject":"Linnet Ashby","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"there was a woman sitting on the footing with her shoes in her lap","topics":["presence"],"passes":2},
+  {"subject":"Tobin Lisk","key":"age","value":"13","vtype":"num","mode":"up","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"Tobin was thirteen that Saturday","topics":["age"],"passes":2},
+  {"subject":"the Eel and Crown","key":"location","value":"two hundred steps above the harbour","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"you climbed two hundred steps to the Eel and Crown","topics":["inn","place"],"passes":2},
+  {"subject":"Dorrit Vane","key":"handedness","value":"right","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"She was as right-handed as a pump","topics":["hands","looks"],"passes":2},
+  {"subject":"Edric Vask","key":"level","value":"5","vtype":"num","mode":"up","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"He had gone up to level five since the hearing","topics":["level"],"passes":2},
+  {"subject":"the bell of Skerrow","key":"made_by","value":"Ambrose Keld","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"it was there, as long as her finger and green at the edges","topics":["bell","maker"],"passes":2},
+  {"subject":"the bell of Skerrow","key":"rope_cut_by","value":"Edrin Vask","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"before","quote":"He had done that. He had gone up to the loft by himself","topics":["bell","rope"],"passes":2},
+  {"subject":"Linnet Ashby","key":"alive","value":"no","vtype":"word","mode":"final","how":"is","by":"Linnet Ashby","truth":"true","when":"before","quote":"It was the spring tide. I had only gone back for my shoes","topics":["drowned","death"],"passes":2},
+  {"subject":"Linnet Ashby","key":"said_name","value":"her own","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"“Linnet Ashby,” she said","topics":["drowned","names"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

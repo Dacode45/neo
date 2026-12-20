@@ -1,0 +1,30 @@
+{
+"v": 1, "chapter": "ch-10", "rev": "bs8ud4gmmk",
+"at": "2026-12-20T09:19:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Joram Aldercott","kind":"character","aliases":["Sergeant Aldercott","Aldercott"]},
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa","Miss Corrow"]},
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit"]},
+  {"name":"Harl Osk","kind":"character","aliases":[]},
+  {"name":"Edrin Vask","kind":"character","aliases":[]},
+  {"name":"the order that reopened the road","kind":"term","aliases":[]},
+  {"name":"the Customs House","kind":"place","aliases":[]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She unhooked it and slid it along to him","topics":["presence"],"passes":2},
+  {"subject":"Joram Aldercott","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He took the chair behind the long table","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra called from the public seats","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She laid it before him and opened it flat","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edrin Vask stood up, and turned his cap round","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"age","value":"13","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"before","quote":"who had not felt short since she was thirteen","topics":["age"],"passes":1},
+  {"subject":"Joram Aldercott","key":"rank","value":"sergeant","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Sergeant Aldercott came in by the side door","topics":["rank","wardens"],"passes":2},
+  {"subject":"Joram Aldercott","key":"age","value":"48","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"He was forty-eight, and the cough had put ten years on him","topics":["age"],"passes":2},
+  {"subject":"Nessa Corrow","key":"class","value":"Tidewalker","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"CLASS    Tidewalker","topics":["class","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"level","value":"8","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"LEVEL    8","topics":["level","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"injury","value":"right wrist, broken by the post, aches","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"her right wrist ached, the one that the post had broken","topics":["injury","wrist"],"passes":2},
+  {"subject":"the order that reopened the road","key":"signed_by","value":"Harl Osk","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"was the signature of Harl Osk","topics":["flood","order"],"passes":2},
+  {"subject":"the order that reopened the road","key":"written_when","value":"after the Long Flood","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"before","quote":"the order that had reopened the road after the Long Flood","topics":["flood","order"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

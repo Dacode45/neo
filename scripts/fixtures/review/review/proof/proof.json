@@ -1,0 +1,234 @@
+{
+  "v": 1,
+  "chapter": "proof",
+  "rev": "1aa3g47l4fg",
+  "at": "2026-12-20T10:00:00.000Z",
+  "model": "sonnet",
+  "prompt": 1,
+  "rejected": 0,
+  "fixes": [
+    {
+      "before": "becuase",
+      "after": "because",
+      "pre": "e to watch.\nShe got up at five, ",
+      "post": " the stove needed an hour before",
+      "why": "Misspelled."
+    },
+    {
+      "before": "leter",
+      "after": "letter",
+      "pre": "g who helped.\nThere was a thick ",
+      "post": " on the sorting table that had n",
+      "why": "Misspelled."
+    },
+    {
+      "before": "Companys",
+      "after": "Company’s",
+      "pre": " was brown and the seal was the ",
+      "post": " crow, with a key in its beak. s",
+      "why": "The crow belongs to the Company."
+    },
+    {
+      "before": "she turned",
+      "after": "She turned",
+      "pre": "s crow, with a key in its beak. ",
+      "post": " it over twice before she opened",
+      "why": "A sentence starts with a capital."
+    },
+    {
+      "before": "recieve",
+      "after": "receive",
+      "pre": " office regrets that it did not ",
+      "post": " your returns for the month of F",
+      "why": "Misspelled."
+    },
+    {
+      "before": "Its always",
+      "after": "It’s always",
+      "pre": "ts on. “They want it by Lent.”\n“",
+      "post": " by Lent.” He chewed for a while",
+      "why": "Short for \"it is\"."
+    },
+    {
+      "before": "their to",
+      "after": "there to",
+      "pre": "d for a while. “Is there enough ",
+      "post": " pay it?”\nThere was not, and the",
+      "why": "The place word, not the owner word."
+    },
+    {
+      "before": "the the",
+      "after": "the",
+      "pre": "back every spring. The hen knew ",
+      "post": " route better than most carriers",
+      "why": "Doubled word."
+    },
+    {
+      "before": "explaned",
+      "after": "explained",
+      "pre": "ever they went. Nobody had ever ",
+      "post": " to her who wrote them, or wheth",
+      "why": "Misspelled."
+    },
+    {
+      "before": "were the jetty",
+      "after": "where the jetty",
+      "pre": "was paid.\nOld Bessa Crake stood ",
+      "post": " went into the ice, as she had e",
+      "why": "The place word."
+    },
+    {
+      "before": "definately",
+      "after": "definitely",
+      "pre": "hat’s what you want to hear. It ",
+      "post": " isn’t safe when it shouts, but ",
+      "why": "Misspelled."
+    },
+    {
+      "before": "quite on",
+      "after": "quiet on",
+      "pre": "ts, but it’s honest. If it goes ",
+      "post": " you, you turn round.”\n“How long",
+      "why": "The lake goes silent."
+    },
+    {
+      "before": "egde",
+      "after": "edge",
+      "pre": " I dinna like it.\" He poked the ",
+      "post": " of the hole with his boot. \"The",
+      "why": "Letters swapped."
+    },
+    {
+      "before": "beleive",
+      "after": "believe",
+      "pre": "l gone down to the mud. You can ",
+      "post": " me or not.\"\n\"Then what are you ",
+      "why": "Misspelled."
+    },
+    {
+      "before": "her self",
+      "after": "herself",
+      "pre": "loth in another room.\nShe threw ",
+      "post": " flat. That was the rule. Get fl",
+      "why": "One word."
+    },
+    {
+      "before": "compleatly",
+      "after": "completely",
+      "pre": "kettle on at ten, an' it boiled ",
+      "post": " dry.'\n'The ice was thin past th",
+      "why": "Misspelled."
+    },
+    {
+      "before": "Marigold”, said",
+      "after": "Marigold,” said",
+      "pre": "says nobody should cross in the ",
+      "post": " a small boy on the step of the ",
+      "why": "The comma goes inside the mark."
+    },
+    {
+      "before": "becuase",
+      "after": "because",
+      "pre": "y biscuits ?”\nShe gave him one, ",
+      "post": " he had asked a straight questio",
+      "why": "Misspelled."
+    },
+    {
+      "before": "same way.”",
+      "after": "same way?”",
+      "pre": "it twice.\n“Will you go back the ",
+      "post": " said the boy.\n“By the reeds, sh",
+      "why": "It is a question."
+    },
+    {
+      "before": "form behind",
+      "after": "from behind",
+      "pre": " to be right.\nShe took a pencil ",
+      "post": " her ear. Under the new notice, ",
+      "why": "Letters swapped."
+    },
+    {
+      "before": "He was not a dog who helped",
+      "after": "He was never a helpful dog",
+      "pre": "ched her from the good blanket. ",
+      "post": ".\nThere was a thick leter on the",
+      "why": "Reads better."
+    },
+    {
+      "before": "end was number",
+      "after": "end was a number",
+      "pre": "egretting for two pages. At the ",
+      "post": ". Wenna read the number, put the",
+      "why": "A word is missing."
+    },
+    {
+      "before": "run ahead",
+      "after": "ran ahead",
+      "pre": " the hen complained, and Button ",
+      "post": " with his ears flat and came bac",
+      "why": "Wrong tense."
+    },
+    {
+      "before": "The ice bent. It really did",
+      "after": "The ice bent—it really did",
+      "pre": " the rope biting into he glove. ",
+      "post": "; she felt it dip under her like",
+      "why": "Joins the two halves."
+    },
+    {
+      "before": "did now move",
+      "after": "did not move",
+      "pre": "all, other peoples biscuits. He ",
+      "post": ".\n“Nooo,” said Wenna. “No, no. B",
+      "why": "Typing slip for \"not\"."
+    },
+    {
+      "before": "tarrel",
+      "after": "barrel",
+      "pre": "ty-one pounds. It went into the ",
+      "post": ", the long felt-lined box that s",
+      "why": "Misspelled."
+    },
+    {
+      "before": "lanthorn",
+      "after": "lantern",
+      "pre": "t and his outdoor boots, with a ",
+      "post": " in one hand and the heel of a l",
+      "why": "Misspelled."
+    },
+    {
+      "before": "there own",
+      "after": "their own",
+      "pre": "e after the first thaw do so at ",
+      "post": " risk, and the Company will not ",
+      "why": "Their risk."
+    },
+    {
+      "before": "sealing wacks",
+      "after": "sealing wax",
+      "pre": "med the bread knife and cut the ",
+      "post": " away in one piece, so that the ",
+      "why": "Sounds alike."
+    }
+  ],
+  "byhand": [
+    {
+      "quote": "She past the third",
+      "pre": "t about that. \"Habit,\" he said.\n",
+      "post": " post at a walk. It took her a m",
+      "why": "\"Passed\" is the verb."
+    },
+    {
+      "quote": "who had owe her",
+      "pre": "in the ice. It was Piet Lorrin, ",
+      "post": " four shillings since harvest.\n\"",
+      "why": "\"Owed\" needs its ending."
+    },
+    {
+      "quote": "wanted go home",
+      "pre": "k with one ear on the lake. She ",
+      "post": " more than she wanted to be righ",
+      "why": "The word \"to\" is missing."
+    }
+  ]
+}
