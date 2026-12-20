@@ -87,7 +87,7 @@ function importBible({ from, book, map = {}, merge = false }) {
   for (const [table, used] of Object.entries(USED)) {
     const file = path.join(dir, table + '.csv');
     if (!fs.existsSync(file)) report.noTable.push(table + '.csv');
-    tables[table] = (fs.existsSync(file) ? B.parseCsv(readText(file)) : []).filter((row, i) => {
+    tables[table] = (fs.existsSync(file) ? B.parseCsv(readText(file).replace(/\r\n/g, '\n')) : []).filter((row, i) => {
       for (const c of Object.keys(row)) row[c] = row[c].trim();
       if (!Object.values(row).some(Boolean)) return false;
       if (!row.id) { skip(table, `row ${i + 1}`, 'it has no id'); return false; }
