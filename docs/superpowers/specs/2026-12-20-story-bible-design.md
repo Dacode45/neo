@@ -651,3 +651,14 @@ A new or changed row in `facts.csv` or `rules.csv` can contradict chapters that 
 - **R5 stays.** Section 17.1 limits R4 for `present`, not R5.
 - **Pronouns.** The pattern layer uses a pronoun only when the name is the subject of the sentence just before it, and no other character is named in the paragraph up to that point. In doubt it writes no fact.
 - **Kinds:** R1 `value`, R2 `number`, R3 and R5 `death`, R4 `state`, R6 `who`. Side `a` is the earlier fact in story time. For R4 it is the latest earlier fact. For R6 it is the first chapter that has the known name.
+
+### 17.6 Interface notes from the built core
+
+- A check file covers several packets. `seen` is every `packet.ids` joined, and `order` is `model.orderHash(seen)`. One packet's own `order` would leave the chapter unchecked for ever.
+- `checks/_writer.json` has `rev: model.writerRev`.
+- `reread` drops a removed fact only when `oldFound.judged` lists its fid and `oldFound.keepRemoved` does not. The script must pass both.
+- `packet(model, id)` of a chapter that left the book gives all its facts as removed. Its orphan findings show.
+- "Not a rule" is a decision row with `key = <rid>` and `verdict = not`.
+- A conflict has `rule` (`R1` to `R6`, or null). The window writes the sentence for a rule conflict from it, through `t()`. `why` is English.
+- `bibleWrite` takes the exact value of the last `bibleRead` as `expected`, `null` too. Only `ask-*.json` leaves it out.
+- A table that holds the character U+FFFD was saved in another encoding. The window does not write over it. It asks the writer to save it as CSV UTF-8.
