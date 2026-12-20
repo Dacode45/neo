@@ -1,0 +1,36 @@
+{
+"v": 1, "chapter": "ch-13", "rev": "1e1bvv43dbo",
+"at": "2026-12-20T09:22:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Marrick Stowe","kind":"character","aliases":["Old Stowe"]},
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit"]},
+  {"name":"Tobin Lisk","kind":"character","aliases":["Tobin","Petra's nephew"]},
+  {"name":"Joram Aldercott","kind":"character","aliases":["Aldercott"]},
+  {"name":"Edric Vask","kind":"character","aliases":["Edric"]},
+  {"name":"Edrin Vask","kind":"character","aliases":["Edrin"]},
+  {"name":"the Patient Widow","kind":"term","aliases":["Patient Widow"]},
+  {"name":"the Red Ice","kind":"term","aliases":["Red Ice"]},
+  {"name":"the tower of Skerrow","kind":"place","aliases":[]}
+],
+"facts": [
+  {"subject":"Old Stowe","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Old Stowe stood on her deck with a lantern","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Dorrit took the tiller","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra was in the bow with a lamp","topics":["presence"],"passes":2},
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He was trying to see her belt","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa blew the whistle","topics":["presence"],"passes":2},
+  {"subject":"Joram Aldercott","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Aldercott came last of all, in his stockings, coughing","topics":["presence"],"passes":2},
+  {"subject":"Edric Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edric had his brother by the front of the shirt","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"neither was saying anything","topics":["presence"],"passes":1},
+  {"subject":"the Patient Widow","key":"hull","value":"white","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Her hull was as white as a gull’s breast","topics":["boat","colour"],"passes":2},
+  {"subject":"the Patient Widow","key":"owner","value":"Marrick Stowe","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"The Patient Widow was his. He had never let her go","topics":["boat","owner"],"passes":2},
+  {"subject":"Petra Lisk","key":"kin:Tobin Lisk","value":"aunt","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra’s nephew sat on the coil of rope at her feet","topics":["family"],"passes":2},
+  {"subject":"Tobin Lisk","key":"age","value":"13","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"he was thirteen now and had a slate","topics":["age"],"passes":2},
+  {"subject":"the brass whistle","key":"held_by","value":"Nessa Corrow","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa blew the whistle","topics":["whistle"],"passes":2},
+  {"subject":"the tower of Skerrow","key":"state","value":"fallen","vtype":"text","mode":"final","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"They were at the gate when the tower sat down","topics":["tower"],"passes":2},
+  {"subject":"Nessa Corrow","key":"class","value":"Tidewalker","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"CLASS    Tidewalker","topics":["class","slate"],"passes":1},
+  {"subject":"Nessa Corrow","key":"level","value":"10","vtype":"num","mode":"up","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"LEVEL    10","topics":["level","slate"],"passes":2},
+  {"subject":"the Red Ice","key":"duration","value":"14 days","vtype":"num","mode":"fixed","how":"is","by":"Joram Aldercott","truth":"true","when":"before","quote":"The last time we did that was for the Red Ice. Fourteen days","topics":["harbour","duration"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

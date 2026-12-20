@@ -1,0 +1,31 @@
+{
+"v": 1, "chapter": "ch-01", "rev": "w2ve4k2rxz",
+"at": "2026-12-20T09:10:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa"]},
+  {"name":"Fenwick Dray","kind":"character","aliases":["Fenwick"]},
+  {"name":"Petra Lisk","kind":"character","aliases":[]},
+  {"name":"Marrick Stowe","kind":"character","aliases":[]},
+  {"name":"the Gannet Causeway","kind":"place","aliases":["Gannet Causeway"]},
+  {"name":"Skerrow","kind":"place","aliases":[]},
+  {"name":"the tide-glass","kind":"term","aliases":["tide-glass"]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She shut the cracked pane on it with her thumb","topics":["presence"],"passes":2},
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Fenwick Dray set down the oil can and rubbed his knees","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra Lisk was on the slip with a lantern","topics":["presence"],"passes":2},
+  {"subject":"Fenwick Dray","key":"born_in","value":"Skerrow","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"before","quote":"He had been born on Skerrow, in the keeper’s loft","topics":["birth","origin"],"passes":2},
+  {"subject":"the Gannet Causeway","key":"lamp_count","value":"40","vtype":"num","mode":"fixed","how":"is","by":"Fenwick Dray","truth":"true","when":"now","quote":"Forty lamps, and you ask me at every one","topics":["lamps","causeway"],"passes":2},
+  {"subject":"Nessa Corrow","key":"class","value":"Tidewalker","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"CLASS    Tidewalker","topics":["class","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"level","value":"7","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"LEVEL    7","topics":["level","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"age","value":"26","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"She was twenty-six, and had neither","topics":["age"],"passes":2},
+  {"subject":"the tide-glass","key":"held_by","value":"Nessa Corrow","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"in the deepest of them, wrapped in a sock, the tide-glass","topics":["glass"],"passes":2},
+  {"subject":"the tide-glass","key":"made_by","value":"Marrick Stowe","vtype":"entity","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Marrick Stowe had blown it for her out of beach sand and bad temper","topics":["glass","maker"],"passes":2},
+  {"subject":"Petra Lisk","key":"eye_colour","value":"grey","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Her grey eyes went to Nessa’s hands first","topics":["eyes","looks"],"passes":2},
+  {"subject":"lamp nine","key":"damage","value":"glass broken by a stone","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"came to the ninth lamp and found the glass broken","topics":["lamps","damage"],"passes":1}
+],
+"rules": [
+  {"text":"A tide-glass shows only what the water has already seen.","quote":"A glass held what the water had already seen","topics":["glass","past","future"]}
+],
+"removed": []
+}

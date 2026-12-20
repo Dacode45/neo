@@ -641,3 +641,13 @@ A new or changed row in `facts.csv` or `rules.csv` can contradict chapters that 
 - Two offline devices that edit one writer file: one side goes to `.bak`. Accepted for now.
 - The script starts by hand at first. The README gives the Startup shortcut.
 - `maxCallsPerDay` is 200. The near-name rule stays, as Possible.
+
+### 17.5 Rulings from the fixture book
+
+- **R1 reads the mode of the fact.** Both facts must be `fixed`. Hair that someone dyes is `state`, so R1 does not fire on it.
+- **Durations in different units** that differ by 10% or less ("19 days", "three weeks") give Possible, not Certain. People round. The same unit with a different number keeps the normal level.
+- **A chapter with no `time`** uses its position in the book, counted from 1. So a writer who sets `0` on one flashback chapter puts it before chapter 1, and no other chapter needs a row.
+- **A death told as backstory** (`final`, `when = before`, narrator, true) holds from before the first chapter that is not itself earlier. A later `present = yes` fact with `when = now` gives R5, Possible. A `before` fact about the dead person still conflicts with nothing.
+- **R5 stays.** Section 17.1 limits R4 for `present`, not R5.
+- **Pronouns.** The pattern layer uses a pronoun only when the name is the subject of the sentence just before it, and no other character is named in the paragraph up to that point. In doubt it writes no fact.
+- **Kinds:** R1 `value`, R2 `number`, R3 and R5 `death`, R4 `state`, R6 `who`. Side `a` is the earlier fact in story time. For R4 it is the latest earlier fact. For R6 it is the first chapter that has the known name.

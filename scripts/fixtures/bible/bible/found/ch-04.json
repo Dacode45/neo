@@ -1,0 +1,23 @@
+{
+"v": 1, "chapter": "ch-04", "rev": "hal62sgwcs",
+"at": "2026-12-20T09:13:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Fenwick Dray","kind":"character","aliases":["Fenwick","Fen"]},
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa"]},
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Fenwick's hook","kind":"term","aliases":[]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa rowed","topics":["presence"],"passes":2},
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He stood in the bow with the hook","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra was on the slip","topics":["presence"],"passes":2},
+  {"subject":"Fenwick's hook","key":"look","value":"long ash pole with nine notches","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"the long ash one with nine notches cut in the shaft","topics":["hook"],"passes":2},
+  {"subject":"lamp thirty-three","key":"damage","value":"cut down with an axe","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"It was gone, and a yard of the post with it","topics":["lamps","damage"],"passes":2},
+  {"subject":"Nessa Corrow","key":"injury","value":"broken left wrist","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"Her left wrist had broken","topics":["injury","wrist"],"passes":2},
+  {"subject":"Fenwick's hook","key":"location","value":"bottom of the channel","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"she saw it stand up once, quite straight, and go down for good in nine fathoms","topics":["hook","sea"],"passes":2},
+  {"subject":"Nessa Corrow","key":"drew_salt","value":"to flatten the storm","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"took hold of the salt, and pulled, and the sea lay down flat","topics":["salt","tide"],"passes":1},
+  {"subject":"Fenwick Dray","key":"alive","value":"no","vtype":"word","mode":"final","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"she had been telling a dead man to keep his head down","topics":["death","storm"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

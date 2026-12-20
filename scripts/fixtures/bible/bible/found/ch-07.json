@@ -1,0 +1,21 @@
+{
+"v": 1, "chapter": "ch-07", "rev": "pp27f92h2z",
+"at": "2026-12-20T09:16:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Fenwick Dray","kind":"character","aliases":["Fenwick"]},
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa"]},
+  {"name":"Ida Corrow","kind":"character","aliases":[]},
+  {"name":"Hedda Lisk","kind":"character","aliases":["Hedda"]}
+],
+"facts": [
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He held out one of the cans","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa took the can","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"age","value":"14","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"She was fourteen, and had been sent","topics":["age"],"passes":2},
+  {"subject":"the Gannet Causeway","key":"lamp_count","value":"40","vtype":"num","mode":"fixed","how":"is","by":"Fenwick Dray","truth":"true","when":"now","quote":"There are forty of these, and they’ve all got to be burning","topics":["lamps","causeway"],"passes":2},
+  {"subject":"Nessa Corrow","key":"class","value":"none","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"CLASS    none","topics":["class","slate"],"passes":2},
+  {"subject":"Nessa Corrow","key":"level","value":"2","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"LEVEL    2","topics":["level","slate"],"passes":2},
+  {"subject":"Hedda Lisk","key":"occupation","value":"innkeeper","vtype":"word","mode":"state","how":"is","by":"Fenwick Dray","truth":"true","when":"now","quote":"There’s a woman keeps a house at the end of the road, Hedda","topics":["work","inn"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

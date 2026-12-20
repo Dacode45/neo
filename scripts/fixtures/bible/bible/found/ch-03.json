@@ -1,0 +1,43 @@
+{
+"v": 1, "chapter": "ch-03", "rev": "1ha0cwq114n",
+"at": "2026-12-20T09:12:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Joram Aldercott","kind":"character","aliases":["Aldercott","Captain Joram Aldercott"]},
+  {"name":"Edrin Vask","kind":"character","aliases":["Edrin"]},
+  {"name":"Edric Vask","kind":"character","aliases":[]},
+  {"name":"Agnes Vane","kind":"character","aliases":["Agnes","Miss Vane"]},
+  {"name":"Harl Osk","kind":"character","aliases":[]},
+  {"name":"the brass whistle","kind":"term","aliases":["brass whistle"]},
+  {"name":"the Red Ice","kind":"term","aliases":["Red Ice"]},
+  {"name":"the Long Flood","kind":"term","aliases":[]}
+],
+"facts": [
+  {"subject":"Joram Aldercott","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"He laid the muster on Petra’s bar and turned it round","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"was already going along the pegs, feeling in coats","topics":["presence"],"passes":2},
+  {"subject":"Edric Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"The two Mariners looked at the floor","topics":["presence"],"passes":1},
+  {"subject":"Agnes Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Agnes Vane looked up","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa turned her hip, so that the slate on her belt faced the wall","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"I’d like them to wipe their feet","topics":["presence"],"passes":2},
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Fenwick became interested in the ceiling","topics":["presence"],"passes":2},
+  {"subject":"Joram Aldercott","key":"rank","value":"captain","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Captain Joram Aldercott did the talking","topics":["rank","wardens"],"passes":2},
+  {"subject":"Joram Aldercott","key":"age","value":"51","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"He was fifty-one, with a neat beard","topics":["age"],"passes":2},
+  {"subject":"Edrin Vask","key":"level","value":"6","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edrin Vask     Mariner     Level 6","topics":["level","wardens"],"passes":2},
+  {"subject":"Edric Vask","key":"level","value":"4","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edric Vask     Mariner     Level 4","topics":["level","wardens"],"passes":2},
+  {"subject":"Agnes Vane","key":"level","value":"11","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"Agnes Vane     Assessor    Level 11","topics":["level","wardens"],"passes":2},
+  {"subject":"Agnes Vane","key":"occupation","value":"assessor","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Agnes Vane     Assessor","topics":["work","wardens"],"passes":2},
+  {"subject":"Edrin Vask","key":"kin:Edric Vask","value":"brother","vtype":"text","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"They were brothers, and alike enough","topics":["family"],"passes":2},
+  {"subject":"Petra Lisk","key":"eye_colour","value":"grey","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra’s grey eyes went from one to the other","topics":["eyes","looks"],"passes":2},
+  {"subject":"the brass whistle","key":"held_by","value":"Edrin Vask","vtype":"entity","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"Edrin put it in his own pocket","topics":["whistle"],"passes":2},
+  {"subject":"Nessa Corrow","key":"level","value":"3","vtype":"num","mode":"up","how":"is","by":"Nessa Corrow","truth":"lie","when":"now","quote":"“Three,” she said","topics":["level","toll"],"passes":2},
+  {"subject":"Agnes Vane","key":"handedness","value":"left","vtype":"word","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"She wrote with the left hand, hooked round over the line like all left-handed people","topics":["hands","looks"],"passes":2},
+  {"subject":"Agnes Vane","key":"hair_colour","value":"brown","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She had brown hair scraped into a knot","topics":["hair","looks"],"passes":2},
+  {"subject":"the man with the nets","key":"level","value":"3","vtype":"num","mode":"up","how":"is","by":"Agnes Vane","truth":"true","when":"before","quote":"He was level three as well","topics":["level","salt"],"passes":2},
+  {"subject":"Harl Osk","key":"alive","value":"no","vtype":"word","mode":"final","how":"is","by":"Joram Aldercott","truth":"true","when":"before","quote":"I carried one corner of him","topics":["death","funeral"],"passes":2},
+  {"subject":"Harl Osk","key":"died_when","value":"winter of the Red Ice, the year before the Long Flood","vtype":"text","mode":"fixed","how":"is","by":"Joram Aldercott","truth":"true","when":"before","quote":"The winter of the Red Ice","topics":["death","flood"],"passes":2},
+  {"subject":"the Red Ice","key":"duration","value":"two weeks","vtype":"num","mode":"fixed","how":"is","by":"Joram Aldercott","truth":"true","when":"before","quote":"The harbour was shut for two weeks","topics":["harbour","duration"],"passes":2}
+],
+"rules": [
+  {"text":"A tidewalker can draw on the salt once, then must wait for the tide to turn and come back.","quote":"You get it once. Then you wait for the tide to turn and come back","topics":["salt","tide","magic"]}
+],
+"removed": []
+}

@@ -1,0 +1,25 @@
+{
+"v": 1, "chapter": "ch-14", "rev": "170h8y7sszj",
+"at": "2026-12-20T09:23:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Wilf","kind":"character","aliases":[]},
+  {"name":"Marrick Stowe","kind":"character","aliases":["Stowe"]},
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit"]},
+  {"name":"Edrin Vask","kind":"character","aliases":["Edrin"]},
+  {"name":"the harbour key","kind":"term","aliases":[]}
+],
+"facts": [
+  {"subject":"Marrick Stowe","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"said Marrick Stowe","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra had brought the can","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Nessa trimmed the wick herself","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She held out the pane","topics":["presence"],"passes":2},
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"said Tobin. He","topics":["presence"],"passes":2},
+  {"subject":"Edrin Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Edrin Vask was in the crowd","topics":["presence"],"passes":2},
+  {"subject":"Edric Vask","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"His brother stood by him","topics":["presence"],"passes":2},
+  {"subject":"Wilf","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"the boy Wilf, who had a new kite","topics":["presence"],"passes":1},
+  {"subject":"the harbour key","key":"held_by","value":"Dorrit Vane","vtype":"entity","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She had the key to the harbour store these days","topics":["key","harbour"],"passes":2},
+  {"subject":"the Gannet Causeway","key":"lamp_count","value":"40","vtype":"num","mode":"fixed","how":"is","by":"narrator","truth":"true","when":"now","quote":"Forty lamps. You would think that a person could get tired of it","topics":["lamps","causeway"],"passes":2}
+],
+"rules": [],
+"removed": []
+}

@@ -1,0 +1,33 @@
+{
+"v": 1, "chapter": "ch-08", "rev": "k0k8904s75",
+"at": "2026-12-20T09:17:00.000Z", "model": "sonnet", "prompt": 1, "passes": 2, "rejected": 0,
+"entities": [
+  {"name":"Dorrit Vane","kind":"character","aliases":["Dorrit","Agnes"]},
+  {"name":"Nessa Corrow","kind":"character","aliases":["Nessa"]},
+  {"name":"Tobin Lisk","kind":"character","aliases":["Tobin"]},
+  {"name":"Petra Lisk","kind":"character","aliases":["Petra"]},
+  {"name":"Marrick Stowe","kind":"character","aliases":["Stowe"]},
+  {"name":"the Customs House","kind":"place","aliases":["Customs House"]}
+],
+"facts": [
+  {"subject":"Nessa Corrow","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"She went home by the harbour so as not to pass the churchyard","topics":["presence"],"passes":2},
+  {"subject":"Dorrit Vane","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Dorrit Vane began to plait the strands together again","topics":["presence"],"passes":2},
+  {"subject":"Tobin Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Tobin was at the table, bolt upright","topics":["presence"],"passes":2},
+  {"subject":"Petra Lisk","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Petra had flour to the elbows","topics":["presence"],"passes":2},
+  {"subject":"Marrick Stowe","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"Stowe put his head round the scullery door","topics":["presence"],"passes":2},
+  {"subject":"Nessa Corrow","key":"injury","value":"left wrist healed","vtype":"text","mode":"state","how":"becomes","by":"narrator","truth":"true","when":"now","quote":"when she leaned on the bench with the left wrist bent right back it held her","topics":["injury","wrist"],"passes":2},
+  {"subject":"Dorrit Vane","key":"hair_colour","value":"black","vtype":"word","mode":"state","how":"becomes","by":"Dorrit Vane","truth":"true","when":"now","quote":"Walnuts and iron. It was brown on Sunday","topics":["hair","looks"],"passes":2},
+  {"subject":"Dorrit Vane","key":"occupation","value":"none","vtype":"word","mode":"state","how":"becomes","by":"Dorrit Vane","truth":"true","when":"now","quote":"I’ve given them my notice","topics":["work","wardens"],"passes":2},
+  {"subject":"the hearing","key":"days_until","value":"6","vtype":"num","mode":"state","how":"is","by":"Dorrit Vane","truth":"true","when":"now","quote":"It’s six days from now, at the Customs House","topics":["hearing","date"],"passes":2},
+  {"subject":"Nessa Corrow","key":"age","value":"19","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"before","quote":"When she was nineteen, the year of the bad herring","topics":["age","memory"],"passes":2},
+  {"subject":"Fenwick Dray","key":"present","value":"yes","vtype":"word","mode":"state","how":"is","by":"narrator","truth":"true","when":"before","quote":"He had walked her out to the twentieth lamp at sunset","topics":["memory"],"passes":1},
+  {"subject":"Tobin Lisk","key":"age","value":"12","vtype":"num","mode":"up","how":"is","by":"Petra Lisk","truth":"true","when":"now","quote":"He’s twelve. I had to look it up","topics":["age"],"passes":2},
+  {"subject":"Tobin Lisk","key":"level","value":"1","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"LEVEL    1","topics":["level","slate"],"passes":2},
+  {"subject":"Tobin Lisk","key":"slate","value":"lit in front of him","vtype":"text","mode":"state","how":"is","by":"narrator","truth":"true","when":"now","quote":"the light from it was going up the underside of his chin","topics":["slate","age"],"passes":2},
+  {"subject":"Marrick Stowe","key":"age","value":"62","vtype":"num","mode":"up","how":"is","by":"narrator","truth":"true","when":"now","quote":"He was still sixty-two and looked it again","topics":["age"],"passes":2},
+  {"subject":"the Gannet Causeway","key":"lamp_count","value":"36","vtype":"num","mode":"fixed","how":"is","by":"Petra Lisk","truth":"true","when":"now","quote":"All thirty-six lamps","topics":["lamps","causeway"],"passes":2},
+  {"subject":"the Long Flood","key":"duration","value":"three weeks","vtype":"num","mode":"fixed","how":"is","by":"Marrick Stowe","truth":"true","when":"before","quote":"It was dark for three weeks in the Long Flood","topics":["flood","duration"],"passes":2}
+],
+"rules": [],
+"removed": []
+}
