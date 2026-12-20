@@ -1,0 +1,5 @@
+id,name,tier,aliases,race,sex,age,classes,allegiance,role,appearance,status,relationships,first_chapter,last_chapter,source_chapter,source_revision,quote,canon
+ch-hesper,Hesper Quill,main,Hesper|the Grafter,marshkin,female,26,Orchardist,,"Keeps the orchard, and
+the bees.",Tall.,,Sister of ch-bram,b1-c1,b1-c2,b1-c1,abc,"Hesper Quill, a **marshkin** woman, was twenty-six.",established
+ch-bram,Bram Quill,,Bram,marshkin,male,Unknown. Never stated.,,,Ferryman,,,,b1-c1,b1-c2,b1-c2,abc,"Bram pushed the ferry off.",established
+ch-moth,The Moth King,,,,,,,,Comes later,,,,,,,,,planned

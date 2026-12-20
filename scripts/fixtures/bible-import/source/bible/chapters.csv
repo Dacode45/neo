@@ -1,0 +1,3 @@
+id,book,sequence,title,arc,path,story_time,status
+b1-c2,b1,2,The Ferry,,manuscript/b1/c2.md,,draft
+b1-c1,b1,1,The Orchard,,manuscript/b1/c1.md,,draft

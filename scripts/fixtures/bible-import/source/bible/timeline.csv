@@ -1,0 +1,5 @@
+id,chapter,scene,story_time,elapsed,location,participants,event,source_chapter,source_revision,quote,canon
+tl-flood,b1-c1,1,Two years before Chapter 1,,loc-vale,ch-hesper|ch-bram,A flood takes the lower trees.,b1-c1,abc,"The flood took the lower trees, two winters ago.",established
+tl-ferry,b1-c2,1,Chapter 2 morning,One day,,ch-bram|ch-hesper,"Bram takes Hesper over the river.
+She pays.",b1-c2,abc,Bram pushed the ferry off.,established
+tl-plan,b1-c2,2,Later,,,ch-moth,The Moth King lands.,,,,planned

@@ -1,0 +1,7 @@
+id,chapter,scene,character,class,level_as_written,level,change,counts_as_current,context,source_chapter,source_revision,quote,canon
+lv-old,b1-c1,1,ch-hesper,,level eleven,11,,no,Two winters before.,b1-c1,abc,She had been level eleven two winters ago.,established
+lv-1,b1-c1,2,ch-hesper,,level nine,9,,yes,,b1-c1,abc,> Level nine,established
+lv-2,b1-c2,1,ch-hesper,,level ten,10,1,yes,,b1-c2,abc,Hesper was level ten and tired.,established
+lv-class,b1-c2,2,ch-hesper,Tree Warden,level three,3,,yes,,b1-c2,abc,"A level three Tree Warden, the box said.",established
+lv-gain,b1-c2,3,ch-hesper,,,,2,no,No total is known.,b1-c2,abc,The box gave her two levels.,established
+lv-none,b1-c2,4,ch-hesper,,,,,no,,b1-c2,abc,The box said nothing.,established
