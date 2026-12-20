@@ -774,3 +774,27 @@ test('a backstory fact, a claim or a lie does not hide the same value told as tr
     assert.deepStrictEqual(conflicts.map((c) => [c.rule, c.level]), [['R2', 'certain']], JSON.stringify(other));
   }
 });
+
+test('R6: a misspelt name shows when the AI lists it as an entity or an alias', () => {
+  const r6 = (entities, chapters, found) => B.build({ order: Object.keys(chapters), entities, facts: [], found, chapters }).conflicts.filter((c) => c.rule === 'R6').map((c) => c.b.label);
+  const named = (id, names) => ({ v: 1, chapter: id, rev: '', entities: names.map(([name, ...aliases]) => ({ name, kind: 'character', aliases })), facts: [], rules: [] });
+  const writer = [{ id: 'marrick', kind: 'character', name: 'Marrick' }];
+  const two = { c1: '<p>Marrick waved.</p>', c2: '<p>Is Merrick about?</p>' };
+  assert.deepEqual(r6(writer, two, { c2: named('c2', [['Merrick']]) }), ['Merrick']);
+  assert.deepEqual(r6(writer, two, { c2: named('c2', [['Marrick', 'Merrick']]) }), ['Merrick']);
+  assert.deepEqual(r6([...writer, { id: 'merrick', kind: 'character', name: 'Merrick' }], two, {}), [], 'the writer has both names');
+  assert.deepEqual(r6(writer, { c1: two.c1, c2: '<p>Marrick and Merrick fought.</p>' }, { c2: named('c2', [['Marrick'], ['Merrick']]) }), [], 'brothers in one scene');
+  // no table of the writer's: one odd spelling against a name the book uses
+  const book = { c1: '<p>Marrick waved.</p>', c2: '<p>Marrick sat.</p>', c3: '<p>Marrick ate.</p>', c4: '<p>Is Merrick about?</p>' };
+  const ai = { c1: named('c1', [['Marrick']]), c4: named('c4', [['Merrick']]) };
+  assert.deepEqual(r6([], book, ai), ['Merrick']);
+  assert.deepEqual(r6([], { ...book, c5: '<p>Merrick left.</p>' }, ai), [], 'two people with near names');
+});
+
+test('two facts of other chapters in one check do not count as compared', () => {
+  const fact = (value, chapter) => ({ subject: 'odo', key: 'level', value, when: 'now', quote: `Odo is level ${value}.`, chapter, canon: 'established' });
+  const input = { order: ['c1', 'c2', 'c3'], entities: [{ id: 'odo', kind: 'character', name: 'Odo' }], facts: [fact('31', 'c1'), fact('20', 'c2')], chapters: { c1: '<p>Odo is level 31.</p>', c2: '<p>Odo is level 20.</p>', c3: '<p>Odo slept.</p>' } };
+  const [c] = B.build(input).conflicts;
+  const level = (chapter) => B.build({ ...input, checks: { [chapter]: { seen: [c.a.id, c.b.id], findings: [] } } }).conflicts[0].level;
+  assert.deepEqual([c.level, level('c3'), level('c2'), level('_writer')], ['certain', 'certain', 'possible', 'possible']);
+});

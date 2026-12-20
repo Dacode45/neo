@@ -866,10 +866,15 @@
     const known = new Map(); // each word of a name -> its entity
     for (const n of [...index.scan.keys(), ...Object.keys(index.names)]) for (const w of n.split(/[^\p{L}]+/u)) if (w && !known.get(w)) known.set(w, index.names[n]);
     const nameWords = [...known].filter(([w, id]) => id && w.length >= 4 && !everyday(w));
+    // the AI lists a misspelt name as one more entity, so only the writer's own names are safe from this rule
+    const typed = new Set(index.entities.filter((e) => e.source === 'writer').flatMap((e) => [e.name, ...e.aliases]).flatMap((n) => norm(n).split(/[^\p{L}]+/u)));
+    const inChapters = (w) => order.filter((id) => text.get(id).caps.has(w)).length;
+    const apart = (n, seen) => seen.every((s) => !text.get(s.chapter).caps.has(n)); // both names in one chapter: two people, not a slip
     const odd = new Map();
-    for (const id of order) for (const [w, at] of text.get(id).caps) if (!known.has(w)) odd.set(w, [...(odd.get(w) || []), { chapter: id, at }]);
+    for (const id of order) for (const [w, at] of text.get(id).caps) if (!typed.has(w)) odd.set(w, [...(odd.get(w) || []), { chapter: id, at }]);
     for (const [w, seen] of odd) {
-      const near = nameWords.find(([n]) => oneApart(n, w) && w !== n + 's' && n !== w + 's');
+      const near = nameWords.find(([n]) => n !== w && oneApart(n, w) && w !== n + 's' && n !== w + 's'
+        && (!known.has(w) || known.get(w) === known.get(n) || (apart(n, seen) && (typed.has(n) || (seen.length === 1 && inChapters(n) >= 3)))));
       const home = near && !everyday(w) && order.find((id) => text.get(id).first[near[1]]);
       if (!home) continue;
       const [{ chapter, at }] = seen;
@@ -913,9 +918,12 @@
       c.reported = true;
       otherKeys.set(c, [...(otherKeys.get(c) || []), key, conflictKey(ia, ib)]);
     }
-    const compared = Object.values(checks).filter(Boolean).map((c) => new Set(list(c.seen).map((id) => (kept.has(id) ? kept.get(id).fid : id))));
+    // A check joins several packets, and only its own side is in each of them:
+    // two facts of other chapters may never have stood side by side.
+    const compared = Object.entries(checks).filter(([, c]) => c).map(([chapter, c]) => ({ chapter, ids: new Set(list(c.seen).map((id) => (kept.has(id) ? kept.get(id).fid : id))) }));
+    const ownOf = (side, chapter) => (chapter === '_writer' ? (kept.get(side.id) || ruled.get(side.id) || {}).source === 'writer' : side.chapter === chapter);
     for (const c of conflicts) {
-      if (!c.reported && compared.some((s) => s.has(c.a.id) && s.has(c.b.id))) {
+      if (!c.reported && compared.some((s) => s.ids.has(c.a.id) && s.ids.has(c.b.id) && (ownOf(c.a, s.chapter) || ownOf(c.b, s.chapter)))) {
         c.aiSawNone = true;
         if (c.level === 'certain') c.level = 'possible';
       }
