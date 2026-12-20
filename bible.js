@@ -604,7 +604,8 @@
       return f;
     };
     const overlap = (f, g) => f.chapter === g.chapter && f.pos >= 0 && g.pos >= 0 && f.pos < note(g).end && g.pos < note(f).end;
-    const statement = (f) => JSON.stringify([f.chapter, f.subject || '~' + norm(f.subjectText), f.key, note(f).val.text]);
+    // a backstory, a claim or a lie with the same value is another statement: folded in, it would hide the one the rules need
+    const statement = (f) => JSON.stringify([f.chapter, f.subject || '~' + norm(f.subjectText), f.key, note(f).val.text, f.when, f.truth, norm(f.by)]);
 
     let facts = [];
     const byChapter = new Map(order.map((id) => [id, []]));

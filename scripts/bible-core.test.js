@@ -761,3 +761,16 @@ test('the fixture book: the packet of either chapter holds the other half of eac
   // a dead man's signature shares only his name with his death, so it ranks after the first forty
   assert.deepEqual([...late], ['P13']);
 });
+
+test('a backstory fact, a claim or a lie does not hide the same value told as true now', () => {
+  const past = { subject: 'odo', key: 'level', value: '31', quote: 'Odo had been level 31 once.', chapter: 'c1', canon: 'established' };
+  const now = { ...past, quote: 'Odo is level 31 now.', when: 'now' };
+  const drop = { ...now, value: '20', quote: 'Odo was level 20 again.', chapter: 'c2' };
+  for (const other of [{ when: 'before' }, { by: 'Pell' }, { truth: 'lie' }]) {
+    const { conflicts } = B.build({
+      order: ['c1', 'c2'], entities: [{ id: 'odo', kind: 'character', name: 'Odo' }], facts: [{ ...past, ...other }, now, drop],
+      chapters: { c1: `<p>${past.quote}</p><p>${now.quote}</p>`, c2: `<p>${drop.quote}</p>` }
+    });
+    assert.deepStrictEqual(conflicts.map((c) => [c.rule, c.level]), [['R2', 'certain']], JSON.stringify(other));
+  }
+});
