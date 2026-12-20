@@ -40,6 +40,8 @@
     "bible:status": "node scripts/bible-ai/watch.js status",
     "bible:stop": "node scripts/bible-ai/watch.js stop",
     "bible:eval": "node scripts/bible-ai/watch.js eval",
+    "review": "node scripts/bible-ai/watch.js review",
+    "review:eval": "node scripts/bible-ai/watch.js review-eval",
     "bible:import": "node scripts/bible-import.js",
     "package": "npm run package:mac",
     "package:mac": "electron-builder --mac",

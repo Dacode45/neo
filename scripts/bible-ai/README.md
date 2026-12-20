@@ -90,3 +90,27 @@ The first reads the invented book in `scripts/fixtures/bible`. It works in a tem
 Two runs of the same prompts do not catch the same contradictions: a difference of one or two says nothing. The script counts a catch only when both sides stand in the planted sentences, so also read what it lists as likely.
 
 `gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
+
+The first reads the invented book in `scripts/fixtures/bible`. It works in a temporary copy. It prints the planted contradictions that it caught, the false alarms, the calls and the cost. Without `--runs` it reads the book three times. `gold.json` in that folder shows the format. Reports go to `%LOCALAPPDATA%\neo-bible\eval`, and they hold quotes from the book.
+
+## The editor's review
+
+The same script reviews and proofreads a chapter when you ask for it in NEO. Nothing else starts a read. The review is a short letter and at most five passes, each one problem that you can fix in one trip through the chapter. The proofread is a list of spelling and punctuation fixes. NEO checks each one with fixed code, and it changes a word only when you accept.
+
+| Command | What it does |
+|---|---|
+| `npm run bible:watch -- --library "<folder>"` | Also looks for your asks, every 30 seconds. |
+| `npm run review -- --library "<folder>"` | Does the reviews that wait, then ends. It tries failed ones again. |
+| `npm run review -- --library "<folder>" --book <book folder name> --chapter <id> --kind review` | Does one review with no ask from NEO. Use `--kind proof` for a proofread. |
+| `npm run review:eval` | Measures the review on invented chapters. Add `--runs 1` for one proofread in place of three. |
+| `npm run review:eval -- --chapter "<text file>" --gold "<gold.json>"` | Measures the proofread on a chapter of yours. `scripts/fixtures/review/gold.json` shows the format; it needs only `slips`. |
+
+A review takes four calls, and a proofread takes one for each 800 words or so. They count against `maxCallsPerDay`. `npm run review` can't run while `bible:watch` runs, because the watcher does the same work.
+
+More settings for `config.json`, each one optional:
+
+- `reviewModel`: the model for all of these calls. `sonnet` when left out.
+- `gradeRuns`: how many times each chapter is graded. 3 when left out.
+- `proofChunkWords`: how many words go into one proofread call. 800 when left out.
+
+It writes four things, all in the book's `review` folder: `read/<chapter>.json`, `proof/<chapter>.json`, `past/` (the last five reviews of each chapter that a new one replaced) and `status.json`. It never writes a chapter, your `brief.md`, `habits.csv`, or a `marks-…` or `ask-…` file. One function makes every change there, and it refuses any other name.
