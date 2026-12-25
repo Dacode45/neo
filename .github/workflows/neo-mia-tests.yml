@@ -1,0 +1,35 @@
+# The fork's own copy of the tests, for branches on their way into mia: the
+# quick tests, then every end-to-end test on a Mac. Lives beside
+# neo-mia.yml; main stays the same as hughhowey/neo.
+name: Test NEO Mia
+
+on:
+  push:
+    branches-ignore: [main, mia]
+    paths-ignore: ['**/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neo-mia-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Quick tests
+        run: npm test
+      - name: End-to-end tests
+        if: always()
+        run: npm run test:e2e
