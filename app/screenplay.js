@@ -1026,7 +1026,7 @@ function spMarkLines(ps, lines) {
       const r = document.createRange();
       r.setStart(a.node, a.offset);
       r.setEnd(b.node, b.offset);
-      colors.set(what, [...(colors.get(what) || []), r]);
+      if (colors.has(what)) colors.get(what).push(r); else colors.set(what, [r]);
     }
   });
   if (window.CSS && CSS.highlights && window.Highlight) {

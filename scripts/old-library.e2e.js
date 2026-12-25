@@ -102,7 +102,7 @@ test('a word typed in each changes that line and nothing else', async () => {
   await type(1, 0, ' Then more.');
   await shut();
   assert.equal(file('book-novel', 'c1'), NOVEL.c1);
-  assert.equal(file('book-novel', 'c2'), NOVEL.c2.replace(' page.</p>', ' page. Then more.</p>'));
+  assert.equal(file('book-novel', 'c2'), NOVEL.c2.replace(' page.</p>', ' page. Then more.</p>').replace('\u00a0', '&nbsp;'));
   await open('book-script');
   await type(0, 4, ' And waits.');
   await shut();

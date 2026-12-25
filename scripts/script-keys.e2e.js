@@ -172,6 +172,18 @@ test('menu on a line that was waiting for a name is a menu', async () => {
   assert.deepEqual((await lines())[0], ['', 'Menu'], 'NEO capitalizes the first letter, which changes nothing');
 });
 
+test('a long script that branches keeps up with typing', async () => {
+  const scene = (k) => `<p>label dock_${k}</p><p class="sp-heading">EXT. DOCK - DAY</p><p class="sp-shot sp-marked">/ wide</p>`
+    + Array.from({ length: 12 }, (_, i) => `<p class="sp-character">${i % 2 ? 'ANNA' : 'BO'}</p><p class="sp-dialogue">Line ${i} of what they say, and a few words more to fill it.</p>`).join('')
+    + `<p>menu</p><p>"Open it." (polite)</p><p>$ lamp_${k} = True</p><p>"Wait." (blunt) if lamp_${k}</p><p>He waits.</p><p>end</p><p>if lamp_${k}</p><p>It rains.</p><p>end</p><p>jump dock_${k === 39 ? 0 : k + 1}</p>`;
+  await setLines(Array.from({ length: 40 }, (_, k) => scene(k)).join(''), 4, 3);
+  await js('spRepaginate()');
+  assert.deepEqual(await js('spFound.map((f) => f.code)'), []);
+  const ms = await js(`(() => { const a = performance.now(); for (let k = 0; k < 5; k++) spRepaginate(); return (performance.now() - a) / 5; })()`);
+  console.log(`     ${await js(`document.querySelector('.chapter-body').children.length`)} lines counted, colored and checked in ${ms.toFixed(0)} ms`);
+  assert.ok(ms < 300, `${ms} ms`);
+});
+
 /* ---------- runner ---------- */
 
 async function main() {

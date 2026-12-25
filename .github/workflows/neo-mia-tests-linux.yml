@@ -34,6 +34,8 @@ jobs:
       # Ubuntu 24 keeps Electron's sandbox from starting without this.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: ${{ matrix.part }}
+      - if: matrix.part != 'npm test'
+        run: xvfb-run -a node_modules/.bin/electron scripts/script-keys.e2e.js --no-sandbox
 
   # The same old library, opened, typed in and closed by the NEO that's out
   # now (mia) and by this one: what's left on disk has to be the same
