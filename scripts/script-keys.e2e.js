@@ -108,7 +108,12 @@ test('a slash at the start of a line makes a shot, as typed; without it the line
 test('Enter in the middle of a speech, then a slash: a cut, and the speech goes on', async () => {
   await setLines('<p class="sp-character">KIM</p><p class="sp-dialogue">I knew it, and I went.</p>', 1, 11);
   await enter();
-  await typeKeys('/');
+  // a real key: the page answers it with an edit of its own, which it can't
+  // do inside one made with execCommand
+  wc.sendInputEvent({ type: 'keyDown', keyCode: '/' });
+  wc.sendInputEvent({ type: 'char', keyCode: '/' });
+  wc.sendInputEvent({ type: 'keyUp', keyCode: '/' });
+  await tick(200);
   await typeKeys(' her hands');
   assert.deepEqual(await lines(), [['sp-character', 'KIM'], ['sp-dialogue', 'I knew it, '], ['sp-shot sp-marked', '/ her hands'], ['sp-dialogue', 'and I went.']]);
   assert.equal(await js('spFountain()'), (await js('spToFountain([], spTitleFields())')).trimEnd() + '\n\nKIM\nI knew it,\n/ her hands\nand I went.\n');
@@ -120,6 +125,27 @@ test('Shot in the pane adds the slash, and another element takes it off', async 
   assert.deepEqual(await lines(), [['sp-shot sp-marked', '/ close on Kim']]);
   await js(`spSetElement('action')`);
   assert.deepEqual(await lines(), [['', 'close on Kim']]);
+});
+
+test('a standard camera line in capitals is a shot, and END MONTAGE is nobody speaking', async () => {
+  await setLines('<p><br></p>', 0, 0);
+  await typeKeys('CLOSE ON KIM');
+  await enter();
+  await typeKeys('END MONTAGE');
+  await enter();
+  await typeKeys('KIM');
+  await enter();
+  assert.deepEqual((await lines()).slice(0, 3), [['sp-shot sp-marked', '/ CLOSE ON KIM'], ['', 'END MONTAGE'], ['sp-character', 'KIM']]);
+});
+
+test('a jump to a label that is not there says so, and nothing of it is saved', async () => {
+  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>jump kira_1_0</p><p>He waits.</p>', 3, 9);
+  await js('spRepaginate()');
+  const marks = await js(`[...document.querySelector('.chapter-body').children].map((p) => [p.hasAttribute('data-branch'), p.getAttribute('data-no-label')])`);
+  assert.deepEqual(marks, [[true, null], [true, 'no label kira_1_1 in this script'], [true, null], [false, null]]);
+  await js(`syncChapter(document.querySelector('.chapter-body'), book.chapterOrder[0])`);
+  assert.doesNotMatch(await js('book.chapters ? JSON.stringify(book.chapters) : ""') + await js(`captureBody(document.querySelector('.chapter-body'))`), /data-/);
+  assert.match(await js('spFountain()'), /label kira_1_0\n\njump kira_1_1\n/);
 });
 
 /* ---------- runner ---------- */

@@ -2159,6 +2159,12 @@ body.night #paper.script #chapters { box-shadow: 0 4px 30px rgba(0,0,0,0.7); }
 .sp-geom > p[data-ghost]::after, .sp-narrow > p[data-ghost]::after {
   content: attr(data-ghost); color: color-mix(in srgb, var(--ink) 36%, var(--paper));
 }
+/* a game's label, jump and menu lines, and a jump that leads nowhere */
+.sp-geom > p[data-branch], .sp-narrow > p[data-branch] { color: color-mix(in srgb, var(--ink) 62%, var(--paper)); }
+.sp-geom > p[data-no-label]::after, .sp-narrow > p[data-no-label]::after {
+  content: "  \2190 " attr(data-no-label); color: #b3402a;
+}
+body.night .sp-geom > p[data-no-label]::after, body.night .sp-narrow > p[data-no-label]::after { color: #f0937d; }
 .sp-geom > p[data-ghost-empty]::after, .sp-narrow > p[data-ghost-empty]::after { position: absolute; left: 0; top: 0; }
 
 /* the measuring room: lines laid out as they print, out of sight */

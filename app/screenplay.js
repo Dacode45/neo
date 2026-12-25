@@ -32,20 +32,43 @@ const SP_CYCLE = ['action', 'character', 'transition', 'heading', 'shot'];
 const SP_LINES_PER_PAGE = 54;
 const SP_HEAD_RE = /^(?:INT\.?\/EXT|INT\/EXT|I\/E|INT|EXT|EST)(?:\.|\s)/i;
 const SP_HEAD_PARSE = /^(INT\.?\/EXT\.?|INT\/EXT\.?|I\/E\.?|INT\.?|EXT\.?|EST\.?)\s+(.*)$/i;
-const SP_TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'MOMENTS LATER', 'SAME TIME'];
-const SP_TRANSITIONS = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'JUMP CUT TO:', 'FADE OUT.', 'FADE TO BLACK.', 'INTERCUT WITH:'];
+const SP_TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'MOMENTS LATER', 'SAME', 'SAME TIME'];
+const SP_TRANSITIONS = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'JUMP CUT TO:', 'HARD CUT TO:', 'TIME CUT:', 'FADE OUT.', 'FADE TO BLACK.', 'INTERCUT WITH:'];
 // A line that starts with this is a shot: what the camera sees, in the
 // writer's own words and capitals, set apart from action and speech. The
 // mark is part of the text, so it lives on in a copy, a paste and the exports.
 const SP_SHOT_MARK = '/';
-const SP_EXTENSIONS = ['V.O.)', 'O.S.)', 'O.C.)', "CONT'D)"];
+const SP_EXTENSIONS = ['V.O.)', 'O.S.)', 'O.C.)', "CONT'D)", 'PRE-LAP)', 'FILTERED)', 'SUBTITLED)'];
+// The standard's own camera words in capitals ("CLOSE ON ANNA", "POV",
+// "INSERT - THE CLOCK"): a shot, though typed without the mark
+const SP_CAMERA_RE = /^(?:INSERT|CLOSE ON|CLOSE[- ]?UP|(?:EXTREME|MEDIUM) CLOSE|ECU|ANGLE ON|NEW ANGLE|REVERSE ANGLE|POV|WIDE (?:SHOT|ON|ANGLE)|MEDIUM SHOT|TWO SHOT|ESTABLISHING SHOT|TRACKING SHOT|AERIAL SHOT|OVER THE SHOULDER|BACK TO SCENE)(?![\p{L}\p{N}])|^[^.!?]*['’]S POV(?![\p{L}\p{N}])/u;
+// Its other headings in capitals, and a corner of the same place ("ON THE STAIRS"): short, but nobody's name
+const SP_DIRECTION_RE = /^(?:(?:END )?(?:INTERCUT|MONTAGE|SERIES OF SHOTS|FLASHBACK|DREAM SEQUENCE|FREEZE FRAME|SPLIT SCREEN)|SUPER|CHYRON|TITLE CARD)(?![\p{L}\p{N}])|^(?:ON|IN|AT|BY|UNDER|BEHIND|BEYOND|INSIDE|OUTSIDE|ACROSS|ABOVE|BELOW) THE /u;
+// A script for a game branches, and says so in Ren'Py's own words, each on a
+// line of its own: label kitchen, jump kitchen, menu, "What the player picks",
+// if said_yes, elif, else, end, $ said_yes = True, return. They're action
+// lines; the names in them keep their underscores.
+const SP_BRANCH_RE = (() => {
+  const one = '(?:not\\s+)?\\(?[a-z_]\\w*(?:\\(\\))?\\)?(?:\\s*(?:[=!<>]=|[<>])\\s*[\\w."\u201c\u201d]+)?';
+  const cond = `${one}(?:\\s+(?:and|or)\\s+${one})*`;
+  return new RegExp(`^(?:(?:label|jump|call)\\s+[a-z_]\\w*|menu|else|end|return|(?:el)?if\\s+${cond}|\\$\\s*[a-z_]\\w*.*|["\u201c].+["\u201d]\\s*(?:\\([^()]*\\))?(?:\\s*if\\s+${cond})?)\\s*:?$`, 'i');
+})();
+const spIsBranch = (t) => SP_BRANCH_RE.test(String(t || '').trim());
+// every jump to a label the script doesn't have: [[line, name], ...]. A
+// script with no labels isn't one that jumps ("Jump back" is an action)
+function spLostJumps(lines) {
+  const names = (word) => lines.map((l, i) => [i, l.type === 'action' && (String(l.text).trim().match(new RegExp(`^${word}\\s+([a-z_]\\w*)\\s*:?$`, 'i')) || [])[1]]).filter((x) => x[1]);
+  const labels = new Set(names('label').map((x) => x[1].toLowerCase()));
+  return labels.size ? names('jump').filter((x) => !labels.has(x[1].toLowerCase())) : [];
+}
 
 const spIsShot = (t) => String(t || '').trimStart().startsWith(SP_SHOT_MARK);
 // a shot's words without the mark
 const spShotText = (t) => (spIsShot(t) ? String(t).trimStart().slice(SP_SHOT_MARK.length).trim() : String(t || ''));
 // a speaker's name without (V.O.) and the like
 function spBareName(t) {
-  return String(t || '').replace(/\s*\^\s*$/, '').replace(/\s*\([^)]*\)?\s*$/, '').trim().toUpperCase();
+  // (or two of them: "SERGEANT (V.O.) (PRE-LAP)")
+  return String(t || '').replace(/\s*\^\s*$/, '').replace(/(?:\s*\([^)]*\))*\s*(?:\([^)]*\)?)?\s*$/, '').trim().toUpperCase();
 }
 // Fountain's transition: capitals ending in TO:, or a fade out (the usual
 // ones also as typed, "Cut to:", since NEO capitalizes a line's first word)
@@ -59,7 +82,8 @@ function spLooksLikeTransition(t) {
 function spLooksLikeCharacter(t) {
   const s = String(t || '').trim();
   if (!s || s.length > 38 || s !== s.toUpperCase() || !/\p{Lu}/u.test(s)) return false;
-  const name = s.replace(/\s*\^\s*$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (SP_CAMERA_RE.test(s) || SP_DIRECTION_RE.test(s)) return false;
+  const name = s.replace(/\s*\^\s*$/, '').replace(/(?:\s*\([^)]*\))+\s*$/, '').trim();
   if (!name || !/\p{Lu}/u.test(name)) return false;
   if (/[.!?,;:—–-]$/.test(name) && !/^(MR|MRS|MS|DR|ST|JR|SR)\.$/.test(name.split(/\s+/).pop())) return false;
   return name.split(/\s+/).length <= 4;
@@ -303,7 +327,8 @@ function spFromFountain(src) {
     while (k < rows.length && rows[k].trim() !== '') k++;
     rows = rows.slice(k);
   }
-  const blank = (k) => k < 0 || k >= rows.length || rows[k].trim() === '';
+  // (a label, a jump and the like stand alone, with or without empty lines)
+  const blank = (k) => k < 0 || k >= rows.length || rows[k].trim() === '' || (!/^["“]/.test(rows[k].trim()) && spIsBranch(rows[k]));
   const out = [];
   let inSpeech = false;
   // a block's lines run on into one paragraph: Fountain keeps a writer's
@@ -331,6 +356,7 @@ function spFromFountain(src) {
       else push('dialogue', s.replace(/^~\s*/, ''), true);
       continue;
     }
+    if (spIsBranch(s)) { push('action', s); continue; }
     if (s.startsWith('!')) { push('action', s.slice(1).trim(), true); continue; }
     if (/^\.[^.\s]/.test(s)) { push('heading', s.slice(1).trim().replace(/\s*#[^#\s]+#$/, '')); continue; }
     if (s.startsWith('>') && s.endsWith('<')) { push('action', s.slice(1, -1).trim()); continue; }
@@ -382,6 +408,8 @@ function spFountainTitle(src) {
 function spRunsFromFountain(t) {
   const runs = [];
   const st = { b: false, i: false, u: false };
+  // kira_1_0 in a label or a jump is a name, not an underlined 1
+  const names = spIsBranch(t);
   let buf = '';
   const flush = () => { if (buf) runs.push({ text: buf, b: st.b, i: st.i, u: st.u, s: false }); buf = ''; };
   // a mark only counts where a closing one follows on the line
@@ -400,6 +428,7 @@ function spRunsFromFountain(t) {
         continue;
       }
     }
+    if (names && c === '_' && /\w/.test(t[k - 1] || '') && /\w/.test(t[k + 1] || '')) { buf += c; continue; }
     if (c === '_' && (st.u || closes(k + 1, '_'))) { flush(); st.u = !st.u; continue; }
     buf += c;
   }
@@ -543,7 +572,7 @@ const SP_NAMES = {
 };
 const spKey = (n) => K('⌘' + n, 'Ctrl+' + n);
 // the screen's own marks on a script's lines, never saved
-const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note'];
+const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-no-label', 'data-branch'];
 // characters NEO guessed from a line in capitals, and headings it made of
 // INT./EXT.: either goes back to action when the guess turns out wrong
 const spGuessed = new WeakSet();
@@ -794,7 +823,9 @@ function spEnter(p, body) {
   }
   // at the end: settle what this line is, then the next one
   if (type === 'action') {
+    const bare = text.trim();
     if (spLooksLikeTransition(text)) { spSetClass(p, 'transition'); type = 'transition'; }
+    else if (bare === bare.toUpperCase() && SP_CAMERA_RE.test(bare)) { spSetType(p, 'shot'); type = 'shot'; }
     else if (spLooksLikeCharacter(text)) { spSetClass(p, 'character'); spGuessed.add(p); type = 'character'; }
   }
   if (type === 'paren' && !/\)\s*$/.test(text)) spInsert(')');
@@ -960,6 +991,18 @@ function spSceneNoteGhosts(ps, lines) {
   }
 }
 
+// Label, jump, menu and the like in gray beside what's played, and a word on
+// a jump to a label that isn't in the script. Not while it's being typed
+function spMarkBranches(ps, lines) {
+  const lost = new Map(spLostJumps(lines));
+  const at = spCaretPara();
+  ps.forEach((p, i) => {
+    p.toggleAttribute('data-branch', lines[i].type === 'action' && !/^\s*["\u201c]/.test(lines[i].text) && spIsBranch(lines[i].text));
+    const note = lost.has(i) && p !== at ? t('no label {name} in this script', { name: lost.get(i) }) : null;
+    if (p.getAttribute('data-no-label') !== note) { if (note) p.setAttribute('data-no-label', note); else p.removeAttribute('data-no-label'); }
+  });
+}
+
 // ---- the gray suggestion at the caret ----
 function spRefreshGhost() {
   // a scene note on the line being typed on goes the moment it has words
@@ -1041,6 +1084,7 @@ function spRepaginate() {
     if (p.getAttribute('data-fill') !== fill) { if (fill) p.setAttribute('data-fill', fill); else p.removeAttribute('data-fill'); }
   });
   spSceneNoteGhosts(ps, lines);
+  spMarkBranches(ps, lines);
   const chapters = $('#chapters');
   chapters.style.setProperty('--sp-last', String(Math.max(0, SP_LINES_PER_PAGE - pg.used)));
   if (narrow) chapters.style.setProperty('--sp-fullw', chapters.clientWidth + 'px');
@@ -1692,7 +1736,7 @@ function spFountain() {
   const lines = spExportLines().map((l) => ({
     type: l.type,
     newPage: l.newPage,
-    text: markedRuns(l.runs, marks, (t) => t.replace(/([\\*_])/g, '\\$1'))
+    text: markedRuns(l.runs, marks, (t) => t.replace(spIsBranch(l.text) ? /([\\*]|\b_|_\b)/g : /([\\*_])/g, '\\$1'))
   }));
   return spToFountain(lines, spTitleFields());
 }

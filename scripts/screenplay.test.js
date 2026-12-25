@@ -12,7 +12,7 @@ const from = app.indexOf('// ---- screenplay rules:');
 const to = app.indexOf('// ---- end of screenplay rules ----');
 const context = vm.createContext({});
 vm.runInContext(app.slice(from, to), context);
-vm.runInContext(`this.api = { SP_HEAD_RE, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
+vm.runInContext(`this.api = { SP_HEAD_RE, SP_CAMERA_RE, spBareName, spIsBranch, spLostJumps, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
   spParseHeading, spGhost, spContd, spPaginate, spEighths, spPageLabel, spPageMark, spToFountain, spFromFountain, spFountainTitle,
   spRunsFromFountain, spFromFdx, spToFdx };`, context);
 const sp = context.api;
@@ -32,6 +32,45 @@ test('a short line in capitals is a character; a shout or a sentence is not', ()
   assert.ok(sp.spLooksLikeTransition('Cut to:'), 'the usual ones as typed (NEO capitalizes the first word)');
   assert.ok(!sp.spLooksLikeTransition('He points to:'));
   assert.ok(!sp.spLooksLikeTransition('FADE IN:'));
+});
+
+test("the standard's own headings in capitals are nobody's name", () => {
+  for (const s of ['CLOSE ON ANNA', 'INSERT - THE CLOCK', 'POV', "KIM'S POV", 'WIDE SHOT', 'BACK TO SCENE', 'ECU']) {
+    assert.ok(sp.SP_CAMERA_RE.test(s), s);
+    assert.ok(!sp.spLooksLikeCharacter(s), s);
+  }
+  for (const s of ['INTERCUT', 'MONTAGE', 'END MONTAGE', 'END FLASHBACK', 'FREEZE FRAME', 'SPLIT SCREEN', 'ON THE CATWALK', 'BEHIND THE FORKLIFT']) {
+    assert.ok(!sp.SP_CAMERA_RE.test(s), s);
+    assert.ok(!sp.spLooksLikeCharacter(s), s);
+  }
+  for (const s of ['ECUADOR', 'POVEY', 'CLOSE', 'SUPERMAN', 'ELSE', 'INGRID', 'ONA', 'SERGEANT (V.O.) (PRE-LAP)']) assert.ok(sp.spLooksLikeCharacter(s), s);
+  assert.equal(sp.spBareName('SERGEANT (V.O.) (PRE-LAP)'), 'SERGEANT');
+  assert.equal(sp.spBareName('SERGEANT (V.O.) (PR'), 'SERGEANT');
+  assert.ok(sp.spLooksLikeTransition('TIME CUT:'));
+  // a speaker who really is called that stays one, there and back
+  const back = plain(sp.spFromFountain(sp.spToFountain([L('character', 'INTERCUT'), L('dialogue', 'Hi.'), L('transition', 'TIME CUT:')])));
+  assert.deepEqual(back.map((l) => l.type), ['character', 'dialogue', 'transition']);
+});
+
+test("a game's script: label, jump, menu and if stand alone and keep their names", () => {
+  for (const x of ['label kira_1_0', 'Label kira_1_0:', 'jump kira_1_1', 'menu', 'Menu', 'else', 'End', 'return', 'if tea', 'if is_hollow() or two_lies', 'If not tea and score >= 8',
+    'elif tea', '$ tea = True', '"Sit down." (ritual)', '"Go." if tea', '“Go.” (command) if not is_hollow()']) assert.ok(sp.spIsBranch(x), x);
+  for (const x of ['If he runs, she follows.', 'Label on the jar.', 'Menu in hand, she sits.', 'Jump scare.', 'Return to the kitchen.', 'The end', 'She says "go" and goes.']) assert.ok(!sp.spIsBranch(x), x);
+  const src = 'label kira_1_0\nINT. KITCHEN - NIGHT\n\nKIM\nSo?\n\nmenu\n"Sit *down*." (ritual) if said_it_all\n$ tea_is_on = True\njump kira_1_1\nend\nShe waits.\n';
+  const lines = plain(sp.spFromFountain(src));
+  assert.deepEqual(lines.map((l) => l.type), ['action', 'heading', 'character', 'dialogue', 'action', 'action', 'action', 'action', 'action', 'action']);
+  assert.deepEqual(lines.map((l) => l.text).slice(-3), ['jump kira_1_1', 'end', 'She waits.']);
+  assert.deepEqual(plain(sp.spFromFountain(sp.spToFountain(lines))), lines);
+  const said = (t) => plain(sp.spRunsFromFountain(t)).map((r) => [r.text, !!r.i, !!r.u]);
+  assert.deepEqual(said('label kira_1_0'), [['label kira_1_0', false, false]]);
+  assert.deepEqual(said('"Sit *down*." if said_it_all'), [['"Sit ', false, false], ['down', true, false], ['." if said_it_all', false, false]]);
+  assert.deepEqual(said('an _underlined_ word'), [['an ', false, false], ['underlined', false, true], [' word', false, false]]);
+});
+
+test('a jump to a label the script does not have is found; a script without labels has none', () => {
+  const lines = ['label a_1', 'jump b_1', 'Jump A_1', 'jump c_1', 'label c_1'].map((t) => L('action', t));
+  assert.deepEqual(plain(sp.spLostJumps(lines)), [[1, 'b_1']]);
+  assert.deepEqual(plain(sp.spLostJumps([L('action', 'Jump back')])), []);
 });
 
 test('Enter: after a name comes speech, after speech action; empty lines change what they are', () => {

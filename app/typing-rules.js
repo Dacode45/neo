@@ -62,7 +62,7 @@ function captureBody(body) {
   // after a scene break, for the screen only)
   // (and a script's page breaks, (CONT'D) and suggestions)
   return dropJunkSpans(body.innerHTML).replace(/<(b|i|em|strong|u|s|strike|sub|sup)\s+style="[^"]*"/g, '<$1').replace(/<p\b[^>]*>/g, (tag) => tag.replace(/ data-(?:attr|speech|first|walk|fnopen)=""/g, '')
-    .replace(/ data-(?:pg|fill|contd|ghost|ghost-empty|sp-paste|scene-note)(?:="[^"]*")?/g, ''));
+    .replace(/ data-(?:pg|fill|contd|ghost|ghost-empty|sp-paste|scene-note|no-label|branch)(?:="[^"]*")?/g, ''));
 }
 
 // The engine's style spans (stripJunkSpans), left out of what's saved. A
