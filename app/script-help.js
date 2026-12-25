@@ -26,24 +26,24 @@
 const SCRIPT_HELP = [
   { group: 'The page', parts: [
     { id: 'place', title: 'Place', glance: 'INT. LAMP ROOM - NIGHT',
-      what: 'Opens a scene: inside (INT.) or outside (EXT.), then the place, a dash and the time. Small letters are fine. NEO sets the line in capitals.',
+      what: 'Opens a scene: inside (`INT.`) or outside (`EXT.`), then the place, a dash and the time. Small letters are fine. NEO sets the line in capitals.',
       does: 'Tells the game and the storyboard where and when everything under it happens. The Scenes list in the left panel is made of these lines. A new place starts with no shot, so give it one.',
       examples: [
         { script: 'INT. LAMP ROOM - NIGHT' },
         { script: 'EXT. LIGHTHOUSE DOCK - DAWN' },
-        { script: 'INT./EXT. ROWBOAT - CONTINUOUS', note: 'Both at once, like a car or a boat. I/E means the same.' },
+        { script: 'INT./EXT. ROWBOAT - CONTINUOUS', note: 'Both at once, like a car or a boat. `I/E` means the same.' },
         { script: 'EST. THE ISLAND - DAY', note: 'A view of the whole place, before you go in.' }
       ],
-      mistakes: [{ typed: [['character', 'LAMP ROOM - NIGHT'], ['dialogue', 'June lights the stove.']], finds: [], reads: ['speaker', 'speech'], note: 'Without INT. or EXT. it looks like a name, so the next line is spoken. Put INT. in front.' }],
+      mistakes: [{ typed: [['character', 'LAMP ROOM - NIGHT'], ['dialogue', 'June lights the stove.']], finds: [], reads: ['speaker', 'speech'], note: 'Without INT. or EXT. it looks like a name, so the next line is spoken. Put `INT.` in front.' }],
       blank: { script: 'INT. PLACE - DAY', pick: 'PLACE' } },
     { id: 'direction', title: 'Stage direction', glance: 'She sets the lamp down.',
-      what: 'What happens: what people do, what’s in the room, what changes. No mark at all. Any line that isn’t something else is a stage direction, typos included.',
+      what: 'What people do, what’s in the room, what changes. No mark at all. Any line that isn’t something else is a stage direction, typos included.',
       does: 'The game and the storyboard tie it to the spoken line it stands beside. The player doesn’t read it.',
       examples: [
         { script: 'June sets the lamp down. Rain runs off her sleeves.' },
         { script: 'She waits. Nothing.\n\nThen three knocks, slow.', note: 'Press Return for a new one. Short ones are easier to place.' }
       ],
-      mistakes: [{ script: 'Menu', finds: ['not-closed'], note: 'One reserved word alone on a line is the game’s. Write a whole sentence, or put a ! in front: !Menu' }] },
+      mistakes: [{ script: 'Menu', finds: ['not-closed'], note: 'One reserved word alone on a line is the game’s. Write a whole sentence, or put a `!` in front: `!Menu`' }] },
     { id: 'speech', title: 'Name and spoken line', glance: 'JUNE ⏎ You’re late.',
       what: 'Type the name in capitals and press Return. What you type next is said out loud, whatever it is. Return again goes back to stage directions.',
       does: 'The game plays the line in that person’s voice. In the storyboard it’s heard under the shot above it.',
@@ -57,7 +57,7 @@ const SCRIPT_HELP = [
       ],
       blank: { script: 'NAME\nWhat they say.', pick: 'NAME' } },
     { id: 'voice', title: 'Heard but not seen', glance: 'OTTO (O.S.)',
-      what: 'After the name, in brackets. (O.S.) is off screen: close by, but not in the picture. (V.O.) is voice over: a phone, a letter, a thought.',
+      what: 'After the name, in brackets. `(O.S.)` is off screen: close by, but not in the picture. `(V.O.)` is voice over: a phone, a letter, a thought.',
       does: 'The game still plays the line. The storyboard knows not to look for that person in the frame.',
       examples: [
         { script: 'OTTO (O.S.)\nDon’t come up yet.' },
@@ -66,11 +66,11 @@ const SCRIPT_HELP = [
       mistakes: [{ script: 'OTTO O.S.\n\nDon’t come up yet.', finds: [], reads: ['direction', 'direction'], note: 'Without the brackets it isn’t a name any more.' }],
       blank: { script: 'NAME (O.S.)\nWhat they say.', pick: 'NAME' } },
     { id: 'aside', title: 'How it’s said', glance: '(whispering)',
-      what: 'In brackets, on a line of its own, under the name or between two parts of a speech. Type the ( at the start of the line and NEO does the rest.',
+      what: 'In brackets, on a line of its own, under the name or between two parts of a speech. Type the `(` at the start of the line and NEO does the rest.',
       does: 'A note for the voice and the face. Nobody says it.',
       examples: [
         { script: 'JUNE\n(whispering)\nKeep the light off.' },
-        { script: 'JUNE\nIt’s nothing.\n(beat)\nIt’s probably nothing.', note: '(beat) is a short pause.' }
+        { script: 'JUNE\nIt’s nothing.\n(beat)\nIt’s probably nothing.', note: '`(beat)` is a short pause.' }
       ],
       mistakes: [{ script: '(whispering)', finds: [], reads: ['direction'], note: 'With no speech above it, it’s a stage direction.' }],
       blank: { script: 'NAME\n(how it’s said)\nWhat they say.', pick: 'NAME' } },
@@ -120,23 +120,23 @@ const SCRIPT_HELP = [
         ['TRACKING SHOT', 'The camera moves along'],
         ['BACK TO SCENE', 'After an INSERT or a POV, the picture from before']
       ],
-      mistakes: [{ typed: [['character', 'THE KEY'], ['dialogue', 'June picks it up.']], finds: [], reads: ['speaker', 'speech'], note: 'Capitals without a camera word look like a name. Use a slash: / the key' }] },
+      mistakes: [{ typed: [['character', 'THE KEY'], ['dialogue', 'June picks it up.']], finds: [], reads: ['speaker', 'speech'], note: 'Capitals without a camera word look like a name. Use a slash: `/ the key`' }] },
     { id: 'sound', title: 'Sound and music', glance: 'A bell rings twice, far off.',
       what: 'Plain words, like any stage direction. Say what is heard and how: near, far, sudden, under the voices.',
-      does: 'Whoever builds the scene puts the sound where the line stands. When you know the exact Ren’Py command, write it after a $ and the game runs that.',
+      does: 'Whoever builds the scene puts the sound where the line stands. When you know the exact Ren’Py command, write it after a `$` and the game runs that.',
       examples: [
         { script: 'A bell rings twice, far off.' },
         { script: 'Music: a slow waltz, very quiet, as if from another house.\n\nJUNE\nDo you hear that?\n\nThe music stops.' },
-        { script: '$ play music waltz fadein 2.0 volume 0.6', note: 'The exact command. The name after music is a sound the game already has.' }
+        { script: '$ play music waltz fadein 2.0 volume 0.6', note: 'The exact command. The name after `music` is a sound the game already has.' }
       ],
-      mistakes: [{ typed: [['character', 'THUNDER'], ['action', 'June looks up.']], finds: ['nobody-speaks'], note: 'One word in capitals looks like a name. Write Thunder. with small letters and a full stop.' }] },
+      mistakes: [{ typed: [['character', 'THUNDER'], ['action', 'June looks up.']], finds: ['nobody-speaks'], note: 'One word in capitals looks like a name. Write `Thunder.` with small letters and a full stop.' }] },
     { id: 'transition', title: 'Transition', glance: 'CUT TO:',
-      what: 'How one scene turns into the next. In capitals with TO: at the end, or one of the fades. It moves to the right by itself.',
+      what: 'How one scene turns into the next. In capitals with `TO:` at the end, or one of the fades. It moves to the right by itself.',
       does: 'The game and the storyboard change the picture that way. A plain cut is what happens anyway, so you only need it when it matters.',
       examples: [
         { script: 'DISSOLVE TO:' },
         { script: 'FADE TO BLACK.' },
-        { script: 'RIPPLE TO:', note: 'Your own word works too, in capitals and ending in TO:' }
+        { script: 'RIPPLE TO:', note: 'Your own word works too, in capitals and ending in `TO:`' }
       ],
       table: [
         ['CUT TO:', 'Straight to the next picture'],
@@ -150,20 +150,20 @@ const SCRIPT_HELP = [
         ['FADE OUT.', 'The picture goes dark'],
         ['FADE TO BLACK.', 'The same, and it stays dark']
       ],
-      mistakes: [{ typed: [['character', 'CUT TO BLACK'], ['action', 'Silence.']], finds: ['nobody-speaks'], note: 'It has no TO: at the end, so it looks like a name. Write FADE TO BLACK. or CUT TO:' }] },
+      mistakes: [{ typed: [['character', 'CUT TO BLACK'], ['action', 'Silence.']], finds: ['nobody-speaks'], note: 'It has no `TO:` at the end, so it looks like a name. Write `FADE TO BLACK.` or `CUT TO:`' }] },
     { id: 'screen', title: 'Words on the screen', glance: 'SUPER: Four days later',
-      what: 'What the player reads. SUPER: is text over the picture, or a letter or a paper. TITLE CARD: is text on black. CHYRON: is a line at the bottom, like on the news.',
-      does: 'The game shows exactly these words. A | starts a new paragraph in them.',
+      what: 'What the player reads. `SUPER:` is text over the picture, or a letter or a paper. `TITLE CARD:` is text on black. `CHYRON:` is a line at the bottom, like on the news.',
+      does: 'The game shows exactly these words. A `|` starts a new paragraph in them.',
       examples: [
         { script: 'SUPER: Four days later' },
         { script: 'TITLE CARD: THE LAMP' },
         { script: 'CHYRON: STORM WARNING FOR THE NORTH COAST' },
         { script: 'SUPER: Dear June,|The boat leaves at six. Bring the key.|O.', note: 'A letter in three paragraphs.' }
       ],
-      mistakes: [{ script: 'Four days later', finds: [], reads: ['direction'], note: 'Without SUPER: it’s a stage direction, and the player never reads it.' }],
+      mistakes: [{ script: 'Four days later', finds: [], reads: ['direction'], note: 'Without `SUPER:` it’s a stage direction, and the player never reads it.' }],
       blank: { script: 'SUPER: What the player reads', pick: 'What the player reads' } },
     { id: 'sequence', title: 'Montage, flashback and the like', glance: 'MONTAGE - THE WINTER',
-      what: 'A line in capitals that says the next part works differently. Close it with END and the same word.',
+      what: 'A line in capitals that says the next part works differently. Close it with `END` and the same word.',
       does: 'A stage direction the storyboard can’t miss. Use a slash line for each picture in it.',
       examples: [
         { script: 'MONTAGE - THE WINTER\n\n/ snow on the dock\n\n/ June painting the door, blue\n\n/ the lamp, lit, every night\n\nEND MONTAGE' },
@@ -194,8 +194,8 @@ const SCRIPT_HELP = [
   ] },
   { group: 'A story that branches', parts: [
     { id: 'label', title: 'Label', glance: 'label dock_1',
-      what: 'A name for a place in the story, so you can come back to it. The word label, then the name: one word, with _ for spaces. Every name is used once.',
-      does: 'The game can jump here. It stands above the INT. or EXT. line. A label also closes whatever was still open above it, and starts without a shot.',
+      what: 'A name for a place in the story, so you can come back to it. The word `label`, then the name: one word, with `_` for spaces. Every name is used once.',
+      does: 'The game can jump here. It stands above the `INT.` or `EXT.` line. A label also closes whatever was still open above it, and starts without a shot.',
       examples: [
         { script: 'label dock_1\n\nEXT. LIGHTHOUSE DOCK - NIGHT' },
         { script: 'Label lamp_room_2', note: 'The iPad writes a capital by itself. That’s fine in every one of these words.' }
@@ -205,28 +205,28 @@ const SCRIPT_HELP = [
         { script: 'label dock_1\n\nRain.\n\nlabel dock_1\n\nMore rain.', finds: ['label-twice'], note: 'The game wouldn’t know which one you mean.' }
       ] },
     { id: 'jump', title: 'Jump', glance: 'jump dock_2',
-      what: 'The word jump, then the name of a label.',
+      what: 'The word `jump`, then the name of a label.',
       does: 'The story goes on at that label and doesn’t come back. Lines after a jump are never reached.',
       examples: [
         { script: 'label dock_1\n\nJune runs for the stairs.\n\njump dock_2\n\nlabel dock_2\n\nINT. STAIRS - NIGHT' }
       ],
       mistakes: [
-        { script: 'label dock_1\n\njump dock_3\n\nlabel dock_2\n\nRain.', finds: ['no-label'], note: 'There’s a label dock_1 and a label dock_2, but no dock_3.' },
+        { script: 'label dock_1\n\njump dock_3\n\nlabel dock_2\n\nRain.', finds: ['no-label'], note: 'There’s a label `dock_1` and a label `dock_2`, but no `dock_3`.' },
         { script: 'label dock_1\n\njump dock_2\n\nJune runs for the stairs.\n\nlabel dock_2\n\nRain.', finds: ['never-reached'], note: 'The story has already left. Put the line above the jump.' },
         { typed: [['action', 'label dock_1'], ['character', 'JUNE'], ['dialogue', 'jump dock_2'], ['action', 'label dock_2'], ['action', 'Rain.']], finds: ['spoken-word'], note: 'Under a name everything is spoken, so June says it. Press Return on the empty line first, or take the fix.' }
       ] },
     { id: 'menu', title: 'Menu and choices', glance: 'menu … end',
-      what: 'The word menu on its own line. Then each choice in quotes, with what happens under it. Then end. There’s no indenting.',
-      does: 'The game stops and shows the choices. The player picks one, and only the lines under that one happen. After end, the story goes on for everyone.',
+      what: 'The word `menu` on its own line. Then each choice in quotes, with what happens under it. Then `end`. There’s no indenting.',
+      does: 'The game stops and shows the choices. The player picks one, and only the lines under that one happen. After `end`, the story goes on for everyone.',
       examples: [
         { script: 'menu\n\n"Open the door."\n\nCold air. Nobody there.\n\n"Leave it shut."\n\nThe knocking stops.\n\nend\n\nJUNE\nDid you hear that too?', note: 'June’s last line comes after both.' },
         { script: 'menu\n\n"Go down to the dock."\n\njump dock_1\n\n"Stay by the lamp."\n\njump lamp_room_1\n\nend', note: 'Each choice can lead to a scene of its own.' },
         { script: 'menu THE LAMP ROOM, 2140\n\n"Light it."\n\nThe room turns gold.\n\nend', note: 'A menu can carry a title and the time on the clock.' }
       ],
       mistakes: [
-        { script: 'menu\n\n"Open the door."\n\nCold air.', finds: ['not-closed'], note: 'Every menu needs its own end.' },
+        { script: 'menu\n\n"Open the door."\n\nCold air.', finds: ['not-closed'], note: 'Every `menu` needs its own `end`.' },
         { script: 'menu\n\nOpen the door.\n\nend', finds: ['empty-menu'], note: 'Without quotes it’s a stage direction, so the menu is empty.' },
-        { script: '"Open the door." (brave)\n\nCold air.', finds: ['no-menu'], note: 'The word menu is missing above it.' },
+        { script: '"Open the door." (brave)\n\nCold air.', finds: ['no-menu'], note: 'The word `menu` is missing above it.' },
         { script: 'menu\n\n"Open the door."\n\n"Leave it shut."\n\nThe knocking stops.\n\nend', finds: ['empty-choice'], note: 'This one is only a reminder, with a small … in the margin. A choice may do nothing.' }
       ],
       blank: { script: 'menu\n\n"First choice"\n\n…\n\n"Second choice"\n\n…\n\nend', pick: 'First choice' } },
@@ -238,34 +238,34 @@ const SCRIPT_HELP = [
       ],
       mistakes: [{ script: 'menu\n\n"Wait." (careful)\n\nShe waits.\n\n"Listen." (careful)\n\nThe tide.\n\n"Hide." (carefull)\n\nShe hides.\n\nend', finds: ['sort-like'], note: 'A kind that’s there only once and looks like another one. The game would count it by itself.' }] },
     { id: 'sometimes', title: 'A choice that’s only there sometimes', glance: '"Use the key." if has_key',
-      what: 'if and a flag, after the choice. With greyed in the brackets the player can see it but can’t pick it.',
-      does: 'Without greyed, the choice isn’t there at all until the flag is true.',
+      what: 'After the choice, the word `if` and a flag. With `greyed` in the brackets the player can see it but can’t pick it.',
+      does: 'The choice isn’t there at all until the flag is true. With `greyed` it’s there, but gray.',
       examples: [
         { script: '$ has_key = False\n\nmenu\n\n"Use the key." (brave) if has_key\n\nThe lock gives.\n\n"Knock."\n\nNobody answers.\n\nend' },
         { script: '$ has_key = False\n\nmenu\n\n"Use the key." (greyed) if has_key\n\nThe lock gives.\n\n"Knock."\n\nNobody answers.\n\nend', note: 'The player sees what they could have done.' },
         { script: 'menu\n\n"Call the coast guard." (careful, delay=2)\n\nA voice, far away.\n\nend', note: 'More settings for the game go in the same brackets, with commas.' }
       ],
-      mistakes: [{ script: '$ has_key = True\n\nmenu\n\nif has_key\n\n"Use the key."\n\nThe lock gives.\n\nend\n\nend', finds: ['choice-in-if'], note: 'The if goes behind the choice, on the same line.' }] },
+      mistakes: [{ script: '$ has_key = True\n\nmenu\n\nif has_key\n\n"Use the key."\n\nThe lock gives.\n\nend\n\nend', finds: ['choice-in-if'], note: 'The `if` goes behind the choice, on the same line.' }] },
     { id: 'flag', title: 'Flags', glance: '$ has_key = True',
-      what: 'A flag is something the game remembers. After a $ you give it a name and a value. True and False take a capital.',
-      does: 'It changes nothing on the screen. An if can ask about it later, scenes away.',
+      what: 'A flag is something the game remembers. After a `$` you give it a name and a value. `True` and `False` take a capital.',
+      does: 'It changes nothing on the screen. An `if` can ask about it later, scenes away.',
       examples: [
         { script: '$ has_key = True' },
-        { script: '$ trust = 0\n\n$ trust += 1', note: 'A number, and one more. -= takes away.' },
+        { script: '$ trust = 0\n\n$ trust += 1', note: 'A number, and one more. `-=` takes away.' },
         { script: '$ boat_name = "Marigold"', note: 'Words go in quotes.' },
         { script: '$ define storm_is_near()', note: 'For something the game works out by itself. It tells the check that the name exists.' }
       ],
       mistakes: [
-        { script: 'has_key = True', finds: [], reads: ['direction'], note: 'Without the $ it’s a stage direction, and the flag is never set.' },
-        { script: '$40 on the table.', finds: [], reads: ['game'], note: 'A line that starts with $ is always the game’s. Write !$40 on the table.' }
+        { script: 'has_key = True', finds: [], reads: ['direction'], note: 'Without the `$` it’s a stage direction, and the flag is never set.' },
+        { script: '$40 on the table.', finds: [], reads: ['game'], note: 'A line that starts with `$` is always the game’s. Write `!$40 on the table.`' }
       ] },
     { id: 'if', title: 'If, elif, else', glance: 'if has_key … else … end',
-      what: 'if and a flag, then what happens when it’s true. elif asks something else. else is for all the rest. Then end.',
+      what: 'The word `if` and a flag, then what happens when it’s true. `elif` asks something else. `else` is for all the rest. Then `end`.',
       does: 'The game takes the first side that’s true and skips the others. The player never sees that there was a question.',
       examples: [
         { script: '$ has_key = True\n\nif has_key\n\nShe turns the key over in her palm.\n\nelse\n\nShe tries the handle. Locked.\n\nend' },
         { script: '$ trust = 3\n\nif trust >= 5\n\nOTTO\nI’ll tell you all of it.\n\nelif trust >= 2\n\nOTTO\nI’ll tell you some of it.\n\nelse\n\nOTTO\nGo home, June.\n\nend' },
-        { script: '$ lamp_lit = False\n\nif not lamp_lit\n\nThe rocks can’t be seen.\n\nend', note: 'You don’t need an else.' }
+        { script: '$ lamp_lit = False\n\nif not lamp_lit\n\nThe rocks can’t be seen.\n\nend', note: 'You don’t need an `else`.' }
       ],
       table: [
         ['has_key', 'It’s true'],
@@ -280,35 +280,35 @@ const SCRIPT_HELP = [
         ['storm_is_near()', 'Something the game works out']
       ],
       mistakes: [
-        { script: '$ has_key = True\n\nif has_key = True\n\nThe lock gives.', finds: ['not-a-condition'], note: 'One = sets a flag. To ask, use two, or only the name.' },
+        { script: '$ has_key = True\n\nif has_key = True\n\nThe lock gives.', finds: ['not-a-condition'], note: 'One `=` sets a flag. To ask, use two, or only the name.' },
         { script: '$ has_key = True\n\nif has_kay\n\nThe lock gives.\n\nend', finds: ['no-flag'], note: 'The name has to be the same everywhere.' },
         { script: '$ has_key = True\n\nif has_key\n\nelse\n\nLocked.\n\nend', finds: ['empty-side'], note: 'Only a reminder, with a small … in the margin. The left panel lists these under Not written yet.' }
       ],
       blank: { script: 'if flag\n\n…\n\nelse\n\n…\n\nend', pick: 'flag' } },
     { id: 'end', title: 'End', glance: 'end',
-      what: 'Closes the last menu or if that’s still open. One inside another needs two.',
-      does: 'What comes after it happens for everyone again. An else or another choice doesn’t need an end before it.',
+      what: 'Closes the last `menu` or `if` that’s still open. One inside another needs two.',
+      does: 'What comes after it happens for everyone again. An `else` or another choice doesn’t need an `end` before it.',
       examples: [
-        { script: '$ has_key = True\n\nmenu\n\n"Try the door."\n\nif has_key\n\nIt opens.\n\nelse\n\nIt doesn’t.\n\nend\n\n"Go back down."\n\nThe stairs, again.\n\nend', note: 'The first end closes the if, the second closes the menu.' }
+        { script: '$ has_key = True\n\nmenu\n\n"Try the door."\n\nif has_key\n\nIt opens.\n\nelse\n\nIt doesn’t.\n\nend\n\n"Go back down."\n\nThe stairs, again.\n\nend', note: 'The first `end` closes the `if`, the second closes the `menu`.' }
       ],
-      mistakes: [{ script: 'menu\n\n"Go back down."\n\nThe stairs.\n\nend\n\nend', finds: ['nothing-open'], note: 'One end too many.' }] },
+      mistakes: [{ script: 'menu\n\n"Go back down."\n\nThe stairs.\n\nend\n\nend', finds: ['nothing-open'], note: 'One `end` too many.' }] },
     { id: 'call', title: 'Call and return', glance: 'call storm',
-      what: 'call goes to a label, like jump, but comes back. return is where it comes back from.',
-      does: 'For a piece you use more than once. A call can also open something that lives in the game, like a map. A return with no call before it ends the story.',
+      what: '`call` goes to a label, like `jump`, but comes back. `return` is where it comes back from.',
+      does: 'For a piece you use more than once. A call can also open something that lives in the game, like a map. A `return` with no `call` before it ends the story.',
       examples: [
         { script: 'label dock_1\n\ncall storm\n\nJUNE\nIt’s passing.\n\njump dock_2\n\nlabel storm\n\nThunder, and every window at once.\n\nreturn\n\nlabel dock_2\n\nEXT. DOCK - DAWN', note: 'The storm, then June’s line.' },
         { script: 'call tide_map("NORTH SIDE", 3)', note: 'Something the game shows. What’s in the brackets is for the game.' },
         { script: 'FADE OUT.\n\nreturn', note: 'The end of the story.' }
       ],
-      mistakes: [{ script: 'The end', finds: [], reads: ['direction'], note: 'A stage direction. The story ends at return.' }] },
+      mistakes: [{ script: 'The end', finds: [], reads: ['direction'], note: 'A stage direction. The story ends at `return`.' }] },
     { id: 'plain', title: 'Keep it a stage direction', glance: '!Return',
-      what: 'A ! at the start of a line. Whatever comes after it is a stage direction.',
-      does: 'For the rare line that looks like one of the reserved words. The ! itself isn’t part of it.',
+      what: 'A `!` at the start of a line. Whatever comes after it is a stage direction.',
+      does: 'For the rare line that looks like one of the reserved words. The `!` itself isn’t part of it.',
       examples: [
         { script: '!If only' },
         { script: '!$40 on the table, and a note.' }
       ],
-      mistakes: [{ script: '$ has_key = True\n\nIf only\n\nShe had asked.\n\nend', finds: ['no-flag'], note: 'if and one word asks about a flag. The fix puts the ! in front.' }] }
+      mistakes: [{ script: '$ has_key = True\n\nIf only\n\nShe had asked.\n\nend', finds: ['no-flag'], note: '`if` and one word asks about a flag. The fix puts the `!` in front.' }] }
   ] },
   { group: 'All of it together', parts: [
     { id: 'scene', title: 'A whole scene', glance: 'label … return',
@@ -388,7 +388,8 @@ function scriptHelpPage(lines, bad = []) {
 const scriptHelpEl = (tag, cls, text) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
-  if (text !== undefined) el.textContent = text;
+  // (`words to type` stand out)
+  if (text !== undefined) el.append(...String(text).split('`').map((x, i) => { if (!(i % 2)) return x; const c = document.createElement('code'); c.textContent = x; return c; }));
   return el;
 };
 function scriptHelpPair(x, bad) {
@@ -421,7 +422,7 @@ function scriptHelpPart(x, insert) {
   el.tabIndex = -1;
   el.append(scriptHelpEl('h3', '', x.title), scriptHelpEl('p', '', x.what));
   const does = scriptHelpEl('p', 'sh-does');
-  does.append(scriptHelpEl('b', '', t('What it does.') + ' '), x.does);
+  does.append(scriptHelpEl('b', '', t('What it does.') + ' '), scriptHelpEl('span', '', x.does));
   el.appendChild(does);
   for (const e of x.examples) {
     const box = scriptHelpEl('div', 'sh-example');

@@ -189,12 +189,24 @@ async function main() {
       assert.deepEqual(after.slice(at, at + 8).map((l) => l[1]), ['That makes 40.', 'menu', '"First choice"', '…', '"Second choice"', '…', 'end', 'The rope creaks, 41.']);
       assert.equal(after.length, before.length + 6);
       assert.equal(await js(`getSelection().toString()`), 'First choice');
+      const undo = () => js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', ctrlKey: true, bubbles: true, cancelable: true }))`);
+      await undo();
+      await tick(300);
+      assert.deepEqual(await typed(), before);
+      // the first words typed go over the ones that hold the place
+      await put();
+      await js(`showScriptHelp('menu'); document.querySelector('#sh-menu .sh-insert').click()`);
+      await tick(150);
       await js(`document.execCommand('insertText', false, 'Run.')`);
       assert.equal((await typed())[at + 2][1], '"Run."');
-      await js(`document.execCommand('undo')`);
-      await js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', ctrlKey: true, bubbles: true, cancelable: true }))`);
-      await tick(200);
-      assert.deepEqual(await typed(), before);
+      // and each blank one keeps the shape it has in the help
+      for (const x of parts.filter((q) => q.blank)) {
+        await js(`document.querySelector('.chapter-body').innerHTML = '<p>Rain.</p>'; syncChapter(document.querySelector('.chapter-body'), book.chapterOrder[0]); spBodyOf(spParas()[0]).focus(); placeCaret(spParas()[0].firstChild, 2); showScriptHelp('${x.id}'); document.querySelector('#sh-${x.id} .sh-insert').click()`);
+        await tick(60);
+        assert.equal(await js(`getSelection().toString()`), x.blank.pick, x.id);
+        assert.deepEqual((await typed()).map((l) => l[1]), ['Rain.', ...x.blank.script.split(/\n+/)], x.id);
+      }
+      await js(`document.querySelector('.chapter-body').innerHTML = '<p>label dock_1</p><p>jump dock_7</p>'; syncChapter(document.querySelector('.chapter-body'), book.chapterOrder[0])`);
     });
 
     await test('the ! on a line leads to the part about it', async () => {

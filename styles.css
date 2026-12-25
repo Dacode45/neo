@@ -1658,6 +1658,7 @@ body.bright #tab-other { color: #b4b4b4; }
 .sh-part h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
 .sh-part h4 { font-size: 16px; font-weight: 600; margin: 26px 0 0; }
 .modal .sh-part p { font-size: 16px; line-height: 1.5; margin: 0 0 12px; max-width: 68ch; }
+.sh-part p code { font-family: var(--sp-font); font-size: 1em; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 11%, transparent); overflow-wrap: anywhere; }
 .sh-example { margin: 18px 0 0; }
 .sh-pair { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 14px; align-items: stretch; }
 .sh-side { display: flex; flex-direction: column; min-width: 0; }
@@ -1665,7 +1666,7 @@ body.bright #tab-other { color: #b4b4b4; }
 .sh-typed, .sh-text .sh-page { flex: 1; border-radius: 8px; font-family: var(--sp-font); font-size: 16px; }
 .sh-typed { padding: 14px 16px; background: color-mix(in srgb, currentColor 8%, transparent); }
 .modal .sh-typed p { font: inherit; line-height: 1.5; margin: 0; padding-left: 1.2em; text-indent: -1.2em; max-width: none; overflow-wrap: anywhere; }
-.sh-text .sh-page { padding: 16px 16px 18px 30px; background: var(--paper); color: var(--ink); }
+.sh-text .sh-page { padding: 16px 16px 18px 30px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
 .modal .sh-page p { font-size: inherit; line-height: 1.3; max-width: none; }
 .modal .sh-page > p { margin-top: 1.3em; margin-bottom: 0; }
 .modal .sh-page > p:first-child, .modal .sh-page > p.sp-dialogue, .modal .sh-page > p.sp-paren { margin-top: 0; }
@@ -1698,6 +1699,11 @@ body.bright #tab-other { color: #b4b4b4; }
 .sh-modal button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .sh-modal > nav button:hover, .sh-glance button:hover, .sh-copy:hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
 @container (max-width: 660px) { .sh-pair { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 480px) {
+  .sh-table { grid-template-columns: minmax(0, 1fr); }
+  .sh-table dt { max-width: none; padding-bottom: 0; }
+  .sh-table dd { border-top: none; padding-top: 2px; }
+}
 @media (max-width: 760px) {
   .modal.sh-modal { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); width: 100%; max-width: 100%; height: 100%; border: none; border-radius: 0; }
   .sh-modal > nav { display: flex; gap: 4px; overflow: auto hidden; padding: 6px 12px; border-right: none; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
