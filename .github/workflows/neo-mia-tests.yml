@@ -33,25 +33,3 @@ jobs:
       - name: End-to-end tests
         if: always()
         run: npm run test:e2e
-
-  # the page test alone, on this branch and on the NEO from before shots
-  pages-before-and-after:
-    runs-on: macos-26-intel
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        ref: [d434885, '']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - if: matrix.ref != ''
-        run: git checkout -q ${{ matrix.ref }}
-      - run: npm ci
-      - run: grep '"test:pages"' package.json; npm run test:pages
