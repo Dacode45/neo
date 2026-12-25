@@ -24,6 +24,7 @@
     "test:find": "electron scripts/find.e2e.js",
     "test:script-keys": "electron scripts/script-keys.e2e.js",
     "test:book-screenplay": "electron scripts/book-screenplay.e2e.js",
+    "test:old-library": "electron scripts/old-library.e2e.js",
     "test:new-script": "electron scripts/new-script.e2e.js",
     "test:danish": "electron scripts/danish.e2e.js",
     "test:litrpg": "electron scripts/litrpg.e2e.js",

@@ -34,3 +34,30 @@ jobs:
       # Ubuntu 24 keeps Electron's sandbox from starting without this.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: ${{ matrix.part }}
+
+  # The same old library, opened, typed in and closed by the NEO that's out
+  # now (mia) and by this one: what's left on disk has to be the same
+  same-library:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: new, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: old, ref: mia, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: (cd new && npm ci) & (cd old && npm ci) & wait
+      - run: |
+          cp new/scripts/old-library.e2e.js old/scripts/
+          for v in old new; do
+            (cd $v && NEO_DUMP=$RUNNER_TEMP/$v xvfb-run -a node_modules/.bin/electron scripts/old-library.e2e.js --no-sandbox)
+          done
+      - name: Compare what each left on disk
+        run: |
+          cd "$RUNNER_TEMP"
+          # (only the times differ)
+          find old new -type f | sort
+          find old new -type f -name '*.json' -exec sed -i -E 's/[0-9]{4}-[0-9-]+T[0-9:.]+Z|[0-9]{13}/TIME/g' {} +
+          diff -r old new && echo "the same"
