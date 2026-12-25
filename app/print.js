@@ -2106,6 +2106,7 @@ window.neo.onMenu(async (msg) => {
   // (styles.css); the window says when it goes in and out, whatever is open
   if (msg.type === 'fullScreen') { document.body.classList.toggle('full-screen', !!msg.value); return; }
   if ($('#keyboard-shortcuts') && msg.type !== 'help') return;
+  if ($('#script-help') && msg.type !== 'scriptHelp') return;
   // a window the menu opens (⌘, for Goals, say) never stacks on one that's
   // already open: pressing it again used to pile up overlays
   const WINDOWS = ['stats', 'about', 'emailSettings', 'coverArt', 'reshelve', 'checkUpdate', 'options'];
@@ -2114,6 +2115,7 @@ window.neo.onMenu(async (msg) => {
     return;
   }
   if (msg.type === 'help') showHelp();
+  if (msg.type === 'scriptHelp' && !document.querySelector('.modal-backdrop:not([hidden]):not(#script-help)')) showScriptHelp();
   if (msg.type === 'about') showAbout();
   if (msg.type === 'whatsNew') showWhatsNew();
   if (msg.type === 'checkUpdate') checkForUpdate();

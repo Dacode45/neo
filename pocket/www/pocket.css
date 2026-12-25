@@ -15,11 +15,15 @@
 
 /* touch has no hover: the panes open on an edge swipe (see index.html) or the ☰ button */
 #nav-hotzone, #side-hotzone { display: none; }
-#pocket-chapters, #pocket-more {
+#pocket-chapters, #pocket-more, #pocket-help {
   background: none; border: none; color: #b9b4a8; font-size: 20px;
   padding: 0 10px; min-width: 44px;
 }
 #pocket-more { margin-left: auto; }
+/* ? is there while a script is open */
+#pocket-help { display: none; margin-left: auto; }
+.script-mode #pocket-help { display: block; }
+.script-mode #pocket-more { margin-left: 0; }
 
 /* the ⋯ sheet */
 #pocket-menu {
@@ -42,7 +46,7 @@
   padding: 7px 12px; font-size: 14px; min-height: 36px;
 }
 .pm-seg button.on { background: #3a3427; border-color: #7a6a3a; color: #e9d9a8; }
-.pm-actions { justify-content: flex-end; gap: 8px; padding-top: 14px; }
+.pm-actions { flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 14px; }
 #nav-pane.open { transform: translateX(0); }
 
 /* desktop-only powers stay out of sight */
@@ -97,7 +101,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .book:hover, .new-book:hover { transform: none; }
 
 /* Light: the ☰ and ⋯ buttons and the ⋯ sheet in the light room */
-body.light #pocket-chapters, body.light #pocket-more { color: #6a665e; }
+body.light #pocket-chapters, body.light #pocket-more, body.light #pocket-help { color: #6a665e; }
 body.light #pocket-menu { background: rgba(60, 55, 45, 0.28); }
 body.light #pocket-menu-sheet { background: #fbfaf8; border-color: #dcd7ce; color: #2b2926; }
 body.light .pm-row { border-bottom-color: #ebe7e0; }

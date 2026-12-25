@@ -9,6 +9,7 @@
       "**Shots.** In a script, start a line with a slash and it’s a shot: as you typed it, in a colour of its own. Press Enter in the middle of a speech and start with a slash to cut there. Shots keep their place in Fountain and copies.",
       "**Scripts that branch.** Write `label`, `jump`, `menu`, `if` and `end` on lines of their own, in Ren’Py’s words and with no indenting. Each kind of line has its own color.",
       "**A check for scripts.** A line that doesn’t work is underlined, with a button in the margin that says why and offers a fix. NEO never changes a line by itself.",
+      "**How to type a script.** A help page for every kind of line, from a name to a whole branching scene: what you type, how it looks, what it does, and the usual mistakes. Tap ? while a script is open (or Help → How to Type a Script). It works with no internet, and Done puts you back where you were.",
       "**A screenplay for one book.** Press and hold a book (or right-click it) and turn on a screenplay. That book gets a Screenplay tab; the others stay as they are."
     ]
   },

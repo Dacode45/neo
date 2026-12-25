@@ -10,7 +10,7 @@ const path = require('path');
 
 const APP_FILES = [
   'core', 'shelf', 'editor', 'typing', 'paragraphs', 'litrpg', 'typing-rules', 'vim',
-  'script-lines', 'screenplay', 'footnotes', 'nav', 'tabs', 'cards', 'saving', 'bible', 'review', 'undo', 'find',
+  'script-lines', 'screenplay', 'script-help', 'footnotes', 'nav', 'tabs', 'cards', 'saving', 'bible', 'review', 'undo', 'find',
   'spellcheck', 'menu', 'options', 'export', 'print', 'startup'
 ].map((name) => `app/${name}.js`);
 
