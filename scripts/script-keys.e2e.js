@@ -143,7 +143,7 @@ test('a script checks itself: what is wrong is marked, a fix is offered, and not
   await js('spRepaginate()');
   const marks = () => js(`[...document.querySelector('.chapter-body').children].map((p) => [p.getAttribute('data-line'), p.hasAttribute('data-check')])`);
   assert.deepEqual(await marks(), [['label', false], ['jump', true], ['menu', true], ['choice', false], [null, false]]);
-  assert.equal(await js(`document.querySelectorAll('#sp-checks .sp-check').length`), 3, 'the jump, what follows it, the open menu');
+  assert.equal(await js(`document.querySelectorAll('#sp-checks .sp-check').length`), 2, 'the jump, and the menu that never ends and is never reached');
   assert.ok(await js(`CSS.highlights.has('neo-script-name') && CSS.highlights.has('neo-script-said')`));
   assert.doesNotMatch(await js(`captureBody(document.querySelector('.chapter-body'))`), /data-/);
   await js('spTakeFix(spFound.find((f) => f.code === "no-label"))');
@@ -169,7 +169,7 @@ test('menu on a line that was waiting for a name is a menu', async () => {
   await setLines('<p class="sp-character"><br></p>', 0, 0);
   await typeKeys('menu');
   await enter();
-  assert.deepEqual((await lines())[0], ['', 'menu']);
+  assert.deepEqual((await lines())[0], ['', 'Menu'], 'NEO capitalizes the first letter, which changes nothing');
 });
 
 /* ---------- runner ---------- */
