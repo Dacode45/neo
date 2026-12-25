@@ -39,6 +39,7 @@ function setup() {
     stripJunkSpans() {}, syncChapter() {}, spSchedule() {}
   });
   vm.runInContext(between('const SP_TYPES', '\n') + '\n' + between('function spType(', 'function spSetClass('), context);
+  vm.runInContext(between('const SCRIPT_SHOT_MARK', 'if (typeof module'), context);
   vm.runInContext(between('const SP_SHOT_MARK', '// a shot\'s words') + '\n' + between('const spClassAttr', 'function spCleanMarks('), context);
   vm.runInContext(between('const escHtml', '\n') + '\n' + between('function runHtml(', '// A no-break space'), context);
   vm.runInContext(between('function healStrayNbsp(', '/* ---------- DOCX'), context);

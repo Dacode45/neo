@@ -30,39 +30,18 @@ const SP_EMPTY = { action: 'character', character: 'action', dialogue: 'action',
 // Tab steps through these (in a speech, Tab trades dialogue and parenthetical)
 const SP_CYCLE = ['action', 'character', 'transition', 'heading', 'shot'];
 const SP_LINES_PER_PAGE = 54;
-const SP_HEAD_RE = /^(?:INT\.?\/EXT|INT\/EXT|I\/E|INT|EXT|EST)(?:\.|\s)/i;
+const SP_HEAD_RE = SCRIPT_HEAD_RE;
 const SP_HEAD_PARSE = /^(INT\.?\/EXT\.?|INT\/EXT\.?|I\/E\.?|INT\.?|EXT\.?|EST\.?)\s+(.*)$/i;
 const SP_TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'MOMENTS LATER', 'SAME', 'SAME TIME'];
-const SP_TRANSITIONS = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'JUMP CUT TO:', 'HARD CUT TO:', 'TIME CUT:', 'FADE OUT.', 'FADE TO BLACK.', 'INTERCUT WITH:'];
-// A line that starts with this is a shot: what the camera sees, in the
-// writer's own words and capitals, set apart from action and speech. The
-// mark is part of the text, so it lives on in a copy, a paste and the exports.
-const SP_SHOT_MARK = '/';
+const SP_TRANSITIONS = SCRIPT_TRANSITIONS;
 const SP_EXTENSIONS = ['V.O.)', 'O.S.)', 'O.C.)', "CONT'D)", 'PRE-LAP)', 'FILTERED)', 'SUBTITLED)'];
-// The standard's own camera words in capitals ("CLOSE ON ANNA", "POV",
-// "INSERT - THE CLOCK"): a shot, though typed without the mark
-const SP_CAMERA_RE = /^(?:INSERT|CLOSE ON|CLOSE[- ]?UP|(?:EXTREME|MEDIUM) CLOSE|ECU|ANGLE ON|NEW ANGLE|REVERSE ANGLE|POV|WIDE (?:SHOT|ON|ANGLE)|MEDIUM SHOT|TWO SHOT|ESTABLISHING SHOT|TRACKING SHOT|AERIAL SHOT|OVER THE SHOULDER|BACK TO SCENE)(?![\p{L}\p{N}])|^[^.!?]*['’]S POV(?![\p{L}\p{N}])/u;
-// Its other headings in capitals, and a corner of the same place ("ON THE STAIRS"): short, but nobody's name
-const SP_DIRECTION_RE = /^(?:(?:END )?(?:INTERCUT|MONTAGE|SERIES OF SHOTS|FLASHBACK|DREAM SEQUENCE|FREEZE FRAME|SPLIT SCREEN)|SUPER|CHYRON|TITLE CARD)(?![\p{L}\p{N}])|^(?:ON|IN|AT|BY|UNDER|BEHIND|BEYOND|INSIDE|OUTSIDE|ACROSS|ABOVE|BELOW) THE /u;
-// A script for a game branches, and says so in Ren'Py's own words, each on a
-// line of its own: label kitchen, jump kitchen, menu, "What the player picks",
-// if said_yes, elif, else, end, $ said_yes = True, return. They're action
-// lines; the names in them keep their underscores.
-const SP_BRANCH_RE = (() => {
-  const one = '(?:not\\s+)?\\(?[a-z_]\\w*(?:\\(\\))?\\)?(?:\\s*(?:[=!<>]=|[<>])\\s*[\\w."\u201c\u201d]+)?';
-  const cond = `${one}(?:\\s+(?:and|or)\\s+${one})*`;
-  return new RegExp(`^(?:(?:label|jump|call)\\s+[a-z_]\\w*|menu|else|end|return|(?:el)?if\\s+${cond}|\\$\\s*[a-z_]\\w*.*|["\u201c].+["\u201d]\\s*(?:\\([^()]*\\))?(?:\\s*if\\s+${cond})?)\\s*:?$`, 'i');
-})();
-const spIsBranch = (t) => SP_BRANCH_RE.test(String(t || '').trim());
-// every jump to a label the script doesn't have: [[line, name], ...]. A
-// script with no labels isn't one that jumps ("Jump back" is an action)
-function spLostJumps(lines) {
-  const names = (word) => lines.map((l, i) => [i, l.type === 'action' && (String(l.text).trim().match(new RegExp(`^${word}\\s+([a-z_]\\w*)\\s*:?$`, 'i')) || [])[1]]).filter((x) => x[1]);
-  const labels = new Set(names('label').map((x) => x[1].toLowerCase()));
-  return labels.size ? names('jump').filter((x) => !labels.has(x[1].toLowerCase())) : [];
-}
+// What a line is, told from its words, is app/script-lines.js's to say: a
+// shot starts with a mark, which is part of its text, so it lives on in a
+// copy, a paste and the exports; a game's script branches in Ren'Py's words
+const SP_SHOT_MARK = SCRIPT_SHOT_MARK;
+const spIsShot = scriptIsShot;
+const spIsBranch = (t) => !!(scriptGameLine(t) || scriptChoice(t));
 
-const spIsShot = (t) => String(t || '').trimStart().startsWith(SP_SHOT_MARK);
 // a shot's words without the mark
 const spShotText = (t) => (spIsShot(t) ? String(t).trimStart().slice(SP_SHOT_MARK.length).trim() : String(t || ''));
 // a speaker's name without (V.O.) and the like
@@ -82,7 +61,7 @@ function spLooksLikeTransition(t) {
 function spLooksLikeCharacter(t) {
   const s = String(t || '').trim();
   if (!s || s.length > 38 || s !== s.toUpperCase() || !/\p{Lu}/u.test(s)) return false;
-  if (SP_CAMERA_RE.test(s) || SP_DIRECTION_RE.test(s)) return false;
+  if (SCRIPT_CAMERA_RE.test(s) || SCRIPT_NOBODY_RE.test(s)) return false;
   const name = s.replace(/\s*\^\s*$/, '').replace(/(?:\s*\([^)]*\))+\s*$/, '').trim();
   if (!name || !/\p{Lu}/u.test(name)) return false;
   if (/[.!?,;:—–-]$/.test(name) && !/^(MR|MRS|MS|DR|ST|JR|SR)\.$/.test(name.split(/\s+/).pop())) return false;
@@ -298,11 +277,12 @@ function spToFountain(lines, title = {}) {
       out.push(/\p{Ll}/u.test(caps) ? '@' + text : spLooksLikeCharacter(caps) ? caps : '@' + caps);
       inSpeech = true;
     } else if (l.type === 'transition') out.push(/TO:$/.test(caps) ? caps : '>' + caps);
-    else if (l.type === 'shot') out.push('!' + caps);
+    else if (l.type === 'shot') out.push(scriptLine(caps).kind === 'shot' ? caps : '!' + caps);
     else {
       // action (or a speech with no speaker): forced when it would read as
       // a heading, a name, a transition or a Fountain mark
-      const misread = SP_HEAD_RE.test(text) || (text === caps && /\p{Lu}/u.test(text)) || /^[.!@~>#=[]/.test(text) || spIsShot(text);
+      // (a line the writer marked as action with a ! keeps the one it has)
+      const misread = text[0] === SCRIPT_PLAIN_MARK ? scriptLine(text.slice(1)).kind === 'direction' && !(text.slice(1) === caps.slice(1) && /\p{Lu}/u.test(text)) : !['direction', 'heading', 'shot'].includes(scriptLine(text, true).kind) ? false : SP_HEAD_RE.test(text) || (text === caps && /\p{Lu}/u.test(text)) || /^[.!@~>#=[]/.test(text) || spIsShot(text);
       out.push(misread ? '!' + text : text);
     }
   }
@@ -350,14 +330,14 @@ function spFromFountain(src) {
     // PDF's (MORE) and CONTINUED are left out there
     if (inSpeech ? /^(?:\(MORE\)|\(?CONTINUED\)?:?)$/i.test(s)
       : /^={3,}$/.test(s) || /^#/.test(s) || /^=[^=]/.test(s) || s === '=' || SP_PDF_NOISE.test(s)) continue;
-    if (spIsShot(s)) { push('shot', s); continue; }
+    if (spIsShot(s) || (!inSpeech && scriptLine(s).kind === 'shot')) { push('shot', s); continue; }
     if (inSpeech) {
       if (/^\(.*\)$/.test(s)) push('paren', s);
       else push('dialogue', s.replace(/^~\s*/, ''), true);
       continue;
     }
     if (spIsBranch(s)) { push('action', s); continue; }
-    if (s.startsWith('!')) { push('action', s.slice(1).trim(), true); continue; }
+    if (s.startsWith('!')) { const plain = s.slice(1).trim(); push('action', scriptLine(plain, true).kind === 'direction' ? plain : s, true); continue; }
     if (/^\.[^.\s]/.test(s)) { push('heading', s.slice(1).trim().replace(/\s*#[^#\s]+#$/, '')); continue; }
     if (s.startsWith('>') && s.endsWith('<')) { push('action', s.slice(1, -1).trim()); continue; }
     if (s.startsWith('>')) { push('transition', s.slice(1).trim()); continue; }
@@ -825,9 +805,11 @@ function spEnter(p, body) {
   if (type === 'action') {
     const bare = text.trim();
     if (spLooksLikeTransition(text)) { spSetClass(p, 'transition'); type = 'transition'; }
-    else if (bare === bare.toUpperCase() && SP_CAMERA_RE.test(bare)) { spSetType(p, 'shot'); type = 'shot'; }
+    else if (bare === bare.toUpperCase() && SCRIPT_CAMERA_RE.test(bare)) { spSetType(p, 'shot'); type = 'shot'; }
     else if (spLooksLikeCharacter(text)) { spSetClass(p, 'character'); spGuessed.add(p); type = 'character'; }
   }
+  // menu, end and the like on a line that was waiting for a name
+  else if (type === 'character' && scriptGameLine(text)) { spSetClass(p, 'action'); type = 'action'; }
   if (type === 'paren' && !/\)\s*$/.test(text)) spInsert(')');
   const guessed = spGuessed.has(p);
   document.execCommand('insertParagraph');

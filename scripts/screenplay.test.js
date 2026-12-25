@@ -11,8 +11,9 @@ const app = require('./app-files').appSource();
 const from = app.indexOf('// ---- screenplay rules:');
 const to = app.indexOf('// ---- end of screenplay rules ----');
 const context = vm.createContext({});
+vm.runInContext(app.slice(app.indexOf('const SCRIPT_SHOT_MARK'), app.indexOf("if (typeof module")), context);
 vm.runInContext(app.slice(from, to), context);
-vm.runInContext(`this.api = { SP_HEAD_RE, SP_CAMERA_RE, spBareName, spIsBranch, spLostJumps, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
+vm.runInContext(`this.api = { SP_HEAD_RE, SCRIPT_CAMERA_RE, spBareName, spIsBranch, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
   spParseHeading, spGhost, spContd, spPaginate, spEighths, spPageLabel, spPageMark, spToFountain, spFromFountain, spFountainTitle,
   spRunsFromFountain, spFromFdx, spToFdx };`, context);
 const sp = context.api;
@@ -36,11 +37,11 @@ test('a short line in capitals is a character; a shout or a sentence is not', ()
 
 test("the standard's own headings in capitals are nobody's name", () => {
   for (const s of ['CLOSE ON ANNA', 'INSERT - THE CLOCK', 'POV', "KIM'S POV", 'WIDE SHOT', 'BACK TO SCENE', 'ECU']) {
-    assert.ok(sp.SP_CAMERA_RE.test(s), s);
+    assert.ok(sp.SCRIPT_CAMERA_RE.test(s), s);
     assert.ok(!sp.spLooksLikeCharacter(s), s);
   }
   for (const s of ['INTERCUT', 'MONTAGE', 'END MONTAGE', 'END FLASHBACK', 'FREEZE FRAME', 'SPLIT SCREEN', 'ON THE CATWALK', 'BEHIND THE FORKLIFT']) {
-    assert.ok(!sp.SP_CAMERA_RE.test(s), s);
+    assert.ok(!sp.SCRIPT_CAMERA_RE.test(s), s);
     assert.ok(!sp.spLooksLikeCharacter(s), s);
   }
   for (const s of ['ECUADOR', 'POVEY', 'CLOSE', 'SUPERMAN', 'ELSE', 'INGRID', 'ONA', 'SERGEANT (V.O.) (PRE-LAP)']) assert.ok(sp.spLooksLikeCharacter(s), s);
@@ -65,12 +66,6 @@ test("a game's script: label, jump, menu and if stand alone and keep their names
   assert.deepEqual(said('label kira_1_0'), [['label kira_1_0', false, false]]);
   assert.deepEqual(said('"Sit *down*." if said_it_all'), [['"Sit ', false, false], ['down', true, false], ['." if said_it_all', false, false]]);
   assert.deepEqual(said('an _underlined_ word'), [['an ', false, false], ['underlined', false, true], [' word', false, false]]);
-});
-
-test('a jump to a label the script does not have is found; a script without labels has none', () => {
-  const lines = ['label a_1', 'jump b_1', 'Jump A_1', 'jump c_1', 'label c_1'].map((t) => L('action', t));
-  assert.deepEqual(plain(sp.spLostJumps(lines)), [[1, 'b_1']]);
-  assert.deepEqual(plain(sp.spLostJumps([L('action', 'Jump back')])), []);
 });
 
 test('Enter: after a name comes speech, after speech action; empty lines change what they are', () => {
@@ -154,7 +149,7 @@ test('Fountain out: forced where Fountain would misread a line', () => {
   ], { title: 'No Wind', credit: 'Written by', author: 'Hugh Howey', contact: 'A\nB' });
   assert.equal(out, [
     'Title: No Wind', 'Credit: Written by', 'Author: Hugh Howey', 'Contact:', '    A', '    B', '',
-    'INT. KITCHEN - DAY', '', '!KIM ENTERS', '', 'KIM', '(quietly)', 'Hi.', '', 'CUT TO:', '', '.FLASHBACK', '', '>BACK TO PRESENT', '', '!CLOSE ON THE BELL', ''
+    'INT. KITCHEN - DAY', '', '!KIM ENTERS', '', 'KIM', '(quietly)', 'Hi.', '', 'CUT TO:', '', '.FLASHBACK', '', '>BACK TO PRESENT', '', 'CLOSE ON THE BELL', ''
   ].join('\n'));
 });
 
@@ -299,7 +294,8 @@ test('a shot marked with a slash travels through Fountain as typed, also in the 
   assert.equal(out, ['/ close on Kim', '', 'She waits.', '', 'KIM', 'I knew it,', '/ her hands', '/ back to Kim', 'and I went.', '',
     '/ out the window', '', '!/ not a shot', ''].join('\n'));
   const back = plain(sp.spFromFountain(out));
-  assert.deepEqual(back, lines.map((l) => (l.text === '/back to Kim' ? L('shot', '/ back to Kim') : l)));
+  assert.deepEqual(back, lines.map((l) => (l.text === '/back to Kim' ? L('shot', '/ back to Kim') : l.text === '/ not a shot' ? L('action', '!/ not a shot') : l)),
+    'the ! stays where it says what the line is');
   assert.equal(sp.spToFountain(back), out);
 });
 
