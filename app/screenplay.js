@@ -1340,23 +1340,40 @@ function renderScriptNav() {
   });
   spShownElement = null;
   spShowElement();
-  // what the check found, the lines that don't work first in reading order
-  const loud = spFound.filter((f) => !SP_QUIET.includes(f.code) && f.p.isConnected);
-  if (loud.length) {
-    const title = document.createElement('div');
-    title.className = 'sp-scenes-head';
-    title.textContent = t('To check') + ' (' + fmtNum(loud.length) + ')';
-    list.appendChild(title);
-    for (const f of loud.slice(0, 30)) {
+  // what the check found: the lines that don't work, then the sides of an if
+  // with nothing in them yet
+  const listed = (title, found, words) => {
+    if (!found.length) return;
+    const top = document.createElement('div');
+    top.className = 'sp-scenes-head';
+    top.textContent = title + ' (' + fmtNum(found.length) + ')';
+    list.appendChild(top);
+    for (const f of found.slice(0, 30)) {
       const item = document.createElement('div');
-      item.className = 'nav-item sp-found';
+      item.className = 'nav-item sp-found' + (SP_QUIET.includes(f.code) ? ' quiet' : '');
       item.innerHTML = '<div class="n-row"><span class="n-label"></span></div>';
-      item.querySelector('.n-label').textContent = spCheckText(f);
+      item.querySelector('.n-label').textContent = words(f);
       item.onclick = () => spGoTo(f.p);
-      pressable(item, spCheckText(f));
+      pressable(item, words(f));
       list.appendChild(item);
     }
-  }
+  };
+  const here = spFound.filter((f) => f.p.isConnected);
+  listed(t('To check'), here.filter((f) => !SP_QUIET.includes(f.code)), spCheckText);
+  listed(t('Not written yet'), here.filter((f) => f.code === 'empty-side'), (f) => {
+    // (an else says little by itself: the if it belongs to, too)
+    const ps = spParas();
+    let k = ps.indexOf(f.p);
+    const own = f.p.textContent.trim();
+    if (f.word !== 'else') return own;
+    const is = scriptRead(spLinesOf(ps));
+    for (let deep = 0; --k >= 0;) {
+      if (is[k].kind === 'end') deep++;
+      else if (is[k].kind === 'menu') deep--;
+      else if (is[k].kind === 'if' && !deep--) return ps[k].textContent.trim() + ' › ' + own;
+    }
+    return own;
+  });
   const head = document.createElement('div');
   head.className = 'sp-scenes-head';
   head.textContent = t('Scenes');

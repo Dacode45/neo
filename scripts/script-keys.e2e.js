@@ -154,6 +154,13 @@ test('a script checks itself: what is wrong is marked, a fix is offered, and not
   assert.equal(await js(`document.querySelectorAll('#nav-list .sp-found').length`), 1, 'what follows the jump is never reached');
 });
 
+test('sides of an if with nothing in them are listed in the pane, by name', async () => {
+  await setLines('<p>$ late = True</p><p>if late</p><p>else</p><p>if late</p><p>He runs.</p><p>else</p><p>end</p><p>end</p><p>He waits.</p>', 8, 3);
+  await js('spRepaginate()');
+  await js('renderScriptNav()');
+  assert.deepEqual(await js(`[...document.querySelectorAll('#nav-list .sp-found.quiet')].map((e) => e.textContent)`), ['if late', 'if late › else']);
+});
+
 test('a button in the margin opens the words and the fix', async () => {
   await setLines('<p>label dock_1_0</p><p>jump dock_1_1</p><p>label dock_2_0</p><p>He waits.</p>', 3, 3);
   await js('spRepaginate()');

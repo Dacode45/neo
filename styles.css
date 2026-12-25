@@ -2186,6 +2186,7 @@ body.night .script-body, body.night #sp-checks { --sc-word: #ff9cc8; --sc-name: 
 .sp-check:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 #nav-list .sp-found .n-label { white-space: normal; color: var(--sc-bad, #b3261a); }
 body.night #nav-list .sp-found .n-label { color: #ff8a70; }
+#nav-list .sp-found.quiet .n-label, body.night #nav-list .sp-found.quiet .n-label { color: inherit; }
 .sp-geom > p[data-ghost-empty]::after, .sp-narrow > p[data-ghost-empty]::after { position: absolute; left: 0; top: 0; }
 
 /* the measuring room: lines laid out as they print, out of sight */
