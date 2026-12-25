@@ -64,3 +64,19 @@ jobs:
           for d in old/*/snapshots/* new/*/snapshots/*; do mv "$d" "$(dirname "$d")/snapshot"; done
           find old new -type f -name '*.json*' -exec sed -i -E 's/[0-9]{4}-[0-9-]+T[0-9:.]+Z|[0-9]{13}/TIME/g' {} +
           diff -r old new && echo "the same"
+
+  # What the script help looks like at an iPad's and a phone's size, written
+  # into the log as base64 (made-up lines only, like everything in it)
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: NEO_SHOTS=$RUNNER_TEMP/shots xvfb-run -a -s '-screen 0 1920x1300x24' node_modules/.bin/electron scripts/script-help.e2e.js --no-sandbox
+      - if: always()
+        run: for f in "$RUNNER_TEMP"/shots/*.jpg; do echo "PICTURE $(basename "$f")"; base64 -w 3000 "$f"; done; echo "PICTURES END"

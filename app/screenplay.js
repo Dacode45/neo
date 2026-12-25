@@ -1076,9 +1076,10 @@ async function spShowCheck(p, x, y, from) {
   const mine = spFound.filter((f) => f.p === p);
   if (!mine.length) return;
   const fixes = mine.filter((f) => f.fix);
-  const items = [...fixes.map((f) => ({ label: spFixText(f), value: f })), { label: t('Leave it'), value: null }];
+  const items = [...fixes.map((f) => ({ label: spFixText(f), value: f })), { label: t('How this works'), value: 'help' }, { label: t('Leave it'), value: null }];
   const f = await popMenu(x, y, items, { title: mine.map(spCheckText).join(' '), from });
-  if (f && p.isConnected) spTakeFix(f);
+  if (f === 'help') showScriptHelp(scriptHelpFor(mine[0].code));
+  else if (f && p.isConnected) spTakeFix(f);
 }
 function spTakeFix(f) {
   const ps = spParas();
@@ -1338,6 +1339,13 @@ function renderScriptNav() {
     pressable(item, t(SP_NAMES[type]));
     list.appendChild(item);
   });
+  const help = document.createElement('div');
+  help.className = 'nav-item sp-help';
+  help.innerHTML = '<div class="n-row"><span class="n-label"></span></div>';
+  help.querySelector('.n-label').textContent = t('How to type a script');
+  help.onclick = () => showScriptHelp();
+  pressable(help, t('How to type a script'));
+  list.appendChild(help);
   spShownElement = null;
   spShowElement();
   // what the check found: the lines that don't work, then the sides of an if

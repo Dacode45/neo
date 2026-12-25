@@ -1636,6 +1636,83 @@ body.bright #tab-other { color: #b4b4b4; }
   .shortcuts-footer { flex-wrap: wrap; }
 }
 
+/* --- How to type a script (app/script-help.js): the contents on the left,
+   the parts on the right, each example as typed and as it looks --- */
+.modal.sh-modal {
+  width: min(1140px, calc(100vw / var(--ui-zoom, 1) - 32px)); height: calc(100vh / var(--ui-zoom, 1) - 48px); max-height: none;
+  padding: 0; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / 220px minmax(0, 1fr);
+}
+.sh-modal > header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px 14px 28px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.sh-modal > header h2 { font-size: 22px; margin: 0; }
+.sh-modal > nav { overflow-y: auto; overscroll-behavior: contain; padding: 14px 10px 24px; border-right: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.sh-modal > nav button {
+  display: block; width: 100%; padding: 8px 12px; min-height: 36px; border: none; border-radius: 6px; background: none;
+  color: inherit; font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer;
+}
+.sh-modal > nav button.on { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.sh-group { padding: 16px 12px 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.sh-text { overflow-y: auto; overscroll-behavior: contain; padding: 8px 32px 60px; container-type: inline-size; -webkit-user-select: text; user-select: text; }
+.sh-text:focus, .sh-part:focus { outline: none; }
+.sh-modal .sh-text > h2 { font-size: 25px; margin: 52px 0 0; padding-top: 22px; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.sh-part { padding-top: 26px; }
+.sh-part h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+.sh-part h4 { font-size: 16px; font-weight: 600; margin: 26px 0 0; }
+.modal .sh-part p { font-size: 16px; line-height: 1.5; margin: 0 0 12px; max-width: 68ch; }
+.sh-part p code { font-family: var(--sp-font); font-size: 1em; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 11%, transparent); overflow-wrap: anywhere; }
+.sh-example { margin: 18px 0 0; }
+.sh-pair { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 14px; align-items: stretch; }
+.sh-side { display: flex; flex-direction: column; min-width: 0; }
+.sh-side-name { font-size: 13px; color: color-mix(in srgb, currentColor 68%, transparent); margin-bottom: 5px; }
+.sh-typed, .sh-text .sh-page { flex: 1; border-radius: 8px; font-family: var(--sp-font); font-size: 16px; }
+.sh-typed { padding: 14px 16px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.modal .sh-typed p { font: inherit; line-height: 1.5; margin: 0; padding-left: 1.2em; text-indent: -1.2em; max-width: none; overflow-wrap: anywhere; }
+.sh-text .sh-page { padding: 16px 16px 18px 30px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.modal .sh-page p { font-size: inherit; line-height: 1.3; max-width: none; }
+.modal .sh-page > p { margin-top: 1.3em; margin-bottom: 0; }
+.modal .sh-page > p:first-child, .modal .sh-page > p.sp-dialogue, .modal .sh-page > p.sp-paren { margin-top: 0; }
+.sh-page .sh-word { color: var(--sc-word); }
+.sh-page .sh-name { color: var(--sc-name); }
+.sh-page .sh-said { color: var(--sc-said); }
+.sh-page .sh-flag, .sh-page .sh-value { color: var(--sc-flag); }
+.sh-page .sh-game { color: var(--sc-game); }
+.sh-copy, .sh-insert {
+  margin-top: 8px; min-height: 40px; padding: 0 16px; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); border-radius: 7px;
+  background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer;
+}
+.sh-insert { margin-top: 18px; border-color: var(--accent); }
+.modal .sh-example .sh-note { margin: 0 0 8px; }
+.modal .sh-mistake .sh-note { margin: 4px 0 0; }
+.modal .sh-says { display: flex; gap: 10px; margin: 12px 0 0; }
+.sh-mark { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #b3261a; color: #fff; font: 700 15px/24px system-ui, sans-serif; text-align: center; }
+.sh-mark.quiet { background: color-mix(in srgb, currentColor 18%, transparent); color: inherit; }
+.sh-table { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 0 22px; margin: 20px 0 0; font-size: 15.5px; line-height: 1.45; }
+.sh-table dt, .sh-table dd { margin: 0; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.sh-table dt { font-family: var(--sp-font); max-width: 17em; overflow-wrap: anywhere; }
+.sh-keys dt { font-family: inherit; font-weight: 600; }
+.sh-glance { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 2px 20px; }
+.sh-glance button {
+  display: flex; flex-direction: column; gap: 1px; min-height: 52px; padding: 7px 10px; border: none; border-radius: 6px; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.sh-glance code { font-family: var(--sp-font); font-size: 15.5px; }
+.sh-glance span { font-size: 14px; color: color-mix(in srgb, currentColor 72%, transparent); }
+.sh-modal button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .sh-modal > nav button:hover, .sh-glance button:hover, .sh-copy:hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
+@container (max-width: 660px) { .sh-pair { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 480px) {
+  .sh-table { grid-template-columns: minmax(0, 1fr); }
+  .sh-table dt { max-width: none; padding-bottom: 0; }
+  .sh-table dd { border-top: none; padding-top: 2px; }
+}
+@media (max-width: 760px) {
+  .modal.sh-modal { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); width: 100%; max-width: 100%; height: 100%; border: none; border-radius: 0; }
+  .sh-modal > nav { display: flex; gap: 4px; overflow: auto hidden; padding: 6px 12px; border-right: none; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+  .sh-modal > nav button { width: auto; flex: none; white-space: nowrap; }
+  .sh-group { display: none; }
+  .sh-text { padding: 4px 18px 50px; }
+}
+#nav-list .sp-help .n-label { color: var(--accent); }
+
 /* --- Custom cover art: the image IS the cover --- */
 .book.has-cover .b-text { display: none; }
 .book.has-cover::before, .book.has-cover::after { display: none; }

@@ -3471,6 +3471,10 @@ function buildMenu() {
           click: () => sendToWindow({ type: 'help' })
         },
         {
+          label: t('How to Type a Script'),
+          click: () => sendToWindow({ type: 'scriptHelp' })
+        },
+        {
           label: t('What’s New in NEO…'),
           click: () => sendToWindow({ type: 'whatsNew' })
         },

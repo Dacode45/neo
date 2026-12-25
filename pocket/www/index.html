@@ -131,6 +131,7 @@
         <span id="word-counter" data-i18n-title title="Click to cycle book / chapter word count"></span>
         <span id="zoom-control" hidden><button id="zoom-out">&#8722;</button><span id="zoom-level">100%</span><button id="zoom-in">+</button></span>
       </div>
+      <button id="pocket-help" data-i18n-title title="How to type a script" data-i18n-label="How to type a script">?</button>
       <button id="pocket-more" data-i18n-title title="Format and goals" data-i18n-label="Format and goals">&#8943;</button>
     </footer>
 
@@ -178,6 +179,7 @@
   <script src="app/vim.js"></script>
   <script src="app/script-lines.js"></script>
   <script src="app/screenplay.js"></script>
+  <script src="app/script-help.js"></script>
   <script src="app/footnotes.js"></script>
   <script src="app/nav.js"></script>
   <script src="app/tabs.js"></script>
@@ -270,13 +272,19 @@
           ? `<div class="pm-row"><span class="pm-label">${t('Export')}</span><span class="pm-seg pm-wrap">` +
             (script ? [['fountain', 'Fountain'], ['fdx', 'Final Draft']] : [['docx', 'Word'], ['epub', 'EPUB'], ...(typeof featureOn === 'function' && featureOn('exports') ? [['txt', t('Text')], ['md', 'Markdown'], ['html', 'HTML']] : [])]).map(([f, l]) => `<button data-msg='${JSON.stringify({ type: 'export', format: f })}'>${l}</button>`).join('') + '</span></div>'
           : '') +
-        `<div class="pm-row pm-actions"><button data-msg='${JSON.stringify({ type: 'options' })}'>${t('Options…')}</button><button data-msg='${JSON.stringify({ type: 'stats' })}'>${t('Goals…')}</button><button data-msg='${JSON.stringify({ type: 'help' })}'>${t('Keyboard shortcuts')}</button><button data-act="close">${t('Done')}</button></div>`;
+        `<div class="pm-row pm-actions"><button data-msg='${JSON.stringify({ type: 'options' })}'>${t('Options…')}</button><button data-msg='${JSON.stringify({ type: 'stats' })}'>${t('Goals…')}</button>${script ? `<button data-msg='${JSON.stringify({ type: 'scriptHelp' })}'>${t('How to type a script')}</button>` : ''}<button data-msg='${JSON.stringify({ type: 'help' })}'>${t('Keyboard shortcuts')}</button><button data-act="close">${t('Done')}</button></div>`;
     }
     more.addEventListener('click', (e) => {
       e.stopPropagation();
       nav.classList.remove('open'); side.classList.remove('open');
       buildMenu();
       menuWrap.hidden = false;
+    });
+    // ? opens the help for a script's lines (it's there while a script is open)
+    document.getElementById('pocket-help').addEventListener('click', (e) => {
+      e.stopPropagation();
+      nav.classList.remove('open'); side.classList.remove('open');
+      send({ type: 'scriptHelp' });
     });
     menuWrap.addEventListener('click', (e) => {
       if (e.target === menuWrap) { closeMenu(); return; }
@@ -287,7 +295,7 @@
       if (b.dataset.msg) {
         const msg = JSON.parse(b.dataset.msg);
         send(msg);
-        if (msg.type === 'stats' || msg.type === 'help' || msg.type === 'export' || msg.type === 'options') { closeMenu(); return; }
+        if (msg.type === 'stats' || msg.type === 'help' || msg.type === 'scriptHelp' || msg.type === 'export' || msg.type === 'options') { closeMenu(); return; }
         setTimeout(buildMenu, 60); // reflect the new state
       }
     });
