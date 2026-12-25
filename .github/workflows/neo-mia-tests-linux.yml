@@ -1,0 +1,36 @@
+# The same tests as neo-mia-tests.yml on Linux, which usually starts at once
+# while a Mac can take a while to come free.
+name: Test NEO Mia (Linux)
+
+on:
+  push:
+    branches-ignore: [main, mia]
+    paths-ignore: ['**/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neo-mia-tests-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['npm test', 'npm run test:e2e']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Ubuntu 24 keeps Electron's sandbox from starting without this.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: ${{ matrix.part }}

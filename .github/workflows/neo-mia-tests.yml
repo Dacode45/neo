@@ -6,7 +6,7 @@ name: Test NEO Mia
 on:
   push:
     branches-ignore: [main, mia]
-    paths-ignore: ['**/*.md']
+    paths-ignore: ['**/*.md', '.github/**']
 
 permissions:
   contents: read
