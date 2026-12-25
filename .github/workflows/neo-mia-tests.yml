@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [d434885a, '']
+        ref: [d434885, '']
     steps:
       - uses: actions/checkout@v4
         with:
