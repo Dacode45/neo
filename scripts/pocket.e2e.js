@@ -204,6 +204,15 @@ async function main() {
       assert.deepEqual(errors, []);
     });
 
+    await test('a slash makes a shot on Pocket too, typed as input with no key', async () => {
+      await js(`(async () => { if (book) await backToShelf(); await createScriptOnShelf(library.shelves[0]); })()`);
+      await tick(300);
+      await js(`(() => { const b = document.querySelector('.chapter-body'); b.focus(); placeCaret(b.children[0], 0); document.execCommand('insertText', false, '/ close on Kim'); })()`);
+      assert.equal(await js(`document.querySelector('.chapter-body p').className`), 'sp-shot sp-marked');
+      await js('backToShelf()');
+      await tick(200);
+    });
+
     await test('a book still opens cleanly after all that', async () => {
       assert.deepEqual(errors, []);
     });

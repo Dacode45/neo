@@ -30,15 +30,24 @@ const SP_EMPTY = { action: 'character', character: 'action', dialogue: 'action',
 // Tab steps through these (in a speech, Tab trades dialogue and parenthetical)
 const SP_CYCLE = ['action', 'character', 'transition', 'heading', 'shot'];
 const SP_LINES_PER_PAGE = 54;
-const SP_HEAD_RE = /^(?:INT\.?\/EXT|INT\/EXT|I\/E|INT|EXT|EST)(?:\.|\s)/i;
+const SP_HEAD_RE = SCRIPT_HEAD_RE;
 const SP_HEAD_PARSE = /^(INT\.?\/EXT\.?|INT\/EXT\.?|I\/E\.?|INT\.?|EXT\.?|EST\.?)\s+(.*)$/i;
-const SP_TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'MOMENTS LATER', 'SAME TIME'];
-const SP_TRANSITIONS = ['CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'JUMP CUT TO:', 'FADE OUT.', 'FADE TO BLACK.', 'INTERCUT WITH:'];
-const SP_EXTENSIONS = ['V.O.)', 'O.S.)', 'O.C.)', "CONT'D)"];
+const SP_TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'MOMENTS LATER', 'SAME', 'SAME TIME'];
+const SP_TRANSITIONS = SCRIPT_TRANSITIONS;
+const SP_EXTENSIONS = ['V.O.)', 'O.S.)', 'O.C.)', "CONT'D)", 'PRE-LAP)', 'FILTERED)', 'SUBTITLED)'];
+// What a line is, told from its words, is app/script-lines.js's to say: a
+// shot starts with a mark, which is part of its text, so it lives on in a
+// copy, a paste and the exports; a game's script branches in Ren'Py's words
+const SP_SHOT_MARK = SCRIPT_SHOT_MARK;
+const spIsShot = scriptIsShot;
+const spIsBranch = (t) => !!(scriptGameLine(t) || scriptChoice(t));
 
+// a shot's words without the mark
+const spShotText = (t) => (spIsShot(t) ? String(t).trimStart().slice(SP_SHOT_MARK.length).trim() : String(t || ''));
 // a speaker's name without (V.O.) and the like
 function spBareName(t) {
-  return String(t || '').replace(/\s*\^\s*$/, '').replace(/\s*\([^)]*\)?\s*$/, '').trim().toUpperCase();
+  // (or two of them: "SERGEANT (V.O.) (PRE-LAP)")
+  return String(t || '').replace(/\s*\^\s*$/, '').replace(/(?:\s*\([^)]*\))*\s*(?:\([^)]*\)?)?\s*$/, '').trim().toUpperCase();
 }
 // Fountain's transition: capitals ending in TO:, or a fade out (the usual
 // ones also as typed, "Cut to:", since NEO capitalizes a line's first word)
@@ -52,7 +61,8 @@ function spLooksLikeTransition(t) {
 function spLooksLikeCharacter(t) {
   const s = String(t || '').trim();
   if (!s || s.length > 38 || s !== s.toUpperCase() || !/\p{Lu}/u.test(s)) return false;
-  const name = s.replace(/\s*\^\s*$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (SCRIPT_CAMERA_RE.test(s) || SCRIPT_NOBODY_RE.test(s)) return false;
+  const name = s.replace(/\s*\^\s*$/, '').replace(/(?:\s*\([^)]*\))+\s*$/, '').trim();
   if (!name || !/\p{Lu}/u.test(name)) return false;
   if (/[.!?,;:—–-]$/.test(name) && !/^(MR|MRS|MS|DR|ST|JR|SR)\.$/.test(name.split(/\s+/).pop())) return false;
   return name.split(/\s+/).length <= 4;
@@ -174,7 +184,7 @@ function spPaginate(items, perPage = SP_LINES_PER_PAGE) {
   const at = items.map(() => ({ page: 1, before: 0, brk: false, fill: 0 }));
   let page = 1;
   let used = 0;
-  const above = (x, top) => (top || x === 0 ? 0 : SP_BEFORE[items[x].type] || 0);
+  const above = (x, top) => (top || x === 0 ? 0 : items[x].marked ? 1 : SP_BEFORE[items[x].type] || 0);
   const height = (b, top) => {
     let h = 0;
     for (let x = b[0]; x < b[1]; x++) h += items[x].lines + above(x, top && x === b[0]);
@@ -231,7 +241,15 @@ function spToFountain(lines, title = {}) {
   let inSpeech = false;
   const gap = () => { if (out.length && out[out.length - 1] !== '') out.push(''); };
   let newPage = false;
-  for (const l of lines) {
+  // a shot between two lines of one speech is a cut inside it, and stays there
+  const speechGoesOn = (i) => {
+    for (let j = i + 1; j < lines.length; j++) {
+      const t = String(lines[j].text || '').trim();
+      if (t && !(lines[j].type === 'shot' && spIsShot(t))) return lines[j].type === 'dialogue' || lines[j].type === 'paren';
+    }
+    return false;
+  };
+  for (const [i, l] of lines.entries()) {
     const text = String(l.text || '').trim();
     newPage = newPage || !!l.newPage;
     if (!text) { inSpeech = false; continue; }
@@ -243,6 +261,13 @@ function spToFountain(lines, title = {}) {
       out.push(l.type === 'paren' && !/^\(/.test(text) ? `(${text})` : text);
       continue;
     }
+    if (l.type === 'shot' && spIsShot(text)) {
+      // as typed, the mark and one space in front (never "/*", which would
+      // open a Fountain comment)
+      if (!(inSpeech && speechGoesOn(i))) { inSpeech = false; gap(); }
+      out.push((SP_SHOT_MARK + ' ' + spShotText(text)).trim());
+      continue;
+    }
     inSpeech = false;
     gap();
     if (l.type === 'heading') out.push(SP_HEAD_RE.test(caps) ? caps : '.' + caps);
@@ -252,11 +277,12 @@ function spToFountain(lines, title = {}) {
       out.push(/\p{Ll}/u.test(caps) ? '@' + text : spLooksLikeCharacter(caps) ? caps : '@' + caps);
       inSpeech = true;
     } else if (l.type === 'transition') out.push(/TO:$/.test(caps) ? caps : '>' + caps);
-    else if (l.type === 'shot') out.push('!' + caps);
+    else if (l.type === 'shot') out.push(scriptLine(caps).kind === 'shot' ? caps : '!' + caps);
     else {
       // action (or a speech with no speaker): forced when it would read as
       // a heading, a name, a transition or a Fountain mark
-      const misread = SP_HEAD_RE.test(text) || (text === caps && /\p{Lu}/u.test(text)) || /^[.!@~>#=[]/.test(text);
+      // (a line the writer marked as action with a ! keeps the one it has)
+      const misread = text[0] === SCRIPT_PLAIN_MARK ? scriptLine(text.slice(1)).kind === 'direction' && !(text.slice(1) === caps.slice(1) && /\p{Lu}/u.test(text)) : !['direction', 'heading', 'shot'].includes(scriptLine(text, true).kind) ? false : SP_HEAD_RE.test(text) || (text === caps && /\p{Lu}/u.test(text)) || /^[.!@~>#=[]/.test(text) || spIsShot(text);
       out.push(misread ? '!' + text : text);
     }
   }
@@ -281,7 +307,8 @@ function spFromFountain(src) {
     while (k < rows.length && rows[k].trim() !== '') k++;
     rows = rows.slice(k);
   }
-  const blank = (k) => k < 0 || k >= rows.length || rows[k].trim() === '';
+  // (a label, a jump and the like stand alone, with or without empty lines)
+  const blank = (k) => k < 0 || k >= rows.length || rows[k].trim() === '' || (!/^["“]/.test(rows[k].trim()) && spIsBranch(rows[k]));
   const out = [];
   let inSpeech = false;
   // a block's lines run on into one paragraph: Fountain keeps a writer's
@@ -303,12 +330,14 @@ function spFromFountain(src) {
     // PDF's (MORE) and CONTINUED are left out there
     if (inSpeech ? /^(?:\(MORE\)|\(?CONTINUED\)?:?)$/i.test(s)
       : /^={3,}$/.test(s) || /^#/.test(s) || /^=[^=]/.test(s) || s === '=' || SP_PDF_NOISE.test(s)) continue;
+    if (spIsShot(s) || (!inSpeech && scriptLine(s).kind === 'shot')) { push('shot', s); continue; }
     if (inSpeech) {
       if (/^\(.*\)$/.test(s)) push('paren', s);
       else push('dialogue', s.replace(/^~\s*/, ''), true);
       continue;
     }
-    if (s.startsWith('!')) { push('action', s.slice(1).trim(), true); continue; }
+    if (spIsBranch(s)) { push('action', s); continue; }
+    if (s.startsWith('!')) { const plain = s.slice(1).trim(); push('action', scriptLine(plain, true).kind === 'direction' ? plain : s, true); continue; }
     if (/^\.[^.\s]/.test(s)) { push('heading', s.slice(1).trim().replace(/\s*#[^#\s]+#$/, '')); continue; }
     if (s.startsWith('>') && s.endsWith('<')) { push('action', s.slice(1, -1).trim()); continue; }
     if (s.startsWith('>')) { push('transition', s.slice(1).trim()); continue; }
@@ -359,6 +388,8 @@ function spFountainTitle(src) {
 function spRunsFromFountain(t) {
   const runs = [];
   const st = { b: false, i: false, u: false };
+  // dock_1_0 in a label or a jump is a name, not an underlined 1
+  const names = spIsBranch(t);
   let buf = '';
   const flush = () => { if (buf) runs.push({ text: buf, b: st.b, i: st.i, u: st.u, s: false }); buf = ''; };
   // a mark only counts where a closing one follows on the line
@@ -377,6 +408,7 @@ function spRunsFromFountain(t) {
         continue;
       }
     }
+    if (names && c === '_' && /\w/.test(t[k - 1] || '') && /\w/.test(t[k + 1] || '')) { buf += c; continue; }
     if (c === '_' && (st.u || closes(k + 1, '_'))) { flush(); st.u = !st.u; continue; }
     buf += c;
   }
@@ -450,6 +482,16 @@ function spFromFdx(xml) {
   if (right.length) title.draft = right.join('\n');
   return { lines, title };
 }
+// a shot's runs without the mark that opens them
+function spDropShotMark(runs) {
+  const all = runs.map((r) => r.text).join('');
+  let cut = all.length - all.trimStart().slice(SP_SHOT_MARK.length).trimStart().length;
+  return runs.map((r) => {
+    const n = Math.min(cut, r.text.length);
+    cut -= n;
+    return { ...r, text: r.text.slice(n) };
+  }).filter((r) => r.text);
+}
 // …and back out: lines [{type, runs}] (runs as paraRuns gives them)
 function spToFdx(lines, title = {}) {
   const NAMES = { heading: 'Scene Heading', action: 'Action', character: 'Character', paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition', shot: 'Shot' };
@@ -466,7 +508,11 @@ function spToFdx(lines, title = {}) {
     let runs = (l.runs || []).filter((r) => r.text);
     if (!runs.length) continue;
     if (l.type === 'heading' && title.underlineHeadings) runs = runs.map((r) => ({ ...r, b: true, u: true }));
-    out += `    <Paragraph Type="${NAMES[l.type] || 'Action'}"${newPage ? ' StartsNewPage="Yes"' : ''}>\n${runs.map((r) => textEl(r, CAPS.includes(l.type))).join('')}    </Paragraph>\n`;
+    // a marked shot goes out without its mark, in the writer's capitals
+    const marked = l.type === 'shot' && spIsShot(runs.map((r) => r.text).join(''));
+    if (marked) runs = spDropShotMark(runs);
+    if (!runs.length) continue;
+    out += `    <Paragraph Type="${NAMES[l.type] || 'Action'}"${newPage ? ' StartsNewPage="Yes"' : ''}>\n${runs.map((r) => textEl(r, CAPS.includes(l.type) && !marked)).join('')}    </Paragraph>\n`;
     newPage = false;
   }
   out += '  </Content>\n';
@@ -506,7 +552,7 @@ const SP_NAMES = {
 };
 const spKey = (n) => K('⌘' + n, 'Ctrl+' + n);
 // the screen's own marks on a script's lines, never saved
-const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note'];
+const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-line', 'data-check'];
 // characters NEO guessed from a line in capitals, and headings it made of
 // INT./EXT.: either goes back to action when the guess turns out wrong
 const spGuessed = new WeakSet();
@@ -518,11 +564,14 @@ function spType(p) {
   return 'action';
 }
 function spSetClass(p, type) {
-  p.classList.remove(...SP_CLASSES, 'poetry', 'flush', 'litrpg', 'scene-break', 'ghost');
+  p.classList.remove(...SP_CLASSES, 'sp-marked', 'poetry', 'flush', 'litrpg', 'scene-break', 'ghost');
   if (type !== 'action') p.classList.add('sp-' + type);
+  if (type === 'shot' && spIsShot(p.textContent)) p.classList.add('sp-marked');
   if (!p.className) p.removeAttribute('class');
   spGuessed.delete(p);
 }
+// the class attribute of a line that comes in by paste or import
+const spClassAttr = (type, text) => (type === 'action' ? '' : ` class="sp-${type}${type === 'shot' && spIsShot(String(text).replace(/<[^>]*>/g, '')) ? ' sp-marked' : ''}"`);
 function spCleanMarks(p) {
   for (const a of SP_SCREEN_ATTRS) if (p.hasAttribute(a)) p.removeAttribute(a);
   // (a new line split from one that starts a page doesn't start one too)
@@ -598,6 +647,15 @@ function spSetType(p, type) {
   if (was === 'paren' && /^\s*\(/.test(text)) {
     const inner = text.trim().replace(/^\(/, '').replace(/\)$/, '');
     spReplaceAll(p, inner);
+  }
+  // a shot gets its mark, and loses it when it stops being one
+  if (type === 'shot' && !spIsShot(p.textContent)) {
+    selectChars(p, 0, 0);
+    spInsert(SP_SHOT_MARK + ' ');
+  } else if (was === 'shot' && spIsShot(text)) {
+    selectChars(p, 0, text.length - spShotText(text).length);
+    document.execCommand('delete');
+    if (!p.textContent && !p.querySelector('br')) p.appendChild(document.createElement('br'));
   }
   spSetClass(p, type);
   if (type === 'paren') {
@@ -705,7 +763,8 @@ function spEnter(p, body) {
   const text = p.textContent;
   enterRun = 0;
   // (an empty parenthetical is its parentheses)
-  if (!(type === 'paren' ? text.replace(/[()]/g, '') : text).trim()) {
+  // (and a shot with nothing after its mark)
+  if (!(type === 'paren' ? text.replace(/[()]/g, '') : type === 'shot' ? spShotText(text) : text).trim()) {
     // Enter on an empty line changes what it is
     if (text) spReplaceAll(p, '');
     spSetClass(p, SP_EMPTY[type]);
@@ -744,20 +803,35 @@ function spEnter(p, body) {
   }
   // at the end: settle what this line is, then the next one
   if (type === 'action') {
+    const bare = text.trim();
     if (spLooksLikeTransition(text)) { spSetClass(p, 'transition'); type = 'transition'; }
+    else if (bare === bare.toUpperCase() && SCRIPT_CAMERA_RE.test(bare)) { spSetType(p, 'shot'); type = 'shot'; }
     else if (spLooksLikeCharacter(text)) { spSetClass(p, 'character'); spGuessed.add(p); type = 'character'; }
   }
+  // menu, end and the like on a line that was waiting for a name
+  else if (type === 'character' && scriptGameLine(text)) { spSetClass(p, 'action'); type = 'action'; }
   if (type === 'paren' && !/\)\s*$/.test(text)) spInsert(')');
   const guessed = spGuessed.has(p);
   document.execCommand('insertParagraph');
   const next = caretBlock(body);
   if (next && next !== p) {
     spCleanMarks(next);
-    spSetClass(next, SP_AFTER[type]);
+    // after a cut inside a speech, the speech goes on
+    const below = next.nextElementSibling;
+    const goesOn = type === 'shot' && spInSpeech(p) && below && ['dialogue', 'paren'].includes(spType(below));
+    spSetClass(next, goesOn ? 'dialogue' : SP_AFTER[type]);
     if (guessed) spGuessed.add(p);
     placeCaret(next, 0);
     spAfterChange(next);
   }
+}
+
+// whether a shot stands inside a speech: what's above it, other shots aside,
+// is a speaker or something said
+function spInSpeech(p) {
+  let q = p.previousElementSibling;
+  while (q && spType(q) === 'shot') q = q.previousElementSibling;
+  return !!q && ['character', 'dialogue', 'paren'].includes(spType(q));
 }
 
 function spTab(p, back, ghost) {
@@ -828,10 +902,37 @@ function scriptInput(body) {
     const text = p.textContent.trim();
     if ((type === 'dialogue' || type === 'paren') || (type !== 'action' && type !== 'heading' && (!text || SP_HEAD_RE.test(text)))) spSetClass(p, 'action');
   }
+  // the mark typed before words that are already said (a speech split with
+  // Enter): a shot opens above them, and the words stay as they are
+  if (p && ['dialogue', 'paren'].includes(spType(p)) && spIsShot(p.textContent) && spShotText(p.textContent)) {
+    const sel = window.getSelection();
+    const r = document.createRange();
+    r.selectNodeContents(p);
+    try { r.setEnd(sel.anchorNode, sel.anchorOffset); } catch { /* not in the line */ }
+    if (sel.isCollapsed && r.toString().trim() === SP_SHOT_MARK) {
+      const said = spType(p);
+      document.execCommand('insertParagraph');
+      const below = caretBlock(body);
+      const above = below && below.previousElementSibling;
+      if (above && spIsShot(above.textContent) && !spShotText(above.textContent)) {
+        spCleanMarks(below);
+        spSetClass(below, said);
+        spSetClass(above, 'shot');
+        spCaretToEnd(above);
+        syncChapter(body, spChapterOf(above));
+        p = above;
+      }
+    }
+  }
   if (p) {
     const type = spType(p);
     const text = p.textContent;
-    if (type === 'action' && SP_HEAD_RE.test(text)) { spSetClass(p, 'heading'); spGuessed.add(p); }
+    const marked = p.classList.contains('sp-marked');
+    // the mark at the start of a line makes a shot, and taking it away
+    // makes the line action again
+    if (spIsShot(text) && !marked && type !== 'heading' && type !== 'transition') spSetClass(p, 'shot');
+    else if (marked && !spIsShot(text)) spSetClass(p, 'action');
+    else if (type === 'action' && SP_HEAD_RE.test(text)) { spSetClass(p, 'heading'); spGuessed.add(p); }
     else if (type === 'heading' && spGuessed.has(p) && !SP_HEAD_RE.test(text)) spSetClass(p, 'action');
     else if (type === 'dialogue' && text.startsWith('(')) spSetClass(p, 'paren');
     // "(" opening the line after a speech: a parenthetical inside it, and
@@ -870,6 +971,161 @@ function spSceneNoteGhosts(ps, lines) {
     const note = want.get(p) || null;
     if (p.getAttribute('data-scene-note') !== note) { if (note) p.setAttribute('data-scene-note', note); else p.removeAttribute('data-scene-note'); }
   }
+}
+
+// ---- a script's colors and its check ----
+// Each line's words are colored by what they are, and what doesn't work is
+// marked: an underline, and a button in the margin that says what it is and
+// offers a fix where there's a safe one. Nothing here changes a line by
+// itself. What a line is, and what's wrong, is app/script-lines.js's to say
+let spFound = []; // what the check found, as shown: [{ p, line, code, ..., fix }]
+const SP_QUIET = ['empty-choice', 'empty-side']; // not written yet, more than wrong
+function spCheckText(f) {
+  const near = f.near ? ' ' + t('Did you mean {name}?', { name: f.near }) : '';
+  switch (f.code) {
+    case 'label-twice': return t('There’s already a label {name}.', { name: f.name });
+    case 'no-label': return t('There’s no label {name} in this script.', { name: f.name }) + near;
+    case 'not-closed': return t('This {word} has no end.', { word: f.word });
+    case 'nothing-open': return t('Nothing is open for this {word}.', { word: f.word });
+    case 'empty-menu': return t('This menu has no choices.');
+    case 'choice-in-if': return t('This choice is inside an if. Put the if behind the choice instead.');
+    case 'empty-choice': return t('Nothing happens under this choice yet.');
+    case 'empty-side': return t('Nothing happens here yet.');
+    case 'never-reached': return t('The story never gets here, because of the {word} above.', { word: f.word });
+    case 'no-flag': return t('{name} is never set.', { name: f.name }) + near;
+    case 'speaker-like': case 'sort-like': return t('{name} is only here once.', { name: f.name }) + near;
+    case 'nobody-speaks': return t('{name} says nothing.', { name: f.name });
+    case 'spoken-word': return t('{name} would say this out loud.', { name: f.who });
+    case 'name-shape': return t('A label is one word, like {name}.', { name: f.name });
+    case 'not-a-condition': return t('This reads as a stage direction, because the condition isn’t complete.');
+    case 'no-menu': return t('This looks like a choice, but no menu is open.');
+    case 'empty-shot': return t('This shot is empty.');
+    default: return '';
+  }
+}
+function spFixText(f) {
+  if (f.fix.after) return t('Add the end');
+  if (f.fix.type) return t('Take it out of the speech');
+  if (f.fix.set[0] === SCRIPT_PLAIN_MARK) return t('Keep it as a stage direction');
+  return t('Change it to {text}', { text: f.fix.set });
+}
+function spMarkLines(ps, lines) {
+  const is = scriptRead(lines);
+  const at = document.activeElement && document.activeElement.closest('.script-body') ? spCaretPara() : null;
+  // (not the line being typed: it isn't finished)
+  const found = scriptCheck(lines).filter((f) => ps[f.line] !== at).map((f) => ({ ...f, p: ps[f.line] }));
+  const loud = new Set(found.filter((f) => !SP_QUIET.includes(f.code)).map((f) => f.p));
+  const colors = new Map();
+  ps.forEach((p, i) => {
+    const kind = lines[i].type === 'action' && !['empty', 'direction', 'heading', 'shot'].includes(is[i].kind) ? is[i].kind : null;
+    if (p.getAttribute('data-line') !== kind) { if (kind) p.setAttribute('data-line', kind); else p.removeAttribute('data-line'); }
+    p.toggleAttribute('data-check', loud.has(p));
+    for (const [from, to, what] of scriptTokens(p.textContent, is[i])) {
+      const a = pointAt(p, from);
+      const b = pointAt(p, to);
+      const r = document.createRange();
+      r.setStart(a.node, a.offset);
+      r.setEnd(b.node, b.offset);
+      if (colors.has(what)) colors.get(what).push(r); else colors.set(what, [r]);
+    }
+  });
+  if (window.CSS && CSS.highlights && window.Highlight) {
+    for (const what of ['word', 'name', 'said', 'flag', 'value', 'game']) {
+      if (colors.has(what)) CSS.highlights.set('neo-script-' + what, new Highlight(...colors.get(what)));
+      else CSS.highlights.delete('neo-script-' + what);
+    }
+  }
+  const same = found.map((f) => f.code + ' ' + spCheckText(f)).join('\n') === spFound.map((f) => f.code + ' ' + spCheckText(f)).join('\n');
+  spFound = found;
+  spCheckButtons();
+  if (!same) scheduleNavRefresh();
+}
+function spClearLines() {
+  spFound = [];
+  const layer = $('#sp-checks');
+  if (layer) layer.remove();
+  if (window.CSS && CSS.highlights) for (const what of ['word', 'name', 'said', 'flag', 'value', 'game']) CSS.highlights.delete('neo-script-' + what);
+}
+// the buttons in the margin, over the paper and no part of it
+function spCheckButtons() {
+  let layer = $('#sp-checks');
+  if (!spFound.length || currentTab !== 'manuscript') { if (layer) layer.remove(); return; }
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'sp-checks';
+    $('#paper').appendChild(layer);
+  }
+  layer.textContent = '';
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
+  const top = $('#paper').getBoundingClientRect().top;
+  for (const p of new Set(spFound.map((f) => f.p))) {
+    const mine = spFound.filter((f) => f.p === p);
+    const quiet = mine.every((f) => SP_QUIET.includes(f.code));
+    const b = document.createElement('button');
+    b.className = 'sp-check' + (quiet ? ' quiet' : '');
+    b.textContent = quiet ? '…' : '!';
+    b.title = mine.map(spCheckText).join(' ');
+    b.setAttribute('aria-label', b.title);
+    b.style.top = (p.getBoundingClientRect().top - top) / zoom + 'px';
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.onclick = (e) => spShowCheck(p, e.clientX, e.clientY, b);
+    layer.appendChild(b);
+  }
+}
+async function spShowCheck(p, x, y, from) {
+  const mine = spFound.filter((f) => f.p === p);
+  if (!mine.length) return;
+  const fixes = mine.filter((f) => f.fix);
+  const items = [...fixes.map((f) => ({ label: spFixText(f), value: f })), { label: t('Leave it'), value: null }];
+  const f = await popMenu(x, y, items, { title: mine.map(spCheckText).join(' '), from });
+  if (f && p.isConnected) spTakeFix(f);
+}
+function spTakeFix(f) {
+  const ps = spParas();
+  const lines = spLinesOf(ps);
+  const i = ps.indexOf(f.p);
+  // still so? The script may have moved on under the open menu
+  const now = i < 0 ? null : scriptCheck(lines).find((g) => g.line === i && g.code === f.code && g.fix);
+  if (!now) return;
+  let p = f.p;
+  spBodyOf(p).focus({ preventScroll: true });
+  if (now.fix.after) {
+    p = ps[now.fix.at];
+    spCaretToEnd(p);
+    document.execCommand('insertParagraph');
+    const next = caretBlock(spBodyOf(p));
+    spCleanMarks(next);
+    spSetClass(next, 'action');
+    p = next;
+    spInsert(now.fix.after);
+  } else if (now.fix.type) spSetType(p, now.fix.type);
+  else {
+    // only the letters that change, so the rest keeps its italics
+    const old = p.textContent;
+    const set = now.fix.set;
+    let a = 0;
+    while (a < Math.min(old.length, set.length) && old[a] === set[a]) a++;
+    let b = 0;
+    while (b < Math.min(old.length, set.length) - a && old[old.length - 1 - b] === set[set.length - 1 - b]) b++;
+    selectChars(p, a, old.length - b);
+    if (set.length - b > a) spInsert(set.slice(a, set.length - b)); else document.execCommand('delete');
+    spCaretToEnd(p);
+  }
+  spAfterChange(p);
+  // the line is finished: look at it again without waiting for the caret to leave
+  document.activeElement.blur();
+  spRepaginate();
+}
+function spGoTo(p) {
+  switchTab('manuscript');
+  if (!p.isConnected) return;
+  spBodyOf(p).focus({ preventScroll: true });
+  spCaretToEnd(p);
+  spLastPara = p;
+  const sc = $('#paper-scroll');
+  sc.scrollTop += p.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 4;
+  updateCounters();
+  if (IS_POCKET && $('#nav-pane').dataset.pinned !== '1') $('#nav-pane').classList.remove('open');
 }
 
 // ---- the gray suggestion at the caret ----
@@ -944,7 +1200,7 @@ function spRepaginate() {
   const narrow = $('#paper').classList.contains('narrow');
   const live = !narrow && currentTab === 'manuscript' && !$('#paper').hidden;
   const counts = spMeasure(ps, live);
-  const pg = spPaginate(ps.map((p, i) => ({ type: lines[i].type, lines: counts[i], newPage: p.hasAttribute('data-newpage') })));
+  const pg = spPaginate(ps.map((p, i) => ({ type: lines[i].type, marked: p.classList.contains('sp-marked'), lines: counts[i], newPage: p.hasAttribute('data-newpage') })));
   ps.forEach((p, i) => {
     const a = pg.at[i];
     const page = spPageMark(i, a.brk) ? String(a.page) : null;
@@ -953,6 +1209,7 @@ function spRepaginate() {
     if (p.getAttribute('data-fill') !== fill) { if (fill) p.setAttribute('data-fill', fill); else p.removeAttribute('data-fill'); }
   });
   spSceneNoteGhosts(ps, lines);
+  spMarkLines(ps, lines);
   const chapters = $('#chapters');
   chapters.style.setProperty('--sp-last', String(Math.max(0, SP_LINES_PER_PAGE - pg.used)));
   if (narrow) chapters.style.setProperty('--sp-fullw', chapters.clientWidth + 'px');
@@ -1083,6 +1340,40 @@ function renderScriptNav() {
   });
   spShownElement = null;
   spShowElement();
+  // what the check found: the lines that don't work, then the sides of an if
+  // with nothing in them yet
+  const listed = (title, found, words) => {
+    if (!found.length) return;
+    const top = document.createElement('div');
+    top.className = 'sp-scenes-head';
+    top.textContent = title + ' (' + fmtNum(found.length) + ')';
+    list.appendChild(top);
+    for (const f of found.slice(0, 30)) {
+      const item = document.createElement('div');
+      item.className = 'nav-item sp-found' + (SP_QUIET.includes(f.code) ? ' quiet' : '');
+      item.innerHTML = '<div class="n-row"><span class="n-label"></span></div>';
+      item.querySelector('.n-label').textContent = words(f);
+      item.onclick = () => spGoTo(f.p);
+      pressable(item, words(f));
+      list.appendChild(item);
+    }
+  };
+  const here = spFound.filter((f) => f.p.isConnected);
+  listed(t('To check'), here.filter((f) => !SP_QUIET.includes(f.code)), spCheckText);
+  listed(t('Not written yet'), here.filter((f) => f.code === 'empty-side'), (f) => {
+    // (an else says little by itself: the if it belongs to, too)
+    const ps = spParas();
+    let k = ps.indexOf(f.p);
+    const own = f.p.textContent.trim();
+    if (f.word !== 'else') return own;
+    const is = scriptRead(spLinesOf(ps));
+    for (let deep = 0; --k >= 0;) {
+      if (is[k].kind === 'end') deep++;
+      else if (is[k].kind === 'menu') deep--;
+      else if (is[k].kind === 'if' && !deep--) return ps[k].textContent.trim() + ' › ' + own;
+    }
+    return own;
+  });
   const head = document.createElement('div');
   head.className = 'sp-scenes-head';
   head.textContent = t('Scenes');
@@ -1110,19 +1401,7 @@ function renderScriptNav() {
       const ind = list.querySelector('.nav-drop-ind');
       if (ind) ind.remove();
     });
-    item.onclick = () => {
-      switchTab('manuscript');
-      const p = s.p;
-      if (!p.isConnected) return;
-      const body = spBodyOf(p);
-      body.focus({ preventScroll: true });
-      spCaretToEnd(p);
-      spLastPara = p;
-      const sc = $('#paper-scroll');
-      sc.scrollTop += p.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 4;
-      updateCounters();
-      if (IS_POCKET && $('#nav-pane').dataset.pinned !== '1') $('#nav-pane').classList.remove('open');
-    };
+    item.onclick = () => spGoTo(s.p);
     pressable(row, [String(k + 1), s.slug].join(' '));
     list.appendChild(item);
   });
@@ -1282,6 +1561,7 @@ function spEditorMode() {
   if (!on) setText($('#nav-head span'), t('Chapters'));
   spTitlePage(on);
   spApplyStyle();
+  showOtherTab();
   // the pane stays open beside a script, unless the writer unpinned it there
   if (!NO_HOVER) {
     let kept = {};
@@ -1311,7 +1591,7 @@ function spPaste(e, body, chId) {
   e.preventDefault();
   if (lines.length > 60) { spPasteMany(lines, body, chId); return true; }
   const marker = 'sp' + Date.now().toString(36);
-  const out = lines.map((l, i) => `<p${l.type === 'action' ? '' : ` class="sp-${l.type}"`}${i === lines.length - 1 ? ` data-sp-paste="${marker}"` : ''}>${l.html || '<br>'}</p>`).join('');
+  const out = lines.map((l, i) => `<p${spClassAttr(l.type, l.html)}${i === lines.length - 1 ? ` data-sp-paste="${marker}"` : ''}>${l.html || '<br>'}</p>`).join('');
   document.execCommand('insertHTML', false, out);
   stripJunkSpans(body);
   const last = body.querySelector(`p[data-sp-paste="${marker}"]`);
@@ -1412,9 +1692,9 @@ function spPasteMany(lines, body, chId) {
   let last = null;
   for (const l of lines) {
     const q = document.createElement('p');
-    if (l.type !== 'action') q.className = 'sp-' + l.type;
-    if (l.newPage) q.setAttribute('data-newpage', '');
     q.innerHTML = l.html || '<br>';
+    spSetClass(q, l.type);
+    if (l.newPage) q.setAttribute('data-newpage', '');
     frag.appendChild(q);
     last = q;
   }
@@ -1445,7 +1725,7 @@ async function importScript(r, shelf) {
   const title = tp.title || r.name;
   const meta = await window.neo.createBook({ author: tp.author || displayAuthor(), title });
   const chId = 'ch-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-  const html = parsed.lines.map((l) => `<p${l.type === 'action' ? '' : ` class="sp-${l.type}"`}${l.newPage ? ' data-newpage=""' : ''}>${l.runs.map((x) => runHtml(x)).join('') || '<br>'}</p>`).join('');
+  const html = parsed.lines.map((l) => `<p${spClassAttr(l.type, l.runs.map((x) => x.text).join(''))}${l.newPage ? ' data-newpage=""' : ''}>${l.runs.map((x) => runHtml(x)).join('') || '<br>'}</p>`).join('');
   await window.neo.writeChapter(meta.id, chId, html);
   meta.title = title;
   meta.format = 'screenplay';
@@ -1490,7 +1770,7 @@ function spApplyStyle() {
 }
 const SP_CAPS = ['heading', 'character', 'transition', 'shot'];
 function spRunsHtml(l) {
-  const caps = SP_CAPS.includes(l.type);
+  const caps = SP_CAPS.includes(l.type) && !(l.type === 'shot' && spIsShot(l.text));
   return l.runs.map((r) => runHtml({ ...r, text: caps ? r.text.toUpperCase() : r.text })).join('') + (l.contd ? " (CONT'D)" : '');
 }
 async function spPdfHtml() {
@@ -1503,18 +1783,19 @@ async function spPdfHtml() {
   const ps = lines.map((l) => {
     const p = document.createElement('p');
     if (l.type !== 'action') p.className = 'sp-' + l.type;
+    if (l.type === 'shot' && spIsShot(l.text)) p.classList.add('sp-marked');
     p.innerHTML = spRunsHtml(l) || '<br>';
     holder.appendChild(p);
     return p;
   });
   await document.fonts.load('1em "Courier Prime"').catch(() => {});
   const counts = spMeasure(ps, false);
-  const pg = spPaginate(lines.map((l, i) => ({ type: l.type, lines: counts[i], newPage: l.newPage })));
+  const pg = spPaginate(lines.map((l, i) => ({ type: l.type, marked: l.type === 'shot' && spIsShot(l.text), lines: counts[i], newPage: l.newPage })));
   const pages = [];
   lines.forEach((l, i) => {
     const a = pg.at[i];
     if (!pages[a.page - 1]) pages[a.page - 1] = [];
-    const cls = l.type === 'action' ? '' : ` class="sp-${l.type}"`;
+    const cls = spClassAttr(l.type, l.text);
     const html = spRunsHtml(l) || '&nbsp;';
     pages[a.page - 1].push(`<p${cls} style="margin-top:${a.before}em">${html}</p>`);
     // longer than the room left on its page: the rest is carried onto the
@@ -1552,6 +1833,7 @@ p.sp-paren { margin-left: 9.6em; width: 15.3em; }
 p.sp-dialogue { margin-left: 6em; width: 21.3em; }
 p.sp-transition { text-align: right; }
 p.sp-heading, p.sp-shot { font-weight: bold; }
+p.sp-marked { border-left: 2pt solid #000; margin-left: -8pt; padding-left: 6pt; }
 ${spUnderlineOn() ? 'p.sp-heading { text-decoration: underline; }' : ''}
 .title { text-align: center; }
 .tp-main { position: absolute; top: 3.5in; left: 1.5in; width: 6in; }
@@ -1601,7 +1883,7 @@ function spFountain() {
   const lines = spExportLines().map((l) => ({
     type: l.type,
     newPage: l.newPage,
-    text: markedRuns(l.runs, marks, (t) => t.replace(/([\\*_])/g, '\\$1'))
+    text: markedRuns(l.runs, marks, (t) => t.replace(spIsBranch(l.text) ? /([\\*]|\b_|_\b)/g : /([\\*_])/g, '\\$1'))
   }));
   return spToFountain(lines, spTitleFields());
 }
@@ -1657,4 +1939,69 @@ function scriptTile(el, meta) {
   tEl.textContent = title;
   tEl.classList.toggle('long', title.length > 36);
   el.querySelector('.st-author').textContent = meta.author || '';
+}
+
+// ---- a book's own screenplay ----
+// Switched on for one book, from its menu on the shelf. The screenplay is one
+// script, a folder of its own like any script, that the shelf doesn't show:
+// a tab beside Manuscript opens it, and the same tab there leads back. The
+// book's book.json holds { screenplay: { id, on } } and the script's holds
+// { scriptOf: <book id> }. Switched off, the tab goes and the script stays
+// on disk until it's switched on again.
+const hasScreenplay = (m) => !!(m && !isScript(m) && m.screenplay && m.screenplay.on && m.screenplay.id);
+async function setScreenplay(meta, on) {
+  const kept = meta.screenplay && meta.screenplay.id;
+  let id = kept && await window.neo.readBookMeta(kept) ? kept : null;
+  if (on && !id) {
+    // the script is whole on disk before the book points at it
+    const script = await window.neo.createBook({ author: meta.author || displayAuthor(), title: meta.title });
+    const chId = 'ch-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    await window.neo.writeChapter(script.id, chId, '<p><br></p>');
+    Object.assign(script, {
+      title: meta.title, format: 'screenplay', scriptOf: meta.id, chapterOrder: [chId], credit: t('Written by'),
+      tabNames: { notes: (library.tabDefaults && library.tabDefaults.notes) || 'Notes', outline: 'Outline' }
+    });
+    await writeBookMeta(script.id, script);
+    id = script.id;
+  }
+  if (!id) return;
+  meta.screenplay = { id, on: !!on };
+  await writeBookMeta(meta.id, meta);
+}
+// the book is going to the trash: its screenplay takes its place on the
+// shelf, so its words stay within reach
+async function shelveScreenplayOf(meta) {
+  const id = meta.screenplay && meta.screenplay.id;
+  const script = id && await window.neo.readBookMeta(id);
+  if (!script) return false;
+  delete script.scriptOf;
+  await writeBookMeta(id, script);
+  const shelf = library.shelves.find((s) => s.bookIds.includes(meta.id) && !isBound(s)) || library.shelves.find((s) => !isBound(s));
+  if (!shelf) return false;
+  await placeTitle(shelf, id);
+  return true;
+}
+// the screenplay's book, or the book's screenplay
+const otherHalf = () => (!book ? null : isScript() ? book.scriptOf || null : hasScreenplay(book) ? book.screenplay.id : null);
+function showOtherTab() {
+  let tab = $('#tab-other');
+  const id = otherHalf();
+  if (!id) { if (tab) tab.remove(); return; }
+  if (!tab) {
+    tab = document.createElement('button');
+    tab.id = 'tab-other';
+    tab.type = 'button';
+    tab.onclick = openOtherHalf;
+  }
+  setText(tab, isScript() ? t('Manuscript') : t('Screenplay'));
+  const here = $('.tab[data-tab="manuscript"]');
+  // the book's words always come first, whichever of the two is open
+  if (isScript()) here.before(tab); else here.after(tab);
+}
+async function openOtherHalf() {
+  const id = otherHalf();
+  if (!id) return;
+  if (!(await window.neo.readBookMeta(id))) { toast(t('It isn’t in your library. It may still be on its way from another device.'), 6000); return; }
+  await backToShelf();
+  await openBook(id);
 }

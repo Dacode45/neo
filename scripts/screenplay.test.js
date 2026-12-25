@@ -11,8 +11,9 @@ const app = require('./app-files').appSource();
 const from = app.indexOf('// ---- screenplay rules:');
 const to = app.indexOf('// ---- end of screenplay rules ----');
 const context = vm.createContext({});
+vm.runInContext(app.slice(app.indexOf('const SCRIPT_SHOT_MARK'), app.indexOf("if (typeof module")), context);
 vm.runInContext(app.slice(from, to), context);
-vm.runInContext(`this.api = { SP_HEAD_RE, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
+vm.runInContext(`this.api = { SP_HEAD_RE, SCRIPT_CAMERA_RE, spBareName, spIsBranch, SP_AFTER, SP_EMPTY, spLooksLikeCharacter, spLooksLikeTransition,
   spParseHeading, spGhost, spContd, spPaginate, spEighths, spPageLabel, spPageMark, spToFountain, spFromFountain, spFountainTitle,
   spRunsFromFountain, spFromFdx, spToFdx };`, context);
 const sp = context.api;
@@ -32,6 +33,39 @@ test('a short line in capitals is a character; a shout or a sentence is not', ()
   assert.ok(sp.spLooksLikeTransition('Cut to:'), 'the usual ones as typed (NEO capitalizes the first word)');
   assert.ok(!sp.spLooksLikeTransition('He points to:'));
   assert.ok(!sp.spLooksLikeTransition('FADE IN:'));
+});
+
+test("the standard's own headings in capitals are nobody's name", () => {
+  for (const s of ['CLOSE ON ANNA', 'INSERT - THE CLOCK', 'POV', "KIM'S POV", 'WIDE SHOT', 'BACK TO SCENE', 'ECU']) {
+    assert.ok(sp.SCRIPT_CAMERA_RE.test(s), s);
+    assert.ok(!sp.spLooksLikeCharacter(s), s);
+  }
+  for (const s of ['INTERCUT', 'MONTAGE', 'END MONTAGE', 'END FLASHBACK', 'FREEZE FRAME', 'SPLIT SCREEN', 'ON THE CATWALK', 'BEHIND THE FORKLIFT']) {
+    assert.ok(!sp.SCRIPT_CAMERA_RE.test(s), s);
+    assert.ok(!sp.spLooksLikeCharacter(s), s);
+  }
+  for (const s of ['ECUADOR', 'POVEY', 'CLOSE', 'SUPERMAN', 'ELSE', 'INGRID', 'ONA', 'SERGEANT (V.O.) (PRE-LAP)']) assert.ok(sp.spLooksLikeCharacter(s), s);
+  assert.equal(sp.spBareName('SERGEANT (V.O.) (PRE-LAP)'), 'SERGEANT');
+  assert.equal(sp.spBareName('SERGEANT (V.O.) (PR'), 'SERGEANT');
+  assert.ok(sp.spLooksLikeTransition('TIME CUT:'));
+  // a speaker who really is called that stays one, there and back
+  const back = plain(sp.spFromFountain(sp.spToFountain([L('character', 'INTERCUT'), L('dialogue', 'Hi.'), L('transition', 'TIME CUT:')])));
+  assert.deepEqual(back.map((l) => l.type), ['character', 'dialogue', 'transition']);
+});
+
+test("a game's script: label, jump, menu and if stand alone and keep their names", () => {
+  for (const x of ['label dock_1_0', 'Label dock_1_0:', 'jump dock_1_1', 'menu', 'Menu', 'else', 'End', 'return', 'if lamp', 'if is_late() or missed_it', 'If not lamp and score >= 5',
+    'elif lamp', '$ lamp = True', '"Open it." (polite)', '"Go." if lamp', '“Go.” (blunt) if not is_late()']) assert.ok(sp.spIsBranch(x), x);
+  for (const x of ['If he runs, she follows.', 'Label on the jar.', 'Menu in hand, she sits.', 'Jump scare.', 'Return to the kitchen.', 'The end', 'She says "go" and goes.']) assert.ok(!sp.spIsBranch(x), x);
+  const src = 'label dock_1_0\nINT. KITCHEN - NIGHT\n\nKIM\nSo?\n\nmenu\n"Open *it*." (polite) if said_it_all\n$ lamp_is_on = True\njump dock_1_1\nend\nShe waits.\n';
+  const lines = plain(sp.spFromFountain(src));
+  assert.deepEqual(lines.map((l) => l.type), ['action', 'heading', 'character', 'dialogue', 'action', 'action', 'action', 'action', 'action', 'action']);
+  assert.deepEqual(lines.map((l) => l.text).slice(-3), ['jump dock_1_1', 'end', 'She waits.']);
+  assert.deepEqual(plain(sp.spFromFountain(sp.spToFountain(lines))), lines);
+  const said = (t) => plain(sp.spRunsFromFountain(t)).map((r) => [r.text, !!r.i, !!r.u]);
+  assert.deepEqual(said('label dock_1_0'), [['label dock_1_0', false, false]]);
+  assert.deepEqual(said('"Open *it*." if said_it_all'), [['"Open ', false, false], ['it', true, false], ['." if said_it_all', false, false]]);
+  assert.deepEqual(said('an _underlined_ word'), [['an ', false, false], ['underlined', false, true], [' word', false, false]]);
 });
 
 test('Enter: after a name comes speech, after speech action; empty lines change what they are', () => {
@@ -115,7 +149,7 @@ test('Fountain out: forced where Fountain would misread a line', () => {
   ], { title: 'No Wind', credit: 'Written by', author: 'Hugh Howey', contact: 'A\nB' });
   assert.equal(out, [
     'Title: No Wind', 'Credit: Written by', 'Author: Hugh Howey', 'Contact:', '    A', '    B', '',
-    'INT. KITCHEN - DAY', '', '!KIM ENTERS', '', 'KIM', '(quietly)', 'Hi.', '', 'CUT TO:', '', '.FLASHBACK', '', '>BACK TO PRESENT', '', '!CLOSE ON THE BELL', ''
+    'INT. KITCHEN - DAY', '', '!KIM ENTERS', '', 'KIM', '(quietly)', 'Hi.', '', 'CUT TO:', '', '.FLASHBACK', '', '>BACK TO PRESENT', '', 'CLOSE ON THE BELL', ''
   ].join('\n'));
 });
 
@@ -249,4 +283,30 @@ test('a bold, underlined title travels through Fountain and Final Draft and come
   assert.match(sp.spToFountain(lines, { title: 'A*B' }), /^Title: A\*B$/m);
   assert.match(sp.spToFountain(lines, { title: 'A*B', titleStyle: { i: true } }), /^Title: \*A\\\*B\*$/m);
   assert.equal(sp.spFountainTitle(sp.spToFountain(lines, { title: 'Plain' })).titleStyle, undefined);
+});
+
+test('a shot marked with a slash travels through Fountain as typed, also in the middle of a speech', () => {
+  const lines = [
+    L('shot', '/ close on Kim'), L('action', 'She waits.'), L('character', 'KIM'), L('dialogue', 'I knew it,'),
+    L('shot', '/ her hands'), L('shot', '/back to Kim'), L('dialogue', 'and I went.'), L('shot', '/ out the window'), L('action', '/ not a shot')
+  ];
+  const out = sp.spToFountain(lines);
+  assert.equal(out, ['/ close on Kim', '', 'She waits.', '', 'KIM', 'I knew it,', '/ her hands', '/ back to Kim', 'and I went.', '',
+    '/ out the window', '', '!/ not a shot', ''].join('\n'));
+  const back = plain(sp.spFromFountain(out));
+  assert.deepEqual(back, lines.map((l) => (l.text === '/back to Kim' ? L('shot', '/ back to Kim') : l.text === '/ not a shot' ? L('action', '!/ not a shot') : l)),
+    'the ! stays where it says what the line is');
+  assert.equal(sp.spToFountain(back), out);
+});
+
+test('a marked shot goes to Final Draft without the slash and in its own capitals', () => {
+  const xml = sp.spToFdx([
+    { type: 'shot', runs: [{ text: '/ close on ' }, { text: 'Kim', b: true }] }, { type: 'shot', runs: [{ text: '/ ' }] }, { type: 'shot', runs: [{ text: 'the bell' }] }
+  ]);
+  assert.deepEqual([...xml.matchAll(/<Text[^>]*>(.*?)<\/Text>/g)].map((m) => m[1]), ['close on ', 'Kim', 'THE BELL']);
+});
+
+test('one blank line above a marked shot, two above a heading of its own', () => {
+  const at = sp.spPaginate([{ type: 'action', lines: 1 }, { type: 'shot', marked: true, lines: 1 }, { type: 'shot', lines: 1 }]).at;
+  assert.deepEqual(plain(at.map((a) => a.before)), [0, 1, 2]);
 });
