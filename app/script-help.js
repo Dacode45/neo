@@ -536,6 +536,7 @@ function showScriptHelp(at = '') {
     if (!el) return;
     text.scrollTop += el.getBoundingClientRect().top - text.getBoundingClientRect().top - 14;
     el.focus({ preventScroll: true });
+    follow();
   };
   bd.neoGo = go;
   const close = () => {
@@ -566,8 +567,8 @@ function showScriptHelp(at = '') {
   text.appendChild(scriptHelpPasted());
 
   // the contents follow what's being read
-  const parts = [...text.querySelectorAll('.sh-part')];
   const follow = () => {
+    const parts = [...text.querySelectorAll('.sh-part')];
     const top = text.getBoundingClientRect().top + 60;
     const now = parts.filter((p) => p.getBoundingClientRect().top <= top).pop() || parts[0];
     for (const b of nav.querySelectorAll('button')) {
