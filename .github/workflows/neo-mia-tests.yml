@@ -16,21 +16,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # the tests that fail now and then on this slow Mac, three times each, on the
-  # NEO from before the script help and on this one
-  now-and-then:
-    runs-on: macos-26-intel
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        ref: [1c150a9, '']
+  mac:
+    runs-on: macos-26-intel  # Apple's own chips have the longest queue
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: false, fetch-depth: 0 }
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - if: matrix.ref != ''
-        run: git checkout -q ${{ matrix.ref }}
+        with:
+          node-version: 24
+          cache: npm
       - run: npm ci
-      - run: for i in 1 2 3; do node --test scripts/spellcheck.test.js 2>&1 | grep -E "^(✖|ℹ fail)"; node scripts/e2e-all.js review words; done || true
+      - name: Quick tests
+        run: npm test
+      - name: End-to-end tests
+        if: always()
+        run: npm run test:e2e
