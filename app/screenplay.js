@@ -552,7 +552,7 @@ const SP_NAMES = {
 };
 const spKey = (n) => K('⌘' + n, 'Ctrl+' + n);
 // the screen's own marks on a script's lines, never saved
-const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-no-label', 'data-branch'];
+const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-line', 'data-check'];
 // characters NEO guessed from a line in capitals, and headings it made of
 // INT./EXT.: either goes back to action when the guess turns out wrong
 const spGuessed = new WeakSet();
@@ -973,16 +973,159 @@ function spSceneNoteGhosts(ps, lines) {
   }
 }
 
-// Label, jump, menu and the like in gray beside what's played, and a word on
-// a jump to a label that isn't in the script. Not while it's being typed
-function spMarkBranches(ps, lines) {
-  const lost = new Map(spLostJumps(lines));
-  const at = spCaretPara();
+// ---- a script's colors and its check ----
+// Each line's words are colored by what they are, and what doesn't work is
+// marked: an underline, and a button in the margin that says what it is and
+// offers a fix where there's a safe one. Nothing here changes a line by
+// itself. What a line is, and what's wrong, is app/script-lines.js's to say
+let spFound = []; // what the check found, as shown: [{ p, line, code, ..., fix }]
+const SP_QUIET = ['empty-choice', 'empty-side']; // not written yet, more than wrong
+function spCheckText(f) {
+  const near = f.near ? ' ' + t('Did you mean {name}?', { name: f.near }) : '';
+  switch (f.code) {
+    case 'label-twice': return t('There’s already a label {name}.', { name: f.name });
+    case 'no-label': return t('There’s no label {name} in this script.', { name: f.name }) + near;
+    case 'not-closed': return t('This {word} has no end.', { word: f.word });
+    case 'nothing-open': return t('Nothing is open for this {word}.', { word: f.word });
+    case 'empty-menu': return t('This menu has no choices.');
+    case 'choice-in-if': return t('This choice is inside an if. Put the if behind the choice instead.');
+    case 'empty-choice': return t('Nothing happens under this choice yet.');
+    case 'empty-side': return t('Nothing happens here yet.');
+    case 'never-reached': return t('The story never gets here, because of the {word} above.', { word: f.word });
+    case 'no-flag': return t('{name} is never set.', { name: f.name }) + near;
+    case 'speaker-like': case 'sort-like': return t('{name} is only here once.', { name: f.name }) + near;
+    case 'nobody-speaks': return t('{name} says nothing.', { name: f.name });
+    case 'spoken-word': return t('{name} would say this out loud.', { name: f.who });
+    case 'name-shape': return t('A label is one word, like {name}.', { name: f.name });
+    case 'not-a-condition': return t('This reads as a stage direction, because the condition isn’t complete.');
+    case 'no-menu': return t('This looks like a choice, but no menu is open.');
+    case 'empty-shot': return t('This shot is empty.');
+    default: return '';
+  }
+}
+function spFixText(f) {
+  if (f.fix.after) return t('Add the end');
+  if (f.fix.type) return t('Take it out of the speech');
+  if (f.fix.set[0] === SCRIPT_PLAIN_MARK) return t('Keep it as a stage direction');
+  return t('Change it to {text}', { text: f.fix.set });
+}
+function spMarkLines(ps, lines) {
+  const is = scriptRead(lines);
+  const at = document.activeElement && document.activeElement.closest('.script-body') ? spCaretPara() : null;
+  // (not the line being typed: it isn't finished)
+  const found = scriptCheck(lines).filter((f) => ps[f.line] !== at).map((f) => ({ ...f, p: ps[f.line] }));
+  const loud = new Set(found.filter((f) => !SP_QUIET.includes(f.code)).map((f) => f.p));
+  const colors = new Map();
   ps.forEach((p, i) => {
-    p.toggleAttribute('data-branch', lines[i].type === 'action' && !/^\s*["\u201c]/.test(lines[i].text) && spIsBranch(lines[i].text));
-    const note = lost.has(i) && p !== at ? t('no label {name} in this script', { name: lost.get(i) }) : null;
-    if (p.getAttribute('data-no-label') !== note) { if (note) p.setAttribute('data-no-label', note); else p.removeAttribute('data-no-label'); }
+    const kind = lines[i].type === 'action' && !['empty', 'direction', 'heading', 'shot'].includes(is[i].kind) ? is[i].kind : null;
+    if (p.getAttribute('data-line') !== kind) { if (kind) p.setAttribute('data-line', kind); else p.removeAttribute('data-line'); }
+    p.toggleAttribute('data-check', loud.has(p));
+    for (const [from, to, what] of scriptTokens(p.textContent, is[i])) {
+      const a = pointAt(p, from);
+      const b = pointAt(p, to);
+      const r = document.createRange();
+      r.setStart(a.node, a.offset);
+      r.setEnd(b.node, b.offset);
+      colors.set(what, [...(colors.get(what) || []), r]);
+    }
   });
+  if (window.CSS && CSS.highlights && window.Highlight) {
+    for (const what of ['word', 'name', 'said', 'flag', 'value', 'game']) {
+      if (colors.has(what)) CSS.highlights.set('neo-script-' + what, new Highlight(...colors.get(what)));
+      else CSS.highlights.delete('neo-script-' + what);
+    }
+  }
+  const same = found.map((f) => f.code + ' ' + spCheckText(f)).join('\n') === spFound.map((f) => f.code + ' ' + spCheckText(f)).join('\n');
+  spFound = found;
+  spCheckButtons();
+  if (!same) scheduleNavRefresh();
+}
+function spClearLines() {
+  spFound = [];
+  const layer = $('#sp-checks');
+  if (layer) layer.remove();
+  if (window.CSS && CSS.highlights) for (const what of ['word', 'name', 'said', 'flag', 'value', 'game']) CSS.highlights.delete('neo-script-' + what);
+}
+// the buttons in the margin, over the paper and no part of it
+function spCheckButtons() {
+  let layer = $('#sp-checks');
+  if (!spFound.length || currentTab !== 'manuscript') { if (layer) layer.remove(); return; }
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'sp-checks';
+    $('#paper').appendChild(layer);
+  }
+  layer.textContent = '';
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
+  const top = $('#paper').getBoundingClientRect().top;
+  for (const p of new Set(spFound.map((f) => f.p))) {
+    const mine = spFound.filter((f) => f.p === p);
+    const quiet = mine.every((f) => SP_QUIET.includes(f.code));
+    const b = document.createElement('button');
+    b.className = 'sp-check' + (quiet ? ' quiet' : '');
+    b.textContent = quiet ? '…' : '!';
+    b.title = mine.map(spCheckText).join(' ');
+    b.setAttribute('aria-label', b.title);
+    b.style.top = (p.getBoundingClientRect().top - top) / zoom + 'px';
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.onclick = (e) => spShowCheck(p, e.clientX, e.clientY, b);
+    layer.appendChild(b);
+  }
+}
+async function spShowCheck(p, x, y, from) {
+  const mine = spFound.filter((f) => f.p === p);
+  if (!mine.length) return;
+  const fixes = mine.filter((f) => f.fix);
+  const items = [...fixes.map((f) => ({ label: spFixText(f), value: f })), { label: t('Leave it'), value: null }];
+  const f = await popMenu(x, y, items, { title: mine.map(spCheckText).join(' '), from });
+  if (f && p.isConnected) spTakeFix(f);
+}
+function spTakeFix(f) {
+  const ps = spParas();
+  const lines = spLinesOf(ps);
+  const i = ps.indexOf(f.p);
+  // still so? The script may have moved on under the open menu
+  const now = i < 0 ? null : scriptCheck(lines).find((g) => g.line === i && g.code === f.code && g.fix);
+  if (!now) return;
+  let p = f.p;
+  spBodyOf(p).focus({ preventScroll: true });
+  if (now.fix.after) {
+    p = ps[now.fix.at];
+    spCaretToEnd(p);
+    document.execCommand('insertParagraph');
+    const next = caretBlock(spBodyOf(p));
+    spCleanMarks(next);
+    spSetClass(next, 'action');
+    p = next;
+    spInsert(now.fix.after);
+  } else if (now.fix.type) spSetType(p, now.fix.type);
+  else {
+    // only the letters that change, so the rest keeps its italics
+    const old = p.textContent;
+    const set = now.fix.set;
+    let a = 0;
+    while (a < Math.min(old.length, set.length) && old[a] === set[a]) a++;
+    let b = 0;
+    while (b < Math.min(old.length, set.length) - a && old[old.length - 1 - b] === set[set.length - 1 - b]) b++;
+    selectChars(p, a, old.length - b);
+    if (set.length - b > a) spInsert(set.slice(a, set.length - b)); else document.execCommand('delete');
+    spCaretToEnd(p);
+  }
+  spAfterChange(p);
+  // the line is finished: look at it again without waiting for the caret to leave
+  document.activeElement.blur();
+  spRepaginate();
+}
+function spGoTo(p) {
+  switchTab('manuscript');
+  if (!p.isConnected) return;
+  spBodyOf(p).focus({ preventScroll: true });
+  spCaretToEnd(p);
+  spLastPara = p;
+  const sc = $('#paper-scroll');
+  sc.scrollTop += p.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 4;
+  updateCounters();
+  if (IS_POCKET && $('#nav-pane').dataset.pinned !== '1') $('#nav-pane').classList.remove('open');
 }
 
 // ---- the gray suggestion at the caret ----
@@ -1066,7 +1209,7 @@ function spRepaginate() {
     if (p.getAttribute('data-fill') !== fill) { if (fill) p.setAttribute('data-fill', fill); else p.removeAttribute('data-fill'); }
   });
   spSceneNoteGhosts(ps, lines);
-  spMarkBranches(ps, lines);
+  spMarkLines(ps, lines);
   const chapters = $('#chapters');
   chapters.style.setProperty('--sp-last', String(Math.max(0, SP_LINES_PER_PAGE - pg.used)));
   if (narrow) chapters.style.setProperty('--sp-fullw', chapters.clientWidth + 'px');
@@ -1197,6 +1340,23 @@ function renderScriptNav() {
   });
   spShownElement = null;
   spShowElement();
+  // what the check found, the lines that don't work first in reading order
+  const loud = spFound.filter((f) => !SP_QUIET.includes(f.code) && f.p.isConnected);
+  if (loud.length) {
+    const title = document.createElement('div');
+    title.className = 'sp-scenes-head';
+    title.textContent = t('To check') + ' (' + fmtNum(loud.length) + ')';
+    list.appendChild(title);
+    for (const f of loud.slice(0, 30)) {
+      const item = document.createElement('div');
+      item.className = 'nav-item sp-found';
+      item.innerHTML = '<div class="n-row"><span class="n-label"></span></div>';
+      item.querySelector('.n-label').textContent = spCheckText(f);
+      item.onclick = () => spGoTo(f.p);
+      pressable(item, spCheckText(f));
+      list.appendChild(item);
+    }
+  }
   const head = document.createElement('div');
   head.className = 'sp-scenes-head';
   head.textContent = t('Scenes');
@@ -1224,19 +1384,7 @@ function renderScriptNav() {
       const ind = list.querySelector('.nav-drop-ind');
       if (ind) ind.remove();
     });
-    item.onclick = () => {
-      switchTab('manuscript');
-      const p = s.p;
-      if (!p.isConnected) return;
-      const body = spBodyOf(p);
-      body.focus({ preventScroll: true });
-      spCaretToEnd(p);
-      spLastPara = p;
-      const sc = $('#paper-scroll');
-      sc.scrollTop += p.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 4;
-      updateCounters();
-      if (IS_POCKET && $('#nav-pane').dataset.pinned !== '1') $('#nav-pane').classList.remove('open');
-    };
+    item.onclick = () => spGoTo(s.p);
     pressable(row, [String(k + 1), s.slug].join(' '));
     list.appendChild(item);
   });

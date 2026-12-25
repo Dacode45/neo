@@ -2159,12 +2159,33 @@ body.night #paper.script #chapters { box-shadow: 0 4px 30px rgba(0,0,0,0.7); }
 .sp-geom > p[data-ghost]::after, .sp-narrow > p[data-ghost]::after {
   content: attr(data-ghost); color: color-mix(in srgb, var(--ink) 36%, var(--paper));
 }
-/* a game's label, jump and menu lines, and a jump that leads nowhere */
-.sp-geom > p[data-branch], .sp-narrow > p[data-branch] { color: color-mix(in srgb, var(--ink) 62%, var(--paper)); }
-.sp-geom > p[data-no-label]::after, .sp-narrow > p[data-no-label]::after {
-  content: "  \2190 " attr(data-no-label); color: #b3402a;
+/* a script's colors: its reserved words and marks, the names of labels, what
+   a player picks, flags, and what's left to the game (app/script-lines.js) */
+.script-body { --sc-word: #a3195b; --sc-name: #7d4a00; --sc-said: #0b6246; --sc-flag: #4a45a8; --sc-game: #665650; --sc-bad: #b3261a; }
+body.night .script-body, body.night #sp-checks { --sc-word: #ff9cc8; --sc-name: #f2c26b; --sc-said: #86dcb5; --sc-flag: #bdb6ff; --sc-game: #b7a59b; --sc-bad: #ff8a70; }
+.script-body > p[data-line="choice"] { color: var(--sc-said); }
+.script-body > p[data-line="game"] { color: var(--sc-game); }
+.script-body > p:is([data-line="label"], [data-line="jump"], [data-line="call"]) { color: var(--sc-name); }
+.script-body > p:is([data-line="menu"], [data-line="else"], [data-line="end"], [data-line="return"]) { color: var(--sc-word); }
+::highlight(neo-script-word) { color: var(--sc-word); }
+::highlight(neo-script-name) { color: var(--sc-name); }
+::highlight(neo-script-said) { color: var(--sc-said); }
+::highlight(neo-script-flag), ::highlight(neo-script-value) { color: var(--sc-flag); }
+::highlight(neo-script-game) { color: var(--sc-game); }
+/* a line that doesn't work, and its button in the margin */
+.script-body > p[data-check] { text-decoration: underline wavy var(--sc-bad, #b3261a); text-decoration-skip-ink: none; text-underline-offset: 4px; }
+#paper.script { position: relative; }
+#sp-checks { position: absolute; top: 0; right: 4px; width: 0; height: 0; --sc-bad: #b3261a; }
+.sp-check {
+  position: absolute; right: 0; width: 26px; height: 26px; margin-top: -4px; padding: 0; border: none; border-radius: 50%;
+  background: var(--sc-bad); color: var(--paper); font: 700 15px/26px system-ui, sans-serif; text-align: center; cursor: pointer;
 }
-body.night .sp-geom > p[data-no-label]::after, body.night .sp-narrow > p[data-no-label]::after { color: #f0937d; }
+/* a finger needs more room than the dot shows */
+.sp-check::before { content: ''; position: absolute; inset: -9px; }
+.sp-check.quiet { background: none; color: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+.sp-check:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#nav-list .sp-found .n-label { white-space: normal; color: var(--sc-bad, #b3261a); }
+body.night #nav-list .sp-found .n-label { color: #ff8a70; }
 .sp-geom > p[data-ghost-empty]::after, .sp-narrow > p[data-ghost-empty]::after { position: absolute; left: 0; top: 0; }
 
 /* the measuring room: lines laid out as they print, out of sight */

@@ -1474,6 +1474,7 @@ async function backToShelf() {
   flushAllSaves();
   tabPlaces = {};
   book = null;
+  spClearLines();
   showWindowTitle();
   forgetSnapshots();
   sideCardsKey = '';

@@ -138,14 +138,38 @@ test('a standard camera line in capitals is a shot, and END MONTAGE is nobody sp
   assert.deepEqual((await lines()).slice(0, 3), [['sp-shot sp-marked', '/ CLOSE ON KIM'], ['', 'END MONTAGE'], ['sp-character', 'KIM']]);
 });
 
-test('a jump to a label that is not there says so, and nothing of it is saved', async () => {
-  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>jump kira_1_0</p><p>He waits.</p>', 3, 9);
+test('a script checks itself: what is wrong is marked, a fix is offered, and nothing of it is saved', async () => {
+  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>menu</p><p>"Sit <i>down</i>."</p><p>He sits.</p>', 4, 8);
   await js('spRepaginate()');
-  const marks = await js(`[...document.querySelector('.chapter-body').children].map((p) => [p.hasAttribute('data-branch'), p.getAttribute('data-no-label')])`);
-  assert.deepEqual(marks, [[true, null], [true, 'no label kira_1_1 in this script'], [true, null], [false, null]]);
-  await js(`syncChapter(document.querySelector('.chapter-body'), book.chapterOrder[0])`);
-  assert.doesNotMatch(await js('book.chapters ? JSON.stringify(book.chapters) : ""') + await js(`captureBody(document.querySelector('.chapter-body'))`), /data-/);
-  assert.match(await js('spFountain()'), /label kira_1_0\n\njump kira_1_1\n/);
+  const marks = () => js(`[...document.querySelector('.chapter-body').children].map((p) => [p.getAttribute('data-line'), p.hasAttribute('data-check')])`);
+  assert.deepEqual(await marks(), [['label', false], ['jump', true], ['menu', true], ['choice', false], [null, false]]);
+  assert.equal(await js(`document.querySelectorAll('#sp-checks .sp-check').length`), 3, 'the jump, what follows it, the open menu');
+  assert.ok(await js(`CSS.highlights.has('neo-script-name') && CSS.highlights.has('neo-script-said')`));
+  assert.doesNotMatch(await js(`captureBody(document.querySelector('.chapter-body'))`), /data-/);
+  await js('spTakeFix(spFound.find((f) => f.code === "no-label"))');
+  await js('spTakeFix(spFound.find((f) => f.code === "not-closed"))');
+  assert.deepEqual((await lines()).map((l) => l[1]), ['label kira_1_0', 'jump kira_1_0', 'menu', '"Sit down."', 'He sits.', 'end']);
+  assert.match(await js('spFountain()'), /label kira_1_0\n\njump kira_1_0\n\nmenu\n\n"Sit \*down\*\."\n\nHe sits\.\n\nend\n/);
+  await js('renderScriptNav()');
+  assert.equal(await js(`document.querySelectorAll('#nav-list .sp-found').length`), 1, 'what follows the jump is never reached');
+});
+
+test('a button in the margin opens the words and the fix', async () => {
+  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>label kira_2_0</p><p>He waits.</p>', 3, 3);
+  await js('spRepaginate()');
+  await js(`document.querySelector('#sp-checks .sp-check').click()`);
+  assert.equal(await js(`document.querySelector('.pop-menu .pm-title').textContent`), 'There’s no label kira_1_1 in this script. Did you mean kira_1_0?');
+  await js(`document.querySelector('.pop-menu button').click()`);
+  await tick(100);
+  assert.deepEqual((await lines())[1], ['', 'jump kira_1_0']);
+  assert.equal(await js(`!!document.querySelector('#sp-checks')`), false, 'nothing left to say');
+});
+
+test('menu on a line that was waiting for a name is a menu', async () => {
+  await setLines('<p class="sp-character"><br></p>', 0, 0);
+  await typeKeys('menu');
+  await enter();
+  assert.deepEqual((await lines())[0], ['', 'menu']);
 });
 
 /* ---------- runner ---------- */

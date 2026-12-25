@@ -242,7 +242,7 @@ function renderChapters() {
     // Courier Prime has arrived, in case the first count was in another face
     spRepaginate();
     if (document.fonts) document.fonts.load('1em "Courier Prime"').then(() => spSchedule(0)).catch(() => {});
-  }
+  } else spClearLines();
   applyPaged();
   renderAllFootnoteLists();
   renderNav();
