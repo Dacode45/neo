@@ -61,5 +61,6 @@ jobs:
           cd "$RUNNER_TEMP"
           # (only the times differ)
           find old new -type f | sort
-          find old new -type f -name '*.json' -exec sed -i -E 's/[0-9]{4}-[0-9-]+T[0-9:.]+Z|[0-9]{13}/TIME/g' {} +
+          for d in old/*/snapshots/* new/*/snapshots/*; do mv "$d" "$(dirname "$d")/snapshot"; done
+          find old new -type f -name '*.json*' -exec sed -i -E 's/[0-9]{4}-[0-9-]+T[0-9:.]+Z|[0-9]{13}/TIME/g' {} +
           diff -r old new && echo "the same"
