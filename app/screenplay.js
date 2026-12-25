@@ -388,7 +388,7 @@ function spFountainTitle(src) {
 function spRunsFromFountain(t) {
   const runs = [];
   const st = { b: false, i: false, u: false };
-  // kira_1_0 in a label or a jump is a name, not an underlined 1
+  // dock_1_0 in a label or a jump is a name, not an underlined 1
   const names = spIsBranch(t);
   let buf = '';
   const flush = () => { if (buf) runs.push({ text: buf, b: st.b, i: st.i, u: st.u, s: false }); buf = ''; };

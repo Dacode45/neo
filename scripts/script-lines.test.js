@@ -36,7 +36,7 @@ test('a fix, once taken, leaves nothing to say about that line', () => {
 test('a condition is one only when all of it is', () => {
   for (const s of ['a', 'not a', 'a and b or c', '(a or b) and not c()', 'x == 3', 'x >= 8', 'name == "Bo"', 'x == “Bo”']) assert.ok(scriptCondition(s), s);
   for (const s of ['', 'a b', 'a and', 'a,', 'a = b', 'a!', '(a', 'a)', '8 x', 'she is tired']) assert.equal(scriptCondition(s), null, s);
-  assert.equal(scriptNearest('kira_1_2', ['kira_1_1', 'kira_1_3']), '', 'two just as near: no guess');
+  assert.equal(scriptNearest('dock_1_2', ['dock_1_1', 'dock_1_3']), '', 'two just as near: no guess');
 });
 
 test('the parts of a line to color stand where they were typed', () => {
@@ -45,8 +45,8 @@ test('the parts of a line to color stand where they were typed', () => {
     return scriptTokens(text, is).map(([a, b, what]) => `${what}:${text.slice(a, b)}`);
   };
   assert.deepEqual(parts('  Label kitchen_1:'), ['word:Label', 'name:kitchen_1']);
-  assert.deepEqual(parts('if not a and b() >= 8'), ['word:if', 'word:not', 'flag:a', 'word:and', 'flag:b()', 'value:8']);
-  assert.deepEqual(parts('\u201cSit \u201cdown\u201d.\u201d (kind, cost=2) if tired', true), ['said:\u201cSit \u201cdown\u201d.\u201d', 'flag:(kind, cost=2)', 'word:if', 'flag:tired']);
+  assert.deepEqual(parts('if not a and b() >= 5'), ['word:if', 'word:not', 'flag:a', 'word:and', 'flag:b()', 'value:5']);
+  assert.deepEqual(parts('\u201cOpen \u201cit\u201d.\u201d (kind, cost=2) if tired', true), ['said:\u201cOpen \u201cit\u201d.\u201d', 'flag:(kind, cost=2)', 'word:if', 'flag:tired']);
   assert.deepEqual(parts('"Go." (kind, off="no")', true), ['said:"Go."', 'flag:(kind, off="no")']);
   assert.deepEqual(parts('/ her hands'), ['word:/']);
   assert.deepEqual(parts('$ a = 1'), ['word:$', 'game: a = 1']);

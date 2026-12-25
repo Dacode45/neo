@@ -92,7 +92,7 @@ function scriptGameLine(text) {
   }
   if (word === 'menu') {
     if (!rest) return { kind: 'menu' };
-    // menu THE KITCHEN, 2031: a title and the time on the clock
+    // menu THE KITCHEN, 1915: a title and the time on the clock
     const m = rest.match(/^(\S.*?)\s*,\s*(\d{1,2}:?\d{2})$/);
     return m ? { kind: 'menu', title: m[1], time: m[2] } : null;
   }

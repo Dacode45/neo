@@ -139,7 +139,7 @@ test('a standard camera line in capitals is a shot, and END MONTAGE is nobody sp
 });
 
 test('a script checks itself: what is wrong is marked, a fix is offered, and nothing of it is saved', async () => {
-  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>menu</p><p>"Sit <i>down</i>."</p><p>He sits.</p>', 4, 8);
+  await setLines('<p>label dock_1_0</p><p>jump dock_1_1</p><p>menu</p><p>"Open <i>it</i>."</p><p>He sits.</p>', 4, 8);
   await js('spRepaginate()');
   const marks = () => js(`[...document.querySelector('.chapter-body').children].map((p) => [p.getAttribute('data-line'), p.hasAttribute('data-check')])`);
   assert.deepEqual(await marks(), [['label', false], ['jump', true], ['menu', true], ['choice', false], [null, false]]);
@@ -148,20 +148,20 @@ test('a script checks itself: what is wrong is marked, a fix is offered, and not
   assert.doesNotMatch(await js(`captureBody(document.querySelector('.chapter-body'))`), /data-/);
   await js('spTakeFix(spFound.find((f) => f.code === "no-label"))');
   await js('spTakeFix(spFound.find((f) => f.code === "not-closed"))');
-  assert.deepEqual((await lines()).map((l) => l[1]), ['label kira_1_0', 'jump kira_1_0', 'menu', '"Sit down."', 'He sits.', 'end']);
-  assert.match(await js('spFountain()'), /label kira_1_0\n\njump kira_1_0\n\nmenu\n\n"Sit \*down\*\."\n\nHe sits\.\n\nend\n/);
+  assert.deepEqual((await lines()).map((l) => l[1]), ['label dock_1_0', 'jump dock_1_0', 'menu', '"Open it."', 'He sits.', 'end']);
+  assert.match(await js('spFountain()'), /label dock_1_0\n\njump dock_1_0\n\nmenu\n\n"Open \*it\*\."\n\nHe sits\.\n\nend\n/);
   await js('renderScriptNav()');
   assert.equal(await js(`document.querySelectorAll('#nav-list .sp-found').length`), 1, 'what follows the jump is never reached');
 });
 
 test('a button in the margin opens the words and the fix', async () => {
-  await setLines('<p>label kira_1_0</p><p>jump kira_1_1</p><p>label kira_2_0</p><p>He waits.</p>', 3, 3);
+  await setLines('<p>label dock_1_0</p><p>jump dock_1_1</p><p>label dock_2_0</p><p>He waits.</p>', 3, 3);
   await js('spRepaginate()');
   await js(`document.querySelector('#sp-checks .sp-check').click()`);
-  assert.equal(await js(`document.querySelector('.pop-menu .pm-title').textContent`), 'There’s no label kira_1_1 in this script. Did you mean kira_1_0?');
+  assert.equal(await js(`document.querySelector('.pop-menu .pm-title').textContent`), 'There’s no label dock_1_1 in this script. Did you mean dock_1_0?');
   await js(`document.querySelector('.pop-menu button').click()`);
   await tick(100);
-  assert.deepEqual((await lines())[1], ['', 'jump kira_1_0']);
+  assert.deepEqual((await lines())[1], ['', 'jump dock_1_0']);
   assert.equal(await js(`!!document.querySelector('#sp-checks')`), false, 'nothing left to say');
 });
 

@@ -54,17 +54,17 @@ test("the standard's own headings in capitals are nobody's name", () => {
 });
 
 test("a game's script: label, jump, menu and if stand alone and keep their names", () => {
-  for (const x of ['label kira_1_0', 'Label kira_1_0:', 'jump kira_1_1', 'menu', 'Menu', 'else', 'End', 'return', 'if tea', 'if is_hollow() or two_lies', 'If not tea and score >= 8',
-    'elif tea', '$ tea = True', '"Sit down." (ritual)', '"Go." if tea', '“Go.” (command) if not is_hollow()']) assert.ok(sp.spIsBranch(x), x);
+  for (const x of ['label dock_1_0', 'Label dock_1_0:', 'jump dock_1_1', 'menu', 'Menu', 'else', 'End', 'return', 'if lamp', 'if is_late() or missed_it', 'If not lamp and score >= 5',
+    'elif lamp', '$ lamp = True', '"Open it." (polite)', '"Go." if lamp', '“Go.” (blunt) if not is_late()']) assert.ok(sp.spIsBranch(x), x);
   for (const x of ['If he runs, she follows.', 'Label on the jar.', 'Menu in hand, she sits.', 'Jump scare.', 'Return to the kitchen.', 'The end', 'She says "go" and goes.']) assert.ok(!sp.spIsBranch(x), x);
-  const src = 'label kira_1_0\nINT. KITCHEN - NIGHT\n\nKIM\nSo?\n\nmenu\n"Sit *down*." (ritual) if said_it_all\n$ tea_is_on = True\njump kira_1_1\nend\nShe waits.\n';
+  const src = 'label dock_1_0\nINT. KITCHEN - NIGHT\n\nKIM\nSo?\n\nmenu\n"Open *it*." (polite) if said_it_all\n$ lamp_is_on = True\njump dock_1_1\nend\nShe waits.\n';
   const lines = plain(sp.spFromFountain(src));
   assert.deepEqual(lines.map((l) => l.type), ['action', 'heading', 'character', 'dialogue', 'action', 'action', 'action', 'action', 'action', 'action']);
-  assert.deepEqual(lines.map((l) => l.text).slice(-3), ['jump kira_1_1', 'end', 'She waits.']);
+  assert.deepEqual(lines.map((l) => l.text).slice(-3), ['jump dock_1_1', 'end', 'She waits.']);
   assert.deepEqual(plain(sp.spFromFountain(sp.spToFountain(lines))), lines);
   const said = (t) => plain(sp.spRunsFromFountain(t)).map((r) => [r.text, !!r.i, !!r.u]);
-  assert.deepEqual(said('label kira_1_0'), [['label kira_1_0', false, false]]);
-  assert.deepEqual(said('"Sit *down*." if said_it_all'), [['"Sit ', false, false], ['down', true, false], ['." if said_it_all', false, false]]);
+  assert.deepEqual(said('label dock_1_0'), [['label dock_1_0', false, false]]);
+  assert.deepEqual(said('"Open *it*." if said_it_all'), [['"Open ', false, false], ['it', true, false], ['." if said_it_all', false, false]]);
   assert.deepEqual(said('an _underlined_ word'), [['an ', false, false], ['underlined', false, true], [' word', false, false]]);
 });
 
