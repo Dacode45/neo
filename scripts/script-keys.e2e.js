@@ -82,6 +82,46 @@ test('in a script, -- and ... stay as typed, and so does a spaced hyphen', async
   assert.equal(await lastLine(), 'He waits - then -- gone...');
 });
 
+// a script holding these lines, the caret at offset `at` of line `k`
+const setLines = (html, k, at) => js(`(() => {
+  const body = document.querySelector('.chapter-body');
+  body.innerHTML = ${JSON.stringify(html)};
+  syncChapter(body, book.chapterOrder[0]);
+  body.focus();
+  placeCaret(body.children[${k}].firstChild || body.children[${k}], ${at});
+})()`);
+const lines = () => js(`[...document.querySelector('.chapter-body').children].map((p) => [p.className, p.textContent])`);
+const enter = () => js(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+
+test('a slash at the start of a line makes a shot, as typed; without it the line is action again', async () => {
+  await setLines('<p class="sp-character">KIM</p><p class="sp-dialogue">Hello.</p>', 1, 6);
+  await enter();
+  await typeKeys('/ close on Kim');
+  await enter();
+  await typeKeys('she waits');
+  assert.deepEqual((await lines()).slice(2), [['sp-shot sp-marked', '/ close on Kim'], ['', 'She waits']]);
+  assert.equal(await js(`getComputedStyle(document.querySelector('.sp-marked')).textTransform`), 'none');
+  await js(`(() => { const p = document.querySelector('.sp-marked'); placeCaret(p.firstChild, 1); document.execCommand('delete'); })()`);
+  assert.deepEqual((await lines())[2], ['', ' close on Kim']);
+});
+
+test('Enter in the middle of a speech, then a slash: a cut, and the speech goes on', async () => {
+  await setLines('<p class="sp-character">KIM</p><p class="sp-dialogue">I knew it, and I went.</p>', 1, 11);
+  await enter();
+  await typeKeys('/');
+  await typeKeys(' her hands');
+  assert.deepEqual(await lines(), [['sp-character', 'KIM'], ['sp-dialogue', 'I knew it, '], ['sp-shot sp-marked', '/ her hands'], ['sp-dialogue', 'and I went.']]);
+  assert.equal(await js('spFountain()'), (await js('spToFountain([], spTitleFields())')).trimEnd() + '\n\nKIM\nI knew it,\n/ her hands\nand I went.\n');
+});
+
+test('Shot in the pane adds the slash, and another element takes it off', async () => {
+  await setLines('<p>close on Kim</p>', 0, 3);
+  await js(`spSetElement('shot')`);
+  assert.deepEqual(await lines(), [['sp-shot sp-marked', '/ close on Kim']]);
+  await js(`spSetElement('action')`);
+  assert.deepEqual(await lines(), [['', 'close on Kim']]);
+});
+
 /* ---------- runner ---------- */
 
 async function main() {

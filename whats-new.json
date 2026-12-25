@@ -5,7 +5,9 @@
       "**Story Bible.** Turn it on in Options…, and the Notes tab gets cards for your characters, places, skills, terms and world rules. Each card shows the facts your chapters give and where they give them.",
       "**Check Continuity** (Edit → Check Continuity) looks for contradictions between chapters: eyes that change color, a level that goes down, someone dead who walks in later. Each one shows both passages and a way to each. You say what is meant and what is a mistake; NEO never changes your chapters.",
       "Type `[[a name]]` on a notes page to link to its card. While you write, the pane beside the page lists who and what is in this chapter.",
-      "**Editor’s review.** Turn it on in Options…, then Edit → Ask for a Review or Ask for a Proofread. The Notes tab shows a letter about the chapter and one problem at a time to work on. Fixes to spelling and punctuation wait for your yes, and ⌘Z puts them back."
+      "**Editor’s review.** Turn it on in Options…, then Edit → Ask for a Review or Ask for a Proofread. The Notes tab shows a letter about the chapter and one problem at a time to work on. Fixes to spelling and punctuation wait for your yes, and ⌘Z puts them back.",
+      "**Shots.** In a script, start a line with a slash and it’s a shot: as you typed it, in a colour of its own. Press Enter in the middle of a speech and start with a slash to cut there. Shots keep their place in Fountain and copies.",
+      "**A screenplay for one book.** Press and hold a book (or right-click it) and turn on a screenplay. That book gets a Screenplay tab; the others stay as they are."
     ]
   },
   {

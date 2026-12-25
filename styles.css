@@ -1506,12 +1506,16 @@ body.full-screen.focus-mode #bottombar:not(:hover):not(.attn) { opacity: 0; }
 }
 #back-to-shelf:hover { color: var(--accent); }
 #tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
-.tab {
+.tab, #tab-other {
   padding: 5px 16px; font-size: 12px; color: var(--muted);
   border-radius: 6px 6px 0 0; cursor: pointer; user-select: none;
 }
 .tab:hover { color: #ddd; }
 .tab.active { color: var(--accent); background: #232323; }
+/* a book's screenplay, or the screenplay's book: looks like a tab, opens the other */
+#tab-other { background: none; border: 0; cursor: pointer; }
+#tab-other:hover { color: #ddd; }
+body.bright #tab-other { color: #b4b4b4; }
 .tab.darlings { margin-left: 18px; }
 .tab.drag-over { background: var(--accent); color: var(--bg); }
 #counters { display: flex; gap: 18px; font-size: 12px; color: var(--muted); }
@@ -2030,7 +2034,8 @@ html[lang^="el"] .book.cv-cinzel .b-title {
 @font-face { font-family: 'Courier Prime'; src: url('fonts/courier-prime-latin-ext-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Courier Prime'; src: url('fonts/courier-prime-latin-ext-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
-:root { --sp-font: 'Courier Prime', 'Courier New', Courier, monospace; --sp-gap: 44px; }
+:root { --sp-font: 'Courier Prime', 'Courier New', Courier, monospace; --sp-gap: 44px; --sp-shot: #0d6480; }
+body.night { --sp-shot: #7fcfe6; }
 
 /* --- the script on the shelf: white card stock, its title typed, two brass brads --- */
 .book.script-tile {
@@ -2109,6 +2114,13 @@ body.night #paper.script #chapters { box-shadow: 0 4px 30px rgba(0,0,0,0.7); }
 /* two blank lines above a scene heading, and a shot, which is a heading
    without INT./EXT. (SP_BEFORE in app.js) */
 .sp-geom > p.sp-heading:not(:first-child), .sp-geom > p.sp-shot:not(:first-child) { margin-top: 2em; }
+/* a shot the writer marked with a slash: as typed, in a colour of its own,
+   a bar in the margin, so it's told from action and speech at a glance */
+.sp-geom > p.sp-marked, .sp-narrow > p.sp-marked {
+  text-transform: none; color: var(--sp-shot);
+  box-shadow: -0.7em 0 0 var(--paper), -0.95em 0 0 var(--sp-shot);
+}
+.sp-geom > p.sp-marked:not(:first-child) { margin-top: 1em; }
 .sp-geom > p.sp-character { margin-left: 13.2em; width: 23.1em; --ind: 13.2em; }
 .sp-geom > p.sp-paren { margin-left: 9.6em; width: 15.3em; --ind: 9.6em; }
 .sp-geom > p.sp-dialogue { margin-left: 6em; width: 21.3em; --ind: 6em; }
@@ -2184,6 +2196,8 @@ body.night #paper.script #chapters { box-shadow: 0 4px 30px rgba(0,0,0,0.7); }
 .sp-narrow > p.sp-dialogue, .sp-narrow > p.sp-paren { margin-top: 0; }
 .sp-narrow > p.sp-heading:not(:first-child), .sp-narrow > p.sp-shot:not(:first-child) { margin-top: 2.6em; }
 .sp-narrow > p.sp-heading, .sp-narrow > p.sp-character, .sp-narrow > p.sp-transition, .sp-narrow > p.sp-shot { text-transform: uppercase; }
+.sp-narrow > p.sp-marked { text-transform: none; }
+.sp-narrow > p.sp-marked:not(:first-child) { margin-top: 1.3em; }
 .sp-narrow > p.sp-character { margin-left: 6.5em; --ind: 6.5em; }
 .sp-narrow > p.sp-paren { margin-left: 4.5em; margin-right: 3em; --ind: 4.5em; }
 .sp-narrow > p.sp-dialogue { margin-left: 2.5em; margin-right: 2em; --ind: 2.5em; }

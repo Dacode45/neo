@@ -250,3 +250,28 @@ test('a bold, underlined title travels through Fountain and Final Draft and come
   assert.match(sp.spToFountain(lines, { title: 'A*B', titleStyle: { i: true } }), /^Title: \*A\\\*B\*$/m);
   assert.equal(sp.spFountainTitle(sp.spToFountain(lines, { title: 'Plain' })).titleStyle, undefined);
 });
+
+test('a shot marked with a slash travels through Fountain as typed, also in the middle of a speech', () => {
+  const lines = [
+    L('shot', '/ close on Kim'), L('action', 'She waits.'), L('character', 'KIM'), L('dialogue', 'I knew it,'),
+    L('shot', '/ her hands'), L('shot', '/back to Kim'), L('dialogue', 'and I went.'), L('shot', '/ out the window'), L('action', '/ not a shot')
+  ];
+  const out = sp.spToFountain(lines);
+  assert.equal(out, ['/ close on Kim', '', 'She waits.', '', 'KIM', 'I knew it,', '/ her hands', '/ back to Kim', 'and I went.', '',
+    '/ out the window', '', '!/ not a shot', ''].join('\n'));
+  const back = plain(sp.spFromFountain(out));
+  assert.deepEqual(back, lines.map((l) => (l.text === '/back to Kim' ? L('shot', '/ back to Kim') : l)));
+  assert.equal(sp.spToFountain(back), out);
+});
+
+test('a marked shot goes to Final Draft without the slash and in its own capitals', () => {
+  const xml = sp.spToFdx([
+    { type: 'shot', runs: [{ text: '/ close on ' }, { text: 'Kim', b: true }] }, { type: 'shot', runs: [{ text: '/ ' }] }, { type: 'shot', runs: [{ text: 'the bell' }] }
+  ]);
+  assert.deepEqual([...xml.matchAll(/<Text[^>]*>(.*?)<\/Text>/g)].map((m) => m[1]), ['close on ', 'Kim', 'THE BELL']);
+});
+
+test('one blank line above a marked shot, two above a heading of its own', () => {
+  const at = sp.spPaginate([{ type: 'action', lines: 1 }, { type: 'shot', marked: true, lines: 1 }, { type: 'shot', lines: 1 }]).at;
+  assert.deepEqual(plain(at.map((a) => a.before)), [0, 1, 2]);
+});

@@ -1248,6 +1248,7 @@ function bookTile(meta, opts = {}) {
     const trashLabel = window.Capacitor ? t('Delete book')
       : navigator.platform.toLowerCase().includes('win') ? t('Move to Recycle Bin') : t('Move to Trash');
     const canCopy = !!window.neo.duplicateBook && !isPageMeta(meta) && featureOn('penNames');
+    const canScript = !script && !isPageMeta(meta);
     // the cover's own choices, gathered in one place
     const coverItems = script ? [] : [
       ...(NO_HOVER ? [] : [{ label: meta.coverImage ? t('Replace cover art…') : t('Set cover art…'), value: 'cover' }]),
@@ -1267,6 +1268,7 @@ function bookTile(meta, opts = {}) {
         ? { label: t('Export…'), desc: script ? t('PDF, Fountain or Final Draft, through the share sheet.') : featureOn('exports') ? t('Text, Markdown, HTML, PDF, Word or EPUB, through the share sheet.') : t('PDF, Word or EPUB, through the share sheet.'), value: 'export' }
         : { label: t('Export…'), desc: script || featureOn('exports') || isPageMeta(meta) ? '' : t('PDF, Word, EPUB, or a paperback for KDP.'), value: 'export' });
       if (canCopy) options.push({ label: t('Duplicate'), desc: t('A copy of the whole book on this shelf, to keep as a backup or try another version.'), value: 'duplicate' });
+      if (canScript) options.push({ label: hasScreenplay(meta) ? t('Turn off the screenplay') : t('Turn on a screenplay'), desc: hasScreenplay(meta) ? t('The Screenplay tab goes away. The script is kept for when you turn it on again.') : t('This book gets a Screenplay tab beside its manuscript. Other books stay as they are.'), value: 'screenplay' });
       if (coverItems.length && featureOn('covers')) options.push({ label: t('Cover'), desc: t('A new cover, your own art, or a saved image.'), value: 'coverMenu' });
       else if (coverItems.length) {
         options.push({ label: t('New cover'), desc: t('A fresh abstract and a different title style.'), value: 'refresh' });
@@ -1284,6 +1286,7 @@ function bookTile(meta, opts = {}) {
       if (startPart) items.push({ label: t('Start a part here'), value: 'part' }, '-');
       items.push({ label: t('Export…'), value: 'export' });
       if (canCopy) items.push({ label: t('Duplicate'), value: 'duplicate' });
+      if (canScript) items.push({ label: t('Screenplay'), value: 'screenplay', checked: hasScreenplay(meta) });
       if (coverItems.length) items.push({ label: t('Cover') + '  ›', value: 'coverMenu' });
       items.push('-', { label: t('Remove from bookshelf'), value: 'remove' }, { label: trashLabel, value: 'trash', danger: true });
       const x = e.clientX;
@@ -1295,6 +1298,9 @@ function bookTile(meta, opts = {}) {
       await addPage(home, 'part', meta.id);
     } else if (choice === 'duplicate') {
       await duplicateBook(meta);
+    } else if (choice === 'screenplay') {
+      await setScreenplay(meta, !hasScreenplay(meta));
+      if (hasScreenplay(meta)) toast(t('Open “{title}” to find its Screenplay tab', { title: shownTitle(meta.title) }));
     } else if (choice === 'refresh') {
       await refreshCover(meta, el);
     } else if (choice === 'export' && script) {
@@ -1346,6 +1352,7 @@ function bookTile(meta, opts = {}) {
     } else if (choice === 'trash') {
       const ok = await window.neo.deleteBook(meta.id, meta.title);
       if (ok) {
+        await shelveScreenplayOf(meta);
         for (const s of library.shelves) s.bookIds = s.bookIds.filter((b) => b !== meta.id);
         await writeLibrary(library);
         renderShelves();
@@ -1373,6 +1380,8 @@ async function duplicateBook(meta) {
     toast(t('Couldn’t copy the book: {error}', { error: plainError(err) }), 8000);
     return;
   }
+  // (a copy starts without a screenplay: two books can't share one)
+  if (copy.screenplay) { delete copy.screenplay; await writeBookMeta(copy.id, copy); }
   bookMetaCache.set(copy.id, copy);
   // beside the original; a title in a bound book gets its copy on a shelf
   // of its own, so the bound book doesn't print the story twice
@@ -1719,7 +1728,11 @@ async function reshelveBook() {
   const all = await window.neo.listBooks();
   const shelved = new Set(library.shelves.flatMap((s) => [...s.bookIds, ...((s.binding && s.binding.parked) || []).map((p) => p.id)]));
   // a bound book's pages aren't books to write in
-  const loose = all.filter((b) => !shelved.has(b.id) && !b.kind).sort((a, b) => (b.modified || '').localeCompare(a.modified || ''));
+  const metas = new Map();
+  for (const b of all) if (!shelved.has(b.id) && !b.kind) metas.set(b.id, await window.neo.readBookMeta(b.id));
+  // (nor is a screenplay whose book has a tab for it)
+  const tabbed = (b) => { const m = metas.get(b.id); return !!(m && m.scriptOf && all.some((x) => x.id === m.scriptOf)); };
+  const loose = all.filter((b) => !shelved.has(b.id) && !b.kind && !tabbed(b)).sort((a, b) => (b.modified || '').localeCompare(a.modified || ''));
   if (!loose.length) { toast(t('Every book in your library is already on a shelf')); return; }
   const pick = await optionModal(t('Books in your library that aren’t on a shelf'), null,
     loose.map((b) => ({ label: escHtml(b.title), desc: b.author ? escHtml(t('by {author}', { author: b.author })) : '', value: b.id })));

@@ -39,6 +39,7 @@ function setup() {
     stripJunkSpans() {}, syncChapter() {}, spSchedule() {}
   });
   vm.runInContext(between('const SP_TYPES', '\n') + '\n' + between('function spType(', 'function spSetClass('), context);
+  vm.runInContext(between('const SP_SHOT_MARK', '// a shot\'s words') + '\n' + between('const spClassAttr', 'function spCleanMarks('), context);
   vm.runInContext(between('const escHtml', '\n') + '\n' + between('function runHtml(', '// A no-break space'), context);
   vm.runInContext(between('function healStrayNbsp(', '/* ---------- DOCX'), context);
   vm.runInContext(between('function spPaste(', '// Lines joined by a delete'), context);
@@ -63,4 +64,12 @@ test('pasting screenplay-classed HTML into a script gives typed screenplay lines
   assert.ok(prevented, 'the paste is taken over, so the browser does not paste it a second time');
   assert.equal(inserted.length, 1);
   assert.deepEqual(linesOf(inserted[0]), [['character', 'ANNA'], ['dialogue', 'Hello there.'], ['action', 'She leaves.']]);
+});
+
+test('a pasted shot keeps its mark, its capitals and its look', () => {
+  const { spPaste, inserted } = setup();
+  const html = '<p class="sp-shot sp-marked">/ close on Anna</p><p class="sp-shot">THE BELL</p>';
+  spPaste({ clipboardData: { getData: (type) => (type === 'text/html' ? html : '') }, preventDefault() {} },
+    { querySelector: () => null, querySelectorAll: () => [] }, 'ch-1');
+  assert.match(inserted.join(''), /<p class="sp-shot sp-marked">\/ close on Anna<\/p><p class="sp-shot"[^>]*>THE BELL<\/p>/);
 });
