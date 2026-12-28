@@ -17,6 +17,7 @@
 
 const SCRIPT_SHOT_MARK = '/';
 const SCRIPT_PLAIN_MARK = '!'; // Fountain's own: this line is action, whatever it looks like
+const SCRIPT_PAIR_MARK = '^'; // Fountain's own: after a name, this speech is said together with the one before it
 const SCRIPT_WORDS = ['label', 'jump', 'call', 'menu', 'if', 'elif', 'else', 'end', 'return'];
 const SCRIPT_SCREEN_WORDS = ['SUPER', 'TITLE CARD', 'CHYRON'];
 const SCRIPT_CAMERA_WORDS = ['INSERT', 'CLOSE ON', 'CLOSE UP', 'CLOSE-UP', 'CLOSEUP', 'EXTREME CLOSE', 'MEDIUM CLOSE', 'ECU', 'ANGLE ON', 'NEW ANGLE', 'REVERSE ANGLE', 'POV',
@@ -75,6 +76,31 @@ function scriptCondition(text) {
 }
 
 const scriptIsShot = (t) => String(t || '').trimStart().startsWith(SCRIPT_SHOT_MARK);
+
+// Two people at once: whether a name carries the mark, and the name without it
+const scriptIsSecond = (t) => scriptTidy(t).endsWith(SCRIPT_PAIR_MARK);
+const scriptNoPairMark = (t) => String(t || '').replace(/\s*\^\s*$/, '');
+// The pairs in a script: [{ first, second, to }], the lines of the two names
+// and where the second speech ends (the line after it). A pair is two
+// speeches with nothing between them but a shot or an empty line, the second
+// name with the mark; a line that starts a page of its own (newPage) keeps
+// them apart. Two at the most: a third with the mark has nobody left
+function scriptPairs(lines) {
+  const kind = lines.map(({ type, text }) => (!scriptTidy(text) ? 'gap' : type === 'character' ? 'name' : type === 'dialogue' || type === 'paren' ? 'said' : type === 'shot' ? 'gap' : 'other'));
+  const out = [];
+  let before = -1; // the name of the speech right above, still free
+  for (let i = 0; i < lines.length; i++) {
+    if (kind[i] === 'other') before = -1;
+    if (kind[i] !== 'name') continue;
+    let to = i + 1;
+    for (let k = to; k < lines.length && (kind[k] === 'said' || kind[k] === 'gap'); k++) if (kind[k] === 'said') to = k + 1;
+    if (before >= 0 && scriptIsSecond(lines[i].text) && !lines.slice(before + 1, to).some((l) => l.newPage)) {
+      out.push({ first: before, second: i, to });
+      before = -1;
+    } else before = i;
+  }
+  return out;
+}
 
 // Ren'Py's words, or null. Capitals don't matter in the word, and a colon
 // at the end is as good as none
@@ -153,6 +179,7 @@ function scriptTokens(text, is) {
     }
   };
   if (is.plain) out.push([from, from + 1, 'word']);
+  else if (is.kind === 'speaker') { if (raw[to - 1] === SCRIPT_PAIR_MARK) out.push([to - 1, to, 'word']); }
   else if (is.kind === 'shot' && raw[from] === SCRIPT_SHOT_MARK) out.push([from, from + 1, 'word']);
   else if (is.kind === 'game') out.push([from, from + 1, 'word'], [from + 1, to, 'game']);
   else if (is.kind === 'screen') out.push([from, raw.indexOf(':') + 1, 'word']);
@@ -200,16 +227,17 @@ function scriptNearest(name, pool) {
 
 // The whole script, line by line, with what's open around each line.
 // lines: [{ type, text }], type one of the screenplay elements. Gives, for
-// each, what scriptLine does, or speaker, speech, aside, transition
+// each, what scriptLine does, or speaker, speech, aside, transition. Two
+// speakers who talk at once each have over: the line of the other's name
 function scriptRead(lines) {
   const open = [];
   let who = '';
-  return lines.map(({ type, text }) => {
+  const read = lines.map(({ type, text }) => {
     const s = scriptTidy(text);
     let is;
     if (!s) is = { kind: 'empty' };
     else if (type === 'character') {
-      who = s.replace(/\s*\^$/, '').replace(/(?:\s*\([^)]*\))*\s*$/, '').toUpperCase();
+      who = scriptNoPairMark(s).replace(/(?:\s*\([^)]*\))*\s*$/, '').toUpperCase();
       is = { kind: 'speaker', name: who, voice: (s.match(/\([^)]*\)/g) || []).map((x) => x.slice(1, -1)) };
     } else if (type === 'dialogue') is = { kind: 'speech', who, text: s };
     else if (type === 'paren') is = { kind: 'aside', who, text: s };
@@ -222,6 +250,8 @@ function scriptRead(lines) {
     is.depth = open.length;
     return is;
   });
+  for (const { first, second } of scriptPairs(lines)) { read[first].over = second; read[second].over = first; }
+  return read;
 }
 
 // What to look at in a script: [{ line, code, ...facts, fix }]. The words
@@ -317,6 +347,12 @@ function scriptCheck(lines) {
   often('choice', (x) => x.sort.toLowerCase(), 'sort-like', (s, a, b) => { const k = s.lastIndexOf('('); return s.slice(0, k) + swap(s.slice(k), a, b); });
 
   is.forEach((x, i) => {
+    // the mark for two at once, and nobody to talk at once with
+    if (x.kind === 'speaker' && x.name && scriptIsSecond(lines[i].text) && !(x.over < i)) {
+      let k = i - 1;
+      while (k >= 0 && !['speaker', 'direction', 'heading', 'transition'].includes(is[k].kind)) k--;
+      say(i, k >= 0 && is[k].kind === 'speaker' && is[k].over < k ? 'third-voice' : 'no-pair', { name: x.name }, { set: scriptNoPairMark(text(i)) });
+    }
     // a name with nothing said under it
     if (x.kind === 'speaker') {
       let k = i + 1;
@@ -345,5 +381,5 @@ function scriptCheck(lines) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { SCRIPT_WORDS, SCRIPT_SCREEN_WORDS, SCRIPT_CAMERA_WORDS, SCRIPT_SEQUENCE_WORDS, SCRIPT_TRANSITIONS, scriptTidy, scriptStraight, scriptCondition,
-    scriptIsShot, scriptGameLine, scriptChoice, scriptLine, scriptNearest, scriptTokens, scriptRead, scriptCheck };
+    scriptIsShot, scriptIsSecond, scriptNoPairMark, scriptPairs, scriptGameLine, scriptChoice, scriptLine, scriptNearest, scriptTokens, scriptRead, scriptCheck };
 }

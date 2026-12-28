@@ -74,6 +74,19 @@ const SCRIPT_HELP = [
       ],
       mistakes: [{ script: '(whispering)', finds: [], reads: ['direction'], note: 'With no speech above it, it’s a stage direction.' }],
       blank: { script: 'NAME\n(how it’s said)\nWhat they say.', pick: 'NAME' } },
+    { id: 'together', title: 'Two people at once', glance: 'OTTO ^',
+      what: 'Type both speeches, one under the other. Then tap **At once**, the button beside the second one. They move side by side, and the second name gets a `^`. You can also type the `^` yourself, after the name. To put them back one after the other, tap **Take turns** or delete the `^`.',
+      does: 'Both voices start together and run over each other. Without it, the second one waits until the first has finished.',
+      examples: [
+        { script: 'JUNE\nThe light’s gone out.\n\nOTTO ^\nWho’s on the stairs?' },
+        { script: 'JUNE\n(into the phone)\nNo, he’s here. He’s wet through, he won’t sit down, and he keeps looking at the door.\n\nOTTO (O.S.) ^\n(to himself)\nLeft at the buoy. Left again.', note: 'Brackets work as they always do. Neither speech has to be as long as the other.' },
+        { script: 'OTTO\nIt was never\n/ the coat, dripping\nlocked.\n\nJUNE ^\nYou had the key.', note: 'A cut in the middle of one of them.' }
+      ],
+      mistakes: [
+        { script: 'JUNE\nWho’s there?\n\nShe lifts the lamp.\n\nOTTO ^\nOnly me.', finds: ['no-pair'], note: 'Something stands between the two. Put the stage direction above both speeches, or below them.' },
+        { script: 'JUNE\nGo.\n\nOTTO ^\nStay.\n\nJUNE ^\nGo now.', finds: ['third-voice'], note: 'Two speeches at a time. For a crowd, write one speech and give it a name like `EVERYONE`.' }
+      ],
+      blank: { script: 'FIRST NAME\nWhat they say.\n\nSECOND NAME ^\nWhat they say.', pick: 'FIRST NAME' } },
     { id: 'shot', title: 'Shot', glance: '/ close on her hands',
       what: 'What the camera sees. Start the line with a slash, then use your own words. It gets a color of its own and a bar in the margin.',
       does: 'Each shot is one frame of the storyboard and one camera in the game. It holds until the next shot, so every line under it is seen from there. A new place or label starts without one.',
@@ -388,8 +401,16 @@ function scriptHelpPage(lines, bad = []) {
 const scriptHelpEl = (tag, cls, text) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
-  // (`words to type` stand out)
-  if (text !== undefined) el.append(...String(text).split('`').map((x, i) => { if (!(i % 2)) return x; const c = document.createElement('code'); c.textContent = x; return c; }));
+  // (`words to type` stand out, and **a button's name**)
+  if (text !== undefined) {
+    String(text).split(/(`[^`]*`|\*\*[^*]+\*\*)/).forEach((x) => {
+      const mark = /^`/.test(x) ? 'code' : /^\*\*/.test(x) ? 'b' : '';
+      if (!mark) { el.append(x); return; }
+      const c = document.createElement(mark);
+      c.textContent = mark === 'b' ? x.slice(2, -2) : x.slice(1, -1);
+      el.append(c);
+    });
+  }
   return el;
 };
 function scriptHelpPair(x, bad) {
@@ -478,6 +499,7 @@ function scriptHelpStart() {
       <dt>A line underlined, with ! beside it</dt><dd>Something doesn’t work. Tap the ! to see what, often with a fix to take. NEO never changes a line by itself.</dd>
       <dt>A small … beside a line</dt><dd>Nothing is written under it yet.</dd>
       <dt>Tab, and ⌘1 to ⌘7</dt><dd>With a keyboard: the next kind of line, or a kind of your choice.</dd>
+      <dt>⌘8</dt><dd>Two people talk at once, or one after the other again.</dd>
     </dl>`;
   return el;
 }
@@ -542,6 +564,7 @@ function showScriptHelp(at = '') {
   const close = () => {
     scriptHelpWas = text.scrollTop;
     document.removeEventListener('keydown', keys, true);
+    window.removeEventListener('resize', pairs);
     bd.remove();
     if (focused && focused.isConnected && focused !== document.body) focused.focus({ preventScroll: true });
     if (range && range.startContainer.isConnected && range.endContainer.isConnected) { sel.removeAllRanges(); sel.addRange(range); }
@@ -594,7 +617,12 @@ function showScriptHelp(at = '') {
     }
   };
   document.addEventListener('keydown', keys, true);
+  // two people at once: side by side here too, once it can be measured
+  const pairs = () => { if (bd.isConnected) for (const box of bd.querySelectorAll('.sh-page')) { const ps = [...box.children]; spPlacePairs(ps, spMarkPairs(ps, spLinesOf(ps))); } };
   document.body.appendChild(bd);
+  pairs();
+  window.addEventListener('resize', pairs);
+  if (document.fonts) document.fonts.load('1em "Courier Prime"').then(pairs).catch(() => {});
   text.focus({ preventScroll: true });
   if (at) go(at); else text.scrollTop = scriptHelpWas;
   follow();

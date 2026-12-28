@@ -1,5 +1,5 @@
 {
-  "about": "What each line of a script is. Shared by NEO's tests and by anything else that reads a script. \"in\": the element the line has in NEO, action when left out. \"menu\": true, a menu is open around it.",
+  "about": "What each line of a script is. Shared by NEO's tests and by anything else that reads a script. \"in\": the element the line has in NEO, action when left out. \"menu\": true, a menu is open around it. \"pairs\": two people at once, with, for each line, the line of the other's name.",
   "lines": [
     { "text": "label kitchen_1", "is": { "kind": "label", "name": "kitchen_1" } },
     { "text": "Label kitchen_1:", "is": { "kind": "label", "name": "kitchen_1" }, "why": "capitals and a last colon don't matter" },
@@ -63,6 +63,16 @@
     { "text": "(beat)", "in": "paren", "is": { "kind": "aside" } },
     { "text": "ANNA (O.S.)", "in": "character", "is": { "kind": "speaker", "name": "ANNA", "voice": ["O.S."] } }
   ],
+  "pairs": [
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."]], "over": [2, null, 0, null], "why": "a ^ after the second name: both talk at once" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO"], ["dialogue", "Stay."]], "over": [null, null, null, null] },
+    { "script": [["character", "ANNA (O.S.)"], ["paren", "(low)"], ["dialogue", "Go."], ["shot", "/ the door"], ["dialogue", "Now."], ["character", "BO (V.O.)^"], ["paren", "(tired)"], ["dialogue", "Stay."], "Rain."], "over": [5, null, null, null, null, 0, null, null, null], "why": "brackets and a cut are part of a speech, and the space before the ^ doesn't matter" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], "", ["character", "BO ^"], ["dialogue", "Stay."]], "over": [3, null, null, 0, null], "why": "an empty line between them doesn't matter" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], "She stops.", ["character", "BO ^"], ["dialogue", "Stay."]], "over": [null, null, null, null, null], "why": "a stage direction between them does" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."], ["character", "CY ^"], ["dialogue", "Why?"]], "over": [2, null, 0, null, null, null], "why": "two at the most" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."], ["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."]], "over": [2, null, 0, null, 6, null, 4, null], "why": "two pairs in a row" },
+    { "script": [["character", "ANNA ^"], ["dialogue", "2 ^"], "BO ^"], "over": [null, null, null], "why": "nobody before her, and in anything but a name a ^ is a ^" }
+  ],
   "checks": [
     { "script": ["label a_1", "jump b_1", "label b_2", "label c_9"], "finds": [[1, "no-label"]] },
     { "script": ["label a_1", "jump a_1", "Jump A_1"], "finds": [[2, "never-reached"]] },
@@ -75,6 +85,9 @@
     { "script": ["label a_1", "jump a 1"], "finds": [[1, "name-shape"]] },
     { "script": ["$ lied = True", ["character", "ANNA"], ["dialogue", "jump kitchen_1"], ["character", "ANNA"], ["dialogue", "If only"]], "finds": [[2, "spoken-word"]] },
     { "script": [["character", "ANNA"], ["dialogue", "Hi."], ["character", "ANNA"], ["dialogue", "Hi."], ["character", "ANAN"], ["dialogue", "Hi."], ["character", "BO"]], "finds": [[4, "speaker-like"], [6, "nobody-speaks"]] },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."]], "finds": [], "why": "two people at once" },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], "She stops.", ["character", "BO ^"], ["dialogue", "Stay."]], "finds": [[3, "no-pair"]] },
+    { "script": [["character", "ANNA"], ["dialogue", "Go."], ["character", "BO ^"], ["dialogue", "Stay."], ["character", "ANNA ^"], ["dialogue", "No."]], "finds": [[4, "third-voice"]] },
     { "script": ["menu", "\"A.\" (gentle)", "x", "\"B.\" (gentle)", "x", "\"C.\" (gentel)", "x", "end"], "finds": [[5, "sort-like"]] }
   ]
 }

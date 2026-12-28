@@ -2966,7 +2966,7 @@ let poetryState = false;
 let flushState = false;
 // A script open in the window: the Format menu offers its elements (the
 // keys are the editor's own, ⌘1–⌘7), and Export its two ways out
-let scriptState = { on: false, element: null, underline: false, contd: true };
+let scriptState = { on: false, element: null, underline: false, contd: true, pair: false };
 const SCRIPT_ELEMENTS = ['heading', 'action', 'character', 'paren', 'dialogue', 'transition', 'shot'];
 // the script line a right-click is on: { pageBreak } (whether it starts a
 // page already), or null when the click wasn't on one
@@ -2979,9 +2979,9 @@ ipcMain.on('script:context', (e, st) => {
 });
 ipcMain.on('script:state', (_e, st) => {
   st = st || {};
-  const next = { on: !!st.on, element: SCRIPT_ELEMENTS.includes(st.element) ? st.element : null, underline: !!st.underline, contd: st.contd !== false };
+  const next = { on: !!st.on, element: SCRIPT_ELEMENTS.includes(st.element) ? st.element : null, underline: !!st.underline, contd: st.contd !== false, pair: !!st.pair };
   const bookOpen = !!st.book;
-  if (bookOpen === bookOpenState && next.on === scriptState.on && next.element === scriptState.element && next.underline === scriptState.underline && next.contd === scriptState.contd) return;
+  if (bookOpen === bookOpenState && next.on === scriptState.on && next.element === scriptState.element && next.underline === scriptState.underline && next.contd === scriptState.contd && next.pair === scriptState.pair) return;
   scriptState = next;
   bookOpenState = bookOpen;
   try { buildMenu(); } catch (err) { logError('menu', err); }
@@ -3381,6 +3381,12 @@ function buildMenu() {
           type: 'radio',
           checked: scriptState.element === value
         })) : []),
+        ...(scriptState.on ? [{
+          label: t('Two at Once'),
+          ...pageKey('CmdOrCtrl+8', () => sendToWindow({ type: 'scriptPair' })),
+          type: 'checkbox',
+          checked: scriptState.pair
+        }] : []),
         // the script's own style, kept with that script
         ...(scriptState.on ? [
           { type: 'separator' },

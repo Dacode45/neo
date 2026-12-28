@@ -257,6 +257,51 @@ async function main() {
         await js(`document.querySelector('#script-help .sh-done').click()`);
         if (shots && name !== 'phone') await shoot(name + '-0-script');
       });
+
+      await test(`two people at once, side by side: ${name}`, async () => {
+        const p = (cls, words) => '<p' + (cls ? ' class="sp-' + cls + '"' : '') + '>' + words + '</p>';
+        const html = p('heading', 'INT. LAMP ROOM - NIGHT') + p('', 'The bulb hums. Someone is on the stairs.') + p('character', 'JUNE') + p('paren', '(into the phone)') + p('dialogue', 'No, he’s here. He’s wet through, he won’t sit down, and he keeps looking at the door.')
+          + p('character', 'OTTO (O.S.) ^') + p('paren', '(to himself)') + p('dialogue', 'Left at the buoy. Left again.') + p('', 'She covers the phone with her hand.')
+          + p('character', 'JUNE') + p('dialogue', 'Otto.') + p('character', 'OTTO') + p('dialogue', 'What?') + p('', 'Nothing. The bulb.');
+        await js(`(() => { const body = document.querySelector('.chapter-body'); body.innerHTML = ${JSON.stringify(html)}; syncChapter(body, book.chapterOrder[0]); body.focus(); document.getElementById('paper-scroll').scrollTop = 0; })()`);
+        const at = (k, off) => js(`(() => { placeCaret(document.querySelector('.chapter-body').children[${k}].firstChild, ${off}); spRepaginate(); document.getElementById('paper-scroll').scrollTop += document.querySelector('.chapter-body').getBoundingClientRect().top - 120; })()`);
+        const look = () => js(`(() => {
+          const ps = [...document.querySelector('.chapter-body').children];
+          const box = (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
+          const b = document.querySelector('#sp-pair');
+          return { narrow: document.querySelector('#paper').classList.contains('narrow'), ps: ps.map(box), wide: ps.slice(1).filter((q) => q.scrollWidth > q.clientWidth + 2).map((q) => q.textContent), button: b && { ...box(b), says: b.textContent }, page: box(document.querySelector('#chapters')), high: innerHeight };
+        })()`);
+        await at(7, 4);
+        await tick(300);
+        let now = await look();
+        assert.equal(now.narrow, name === 'phone');
+        const [june, , said, otto, , left, after] = now.ps.slice(2);
+        assert.ok(Math.abs(june.top - otto.top) <= 1, JSON.stringify([june, otto]));
+        for (const a of now.ps.slice(2, 5)) for (const b of now.ps.slice(5, 8)) assert.ok(a.right <= b.left, 'the columns don\'t touch');
+        assert.ok(left.bottom <= after.top && said.bottom <= after.top, 'what follows is under both');
+        for (const q of now.ps) assert.ok(q.left >= now.page.left && q.right <= now.page.right + 1);
+        assert.deepEqual(now.wide, []);
+        assert.equal(now.button.says, 'Take turns');
+        assert.ok(now.button.bottom <= otto.top + 3 && now.button.bottom - now.button.top < 24 && now.button.left >= now.page.left && now.button.right <= now.page.right, JSON.stringify(now.button));
+        await shoot(name + '-two-on');
+        await at(12, 2);
+        await tick(300);
+        now = await look();
+        assert.equal(now.button.says, 'At once');
+        assert.ok(Math.abs(now.button.top - now.ps[11].top) < 12);
+        await shoot(name + '-two-off');
+        await js(`document.querySelector('#sp-pair').click()`);
+        await tick(300);
+        now = await look();
+        assert.ok(Math.abs(now.ps[9].top - now.ps[11].top) <= 1);
+        assert.equal(await js(`document.activeElement === document.querySelector('.chapter-body')`), true, 'the keyboard stays up');
+        await js(`showScriptHelp('together')`);
+        await tick(200);
+        const help = await js(`[...document.querySelectorAll('#sh-together .sh-page')].slice(0, 3).map((x) => [x.querySelector('[data-side="a"]').getBoundingClientRect().top, x.querySelector('[data-side="b"]').getBoundingClientRect().top].map(Math.round))`);
+        for (const [a, b] of help) assert.ok(Math.abs(a - b) <= 1, JSON.stringify(help));
+        await shoot(name + '-two-help');
+        await js(`document.querySelector('#script-help .sh-done').click()`);
+      });
     }
 
     await test('no uncaught error in all that', async () => { assert.deepEqual(errors, []); });

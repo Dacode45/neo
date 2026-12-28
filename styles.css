@@ -2202,6 +2202,32 @@ body.night #paper.script #chapters { box-shadow: 0 4px 30px rgba(0,0,0,0.7); }
 .sp-geom > p.sp-paren { margin-left: 9.6em; width: 15.3em; --ind: 9.6em; }
 .sp-geom > p.sp-dialogue { margin-left: 6em; width: 21.3em; --ind: 6em; }
 .sp-geom > p.sp-transition { text-align: right; }
+/* two people at once: a column each. The second speech stands under the first
+   in the page and is moved up beside it, --up lines; --room keeps the space
+   the first one needs when it's the longer (spPlacePairs in app/screenplay.js) */
+.sp-geom { --line: 1em; }
+.sp-geom > p[data-side] { width: 17.1em; margin-left: 0; --ind: 0em; }
+.sp-geom > p[data-side="b"] { margin-left: 19.2em; --ind: 19.2em; }
+.sp-geom > p.sp-character[data-side] { width: 13.5em; margin-left: 3.6em; --ind: 3.6em; }
+.sp-geom > p.sp-character[data-side="b"] { margin-left: 22.8em; --ind: 22.8em; }
+.sp-geom > p.sp-paren[data-side] { width: 13.5em; margin-left: 1.8em; --ind: 1.8em; }
+.sp-geom > p.sp-paren[data-side="b"] { margin-left: 21em; --ind: 21em; }
+.script-body > p[data-side="b"][data-up]:not(:first-child) { margin-top: calc(var(--up) * -1 * var(--line)); }
+.script-body > p[data-side="b"][data-room] { padding-bottom: calc(var(--room) * var(--line)); }
+/* the button beside the speech that says so, or takes it back */
+#sp-pair {
+  position: absolute; z-index: 2; transform: translate(-100%, 0); height: 26px; min-height: 0; margin-top: -4px; padding: 0 11px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, var(--paper)); border-radius: 13px;
+  background: var(--paper); color: color-mix(in srgb, var(--ink) 80%, var(--paper)); font: 500 13px/24px system-ui, sans-serif; cursor: pointer;
+}
+/* (in the empty line above the two, and on a phone, where a line is all the room there is) */
+#sp-pair.above, #paper.narrow #sp-pair { height: 20px; font-size: 12px; line-height: 18px; margin-top: 0; }
+#sp-pair.above, #paper.narrow #sp-pair.above { transform: translate(-100%, -100%); margin-top: 1px; }
+/* a finger needs more room than it shows */
+#sp-pair::before { content: ''; position: absolute; inset: -11px -8px; }
+#sp-pair.above::before { inset: -18px -8px -4px; }
+#sp-pair:hover { color: var(--ink); border-color: var(--ink); }
+#sp-pair:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* a new page: the rest of the last page, its foot, the gap, the next page's
    head with its number. Page one has its number in the head it already has
@@ -2254,7 +2280,7 @@ body.night .script-body, body.night #sp-checks { --sc-word: #ff9cc8; --sc-name: 
 #paper.script { position: relative; }
 #sp-checks { position: absolute; top: 0; right: 4px; width: 0; height: 0; --sc-bad: #b3261a; }
 .sp-check {
-  position: absolute; right: 0; width: 26px; height: 26px; margin-top: -4px; padding: 0; border: none; border-radius: 50%;
+  position: absolute; right: 0; width: 26px; height: 26px; min-height: 0; margin-top: -4px; padding: 0; border: none; border-radius: 50%;
   background: var(--sc-bad); color: var(--paper); font: 700 15px/26px system-ui, sans-serif; text-align: center; cursor: pointer;
 }
 /* a finger needs more room than the dot shows */
@@ -2307,6 +2333,12 @@ body.night #nav-list .sp-found .n-label { color: #ff8a70; }
 .sp-narrow > p.sp-paren { margin-left: 4.5em; margin-right: 3em; --ind: 4.5em; }
 .sp-narrow > p.sp-dialogue { margin-left: 2.5em; margin-right: 2em; --ind: 2.5em; }
 .sp-narrow > p.sp-transition { text-align: right; }
+/* two people at once, on half a phone's width each */
+.sp-narrow { --line: 1.3em; }
+.sp-narrow > p[data-side] { margin-left: 0; margin-right: 52%; --ind: 0em; }
+.sp-narrow > p[data-side="b"] { margin-left: 52%; margin-right: 0; }
+.sp-narrow > p.sp-character[data-side], .sp-narrow > p.sp-paren[data-side] { margin-right: 52%; padding-left: 0.6em; }
+.sp-narrow > p.sp-character[data-side="b"], .sp-narrow > p.sp-paren[data-side="b"] { margin-left: 52%; margin-right: 0; }
 .sp-narrow > p[data-pg][data-fill] { margin-top: 2.6em !important; }
 .sp-narrow > p[data-pg]::before {
   content: attr(data-pg) '.';

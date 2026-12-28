@@ -29,6 +29,8 @@ const NOVEL = {
 };
 const SCRIPT = '<p class="sp-heading">INT. KITCHEN - NIGHT</p><p>Fog. If he runs, she follows.</p><p class="sp-shot">THE BELL</p><p class="sp-shot">close on the bell</p><p>He waits.</p><p>Menu</p><p>end</p><p>"Quoted," on a sign.</p><p>!Loud</p>'
   + '<p class="sp-character">ANNA (O.S.)</p><p class="sp-paren">(quietly)</p><p class="sp-dialogue">Three <i>nights</i>. jump back.</p><p class="sp-character">BO</p><p class="sp-dialogue">menu</p><p class="sp-transition">CUT TO:</p><p class="sp-heading">EXT. DOCK - DAY</p><p data-newpage="">$5 on the table.</p><p><br></p>';
+// two people at once: a ^ on a name was only a letter before NEO showed them side by side
+const TWO = '<p class="sp-character">ANNA</p><p class="sp-dialogue">Go. Take the coat, the key and the lamp, and don\'t stop on the bridge.</p><p class="sp-character">BO ^</p><p class="sp-paren">(low)</p><p class="sp-dialogue">Stay.</p><p>Rain.</p><p class="sp-character">CY^</p><p class="sp-dialogue">Why?</p>';
 const when = '2026-12-01T10:00:00.000Z';
 const write = (id, meta, chapters, extra = {}) => {
   const dir = path.join(root, id);
@@ -39,9 +41,10 @@ const write = (id, meta, chapters, extra = {}) => {
 };
 write('book-novel', { title: 'Old Novel', chapterTitles: { c1: 'One', c2: 'Two' } }, NOVEL, { 'notes.html': '<p>A note.</p>', 'outline.html': '' });
 write('book-script', { title: 'Old Script', format: 'screenplay' }, { c1: SCRIPT });
+write('book-two', { title: 'Old Two', format: 'screenplay' }, { c1: TWO });
 fs.writeFileSync(path.join(root, 'library.json'), JSON.stringify({
   authorName: 'A. Writer', penNames: [], firstRunDone: true, moreFeatures: true, pageTheme: 'night',
-  shelves: [{ id: 'shelf-1', name: 'Works in Progress', bookIds: ['book-novel', 'book-script'] }]
+  shelves: [{ id: 'shelf-1', name: 'Works in Progress', bookIds: ['book-novel', 'book-script', 'book-two'] }]
 }));
 const file = (id, ch) => fs.readFileSync(path.join(root, id, 'chapters', ch + '.html'), 'utf8');
 
@@ -76,7 +79,7 @@ const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
 test('both are on the shelf', async () => {
-  assert.deepEqual(await js(`library.shelves[0].bookIds`), ['book-novel', 'book-script']);
+  assert.deepEqual(await js(`library.shelves[0].bookIds`), ['book-novel', 'book-script', 'book-two']);
 });
 
 test('a novel opened, looked through and closed is the same on disk', async () => {
@@ -95,6 +98,17 @@ test('a script opened and closed is the same on disk, its lines what they were',
     'heading action shot shot action action action action action character paren dialogue character dialogue transition heading action action');
   await shut();
   assert.equal(file('book-script', 'c1'), SCRIPT);
+});
+
+test('a script with a ^ on its names is the same on disk too', async () => {
+  await open('book-two');
+  await js(`spRepaginate()`);
+  await shut();
+  assert.equal(file('book-two', 'c1'), TWO);
+  await open('book-two');
+  await type(0, 4, ' Please.');
+  await shut();
+  assert.equal(file('book-two', 'c1'), TWO.replace('Stay.', 'Stay. Please.'));
 });
 
 test('a word typed in each changes that line and nothing else', async () => {
