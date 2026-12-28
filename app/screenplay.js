@@ -1242,8 +1242,8 @@ function spMarkLines(ps, lines) {
 }
 function spClearLines() {
   spFound = [];
-  const layer = $('#sp-checks');
-  if (layer) layer.remove();
+  spPairOn = false;
+  for (const id of ['#sp-checks', '#sp-pair']) if ($(id)) $(id).remove();
   if (window.CSS && CSS.highlights) for (const what of ['word', 'name', 'said', 'flag', 'value', 'game']) CSS.highlights.delete('neo-script-' + what);
 }
 // the buttons in the margin, over the paper and no part of it
