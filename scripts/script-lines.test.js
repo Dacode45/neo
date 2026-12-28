@@ -3,13 +3,27 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const examples = require('./script-lines.examples.json');
-const { scriptRead, scriptCheck, scriptCondition, scriptNearest, scriptTokens } = require('../app/script-lines.js');
+const { scriptRead, scriptCheck, scriptCondition, scriptNearest, scriptTokens, scriptPairs } = require('../app/script-lines.js');
 
 test('what each line of a script is, from the shared examples', () => {
   for (const { text, in: type = 'action', menu, is } of examples.lines) {
     const read = scriptRead([...(menu ? [{ type: 'action', text: 'menu' }] : []), { type, text }]).pop();
     for (const [k, v] of Object.entries(is)) assert.deepEqual(read[k], v, `${JSON.stringify(text)}: ${k} is ${JSON.stringify(read)}`);
   }
+});
+
+const linesOf = (script) => script.map((l) => (typeof l === 'string' ? { type: 'action', text: l } : { type: l[0], text: l[1] }));
+test('who talks at once with whom, from the shared examples', () => {
+  for (const { script, over } of examples.pairs) {
+    const read = scriptRead(linesOf(script));
+    assert.deepEqual(read.map((x) => (x.over === undefined ? null : x.over)), over, JSON.stringify(script));
+    for (const x of read) if (x.kind === 'speaker') assert.doesNotMatch(x.name, /\^/);
+  }
+  const two = linesOf(examples.pairs[0].script);
+  assert.deepEqual(scriptPairs(two), [{ first: 0, second: 2, to: 4 }]);
+  two[2].newPage = true;
+  assert.deepEqual(scriptPairs(two), [], 'a page of its own keeps them apart');
+  assert.deepEqual(scriptTokens(' Bo ^ ', { kind: 'speaker', name: 'BO' }), [[4, 5, 'word']]);
 });
 
 test('what the check finds, from the shared examples', () => {

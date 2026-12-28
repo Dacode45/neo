@@ -36,7 +36,7 @@ test('the examples: plenty of them, and the check has nothing to say about any',
 });
 
 test('each part shows the kind of line it is about', () => {
-  const want = { place: 'heading', direction: 'direction', speech: 'speech', aside: 'aside', shot: 'shot', cut: 'shot', camera: 'shot', transition: 'transition', screen: 'screen', label: 'label', jump: 'jump', menu: 'menu', kind: 'choice', sometimes: 'choice', flag: 'game', if: 'if', end: 'end', call: 'call' };
+  const want = { place: 'heading', direction: 'direction', speech: 'speech', aside: 'aside', together: 'speaker', shot: 'shot', cut: 'shot', camera: 'shot', transition: 'transition', screen: 'screen', label: 'label', jump: 'jump', menu: 'menu', kind: 'choice', sometimes: 'choice', flag: 'game', if: 'if', end: 'end', call: 'call' };
   for (const [id, kind] of Object.entries(want)) {
     const x = parts.find((p) => p.id === id);
     for (const e of x.examples.slice(0, 1)) assert.ok(kinds(linesOf(e)).includes(kind), `${id}: ${kinds(linesOf(e))}`);
@@ -53,6 +53,15 @@ test('a cut in a speech stays in the speech, and what is said goes on after it',
     assert.equal(k[0], 'speaker');
     assert.equal(k.filter((x) => x === 'speaker').length, 1);
     assert.equal(k[k.length - 1], 'speech');
+  }
+});
+
+test('two people at once: every example is a pair, and each reads as said together', () => {
+  for (const e of parts.find((p) => p.id === 'together').examples) {
+    const read = rules.scriptRead(linesOf(e));
+    const [a, b] = read.filter((x) => x.kind === 'speaker');
+    assert.equal(read[a.over], b, e.script);
+    assert.equal(read[b.over], a, e.script);
   }
 });
 

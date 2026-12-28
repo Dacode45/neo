@@ -306,6 +306,7 @@ function shortcutSections() {
       ['Tab', tk('Take the gray suggestion, or step to the next element'), tk('In a speech, Tab trades dialogue and parenthetical. Shift+Tab steps back.')],
       ['→', tk('Take the gray suggestion')],
       [K('⌘1–⌘7', 'Ctrl+1–Ctrl+7'), tk('Scene heading, action, character, parenthetical, dialogue, transition, shot')],
+      [K('⌘8', 'Ctrl+8'), tk('Two people talk at once, or one after the other')],
       [['INT.', 'EXT.'], tk('At the start of a line: a scene heading')],
       [[SP_SHOT_MARK], tk('At the start of a line: a shot, for what the camera sees'), tk('In the middle of a speech, press Enter where the cut goes and start the line with it.')],
       [KPH, tk('Insert a placeholder note')],

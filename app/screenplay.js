@@ -177,7 +177,8 @@ function spPaginate(items, perPage = SP_LINES_PER_PAGE) {
   for (let i = 0; i < n;) {
     let j = i + 1;
     // (a line the writer starts a page with begins a block of its own)
-    if (items[i].type === 'character') while (j < n && (items[j].type === 'dialogue' || items[j].type === 'paren') && !items[j].newPage) j++;
+    if (items[i].side) { while (j < n && items[j].side === 'a') j++; while (j < n && items[j].side === 'b') j++; }
+    else if (items[i].type === 'character') while (j < n && (items[j].type === 'dialogue' || items[j].type === 'paren') && !items[j].newPage) j++;
     blocks.push([i, j]);
     i = j;
   }
@@ -185,10 +186,17 @@ function spPaginate(items, perPage = SP_LINES_PER_PAGE) {
   let page = 1;
   let used = 0;
   const above = (x, top) => (top || x === 0 ? 0 : items[x].marked ? 1 : SP_BEFORE[items[x].type] || 0);
-  const height = (b, top) => {
+  const tall = (from, to, top) => {
     let h = 0;
-    for (let x = b[0]; x < b[1]; x++) h += items[x].lines + above(x, top && x === b[0]);
+    for (let x = from; x < to; x++) h += items[x].lines + above(x, top && x === from);
     return h;
+  };
+  // two people at once (side: 'a', then 'b') stand side by side: as high as
+  // the longer of the two. The first line of the second, or 0
+  const second = (b) => { for (let x = b[0]; x < b[1]; x++) if (items[x].side === 'b') return x; return 0; };
+  const height = (b, top) => {
+    const m = second(b);
+    return m ? above(b[0], top) + Math.max(tall(b[0], m, true), tall(m, b[1], true)) : tall(b[0], b[1], top);
   };
   blocks.forEach((b, bi) => {
     let need = height(b, used === 0);
@@ -201,14 +209,22 @@ function spPaginate(items, perPage = SP_LINES_PER_PAGE) {
       page++;
       used = 0;
     }
+    // (what the block takes, for a scene's length, is on its first line)
+    at[b[0]].takes = height(b, used === 0);
+    const m = second(b);
+    let head = null; // where the pair starts
+    let foot = null; // where its first speech ends
     for (let x = b[0]; x < b[1]; x++) {
-      at[x].before = above(x, used === 0 && x === b[0]);
+      if (x === m && m) { foot = [page, used]; [page, used] = head; }
+      at[x].before = above(x, x === m && m ? true : used === 0 && x === b[0]);
+      if (x === b[0]) head = [page, used + at[x].before];
       at[x].page = page;
       at[x].top = used + at[x].before; // the line it starts on
       used += at[x].before + items[x].lines;
       // longer than a page: it runs on over the next one
       while (used > perPage) { used -= perPage; page++; }
     }
+    if (foot && (foot[0] > page || (foot[0] === page && foot[1] > used))) [page, used] = foot;
   });
   return { at, pages: page, used };
 }
@@ -273,8 +289,10 @@ function spToFountain(lines, title = {}) {
     if (l.type === 'heading') out.push(SP_HEAD_RE.test(caps) ? caps : '.' + caps);
     else if (l.type === 'character') {
       // a name Fountain wouldn't take for one on sight ("MAN IN THE BLUE
-      // HAT", "GUARD!") is forced, so the speech comes back as a speech
-      out.push(/\p{Ll}/u.test(caps) ? '@' + text : spLooksLikeCharacter(caps) ? caps : '@' + caps);
+      // HAT", "GUARD!") is forced, so the speech comes back as a speech.
+      // The mark for two at once is Fountain's: last on the line
+      const name = scriptNoPairMark(caps);
+      out.push((/\p{Ll}/u.test(name) ? '@' + scriptNoPairMark(text) : spLooksLikeCharacter(name) ? name : '@' + name) + (scriptIsSecond(caps) ? ' ' + SCRIPT_PAIR_MARK : ''));
       inSpeech = true;
     } else if (l.type === 'transition') out.push(/TO:$/.test(caps) ? caps : '>' + caps);
     else if (l.type === 'shot') out.push(scriptLine(caps).kind === 'shot' ? caps : '!' + caps);
@@ -295,6 +313,8 @@ function spToFountain(lines, title = {}) {
 // A speaker's (CONT'D) is NEO's to draw: one typed in, or carried in from
 // Final Draft or a PDF, comes off the name
 const spDropContd = (t) => String(t || '').replace(/\s*\(\s*cont(?:['’]?d|inued)\s*\)\s*$/i, '').trim();
+// a speaker's name as it comes in: the ^ for two at once stays, after it
+const spNameIn = (t) => spDropContd(scriptNoPairMark(t)) + (scriptIsSecond(t) ? ' ' + SCRIPT_PAIR_MARK : '');
 // lines a PDF's text carries that aren't the script: page numbers, (MORE),
 // CONTINUED
 const SP_PDF_NOISE = /^(?:\d{1,3}[A-Z]?\.|\(MORE\)|\(?CONTINUED\)?:?|CONTINUED:)$/i;
@@ -342,11 +362,11 @@ function spFromFountain(src) {
     if (s.startsWith('>') && s.endsWith('<')) { push('action', s.slice(1, -1).trim()); continue; }
     if (s.startsWith('>')) { push('transition', s.slice(1).trim()); continue; }
     if (s.startsWith('~')) { push('action', s.slice(1).trim()); continue; }
-    if (s.startsWith('@')) { push('character', spDropContd(s.slice(1).trim().replace(/\s*\^$/, ''))); inSpeech = true; continue; }
+    if (s.startsWith('@')) { push('character', spNameIn(s.slice(1).trim())); inSpeech = true; continue; }
     if (SP_HEAD_RE.test(s) && blank(k - 1)) { push('heading', s.replace(/\s*#[^#\s]+#$/, '')); continue; }
     if (spLooksLikeTransition(s) && blank(k - 1) && blank(k + 1)) { push('transition', s); continue; }
     if (blank(k - 1) && !blank(k + 1) && spLooksLikeCharacter(s.replace(/\s*\^$/, ''))) {
-      push('character', spDropContd(s.replace(/\s*\^$/, '')));
+      push('character', spNameIn(s));
       inSpeech = true;
       continue;
     }
@@ -417,7 +437,8 @@ function spRunsFromFountain(t) {
 }
 // Final Draft's .fdx is XML: a <Paragraph Type="…"> per line, its words in
 // <Text Style="Bold+Italic"> runs. Read without a parser, so the same code
-// runs in the tests. Dual dialogue comes in as two speeches in a row.
+// runs in the tests. Dual dialogue, two speeches in a <DualDialogue> of their own,
+// comes in as two speeches in a row, the second with the ^ after its name.
 const SP_FDX_TYPES = {
   'scene heading': 'heading', action: 'action', character: 'character', parenthetical: 'paren',
   dialogue: 'dialogue', transition: 'transition', shot: 'shot', lyrics: 'dialogue', general: 'action'
@@ -431,7 +452,16 @@ function spFdxParas(xml) {
   // as Paragraphs of their own: they come out first, or the heading's own
   // text would be cut off at the first inner </Paragraph>
   xml = xml.replace(/<SceneProperties\b[\s\S]*?<\/SceneProperties>/g, '').replace(/<ScriptNote\b[\s\S]*?<\/ScriptNote>/g, '');
-  xml = xml.replace(/<Paragraph\b[^>]*>\s*<DualDialogue>([\s\S]*?)<\/DualDialogue>\s*<\/Paragraph>/g, '$1');
+  xml = xml.replace(/<Paragraph\b([^>]*)>\s*<DualDialogue\b[^>]*>([\s\S]*?)<\/DualDialogue>\s*<\/Paragraph>/g, (_, own, two) => {
+    let names = 0;
+    let lines = 0;
+    // (a page the pair starts is started by its first line)
+    const page = /\bStartsNewPage="Yes"/i.test(own) ? ' StartsNewPage="Yes"' : '';
+    return two.replace(/<Paragraph\b/g, (tag, at) => {
+      const name = /^<Paragraph\b[^>]*\bType="Character"/i.test(two.slice(at)) && ++names === 2;
+      return tag + (lines++ ? '' : page) + (name ? ' AtOnce="Yes"' : '');
+    });
+  });
   const out = [];
   for (const m of xml.matchAll(/<Paragraph\b([^>]*)>([\s\S]*?)<\/Paragraph>/g)) {
     const runs = [];
@@ -441,7 +471,7 @@ function spFdxParas(xml) {
       const style = spXmlAttr(r[1], 'Style').toLowerCase().split('+');
       runs.push({ text, b: style.includes('bold'), i: style.includes('italic'), u: style.includes('underline'), s: style.includes('strikeout') });
     }
-    out.push({ type: spXmlAttr(m[1], 'Type'), align: spXmlAttr(m[1], 'Alignment').toLowerCase(), runs, newPage: /^yes$/i.test(spXmlAttr(m[1], 'StartsNewPage')) });
+    out.push({ type: spXmlAttr(m[1], 'Type'), align: spXmlAttr(m[1], 'Alignment').toLowerCase(), atOnce: /\bAtOnce=/.test(m[1]), runs, newPage: /^yes$/i.test(spXmlAttr(m[1], 'StartsNewPage')) });
   }
   return out;
 }
@@ -456,7 +486,7 @@ function spFromFdx(xml) {
     if (!text) continue;
     const type = SP_FDX_TYPES[p.type.toLowerCase()] || 'action';
     let runs = p.runs;
-    if (type === 'character') runs = [{ text: spDropContd(text), b: false, i: false, u: false, s: false }];
+    if (type === 'character') runs = [{ text: spDropContd(text) + (p.atOnce ? ' ' + SCRIPT_PAIR_MARK : ''), b: false, i: false, u: false, s: false }];
     if (type === 'paren' && !text.startsWith('(')) runs = [{ text: '(' + text + ')', b: false, i: false, u: false, s: false }];
     lines.push(newPage && lines.length ? { type, runs, newPage } : { type, runs });
     newPage = false;
@@ -492,10 +522,20 @@ function spDropShotMark(runs) {
     return { ...r, text: r.text.slice(n) };
   }).filter((r) => r.text);
 }
+// a name's runs without the ^ that says two people talk at once
+function spDropPairMark(runs) {
+  let cut = runs.map((r) => r.text).join('').length - scriptNoPairMark(runs.map((r) => r.text).join('')).length;
+  return [...runs].reverse().map((r) => {
+    const n = Math.min(cut, r.text.length);
+    cut -= n;
+    return { ...r, text: r.text.slice(0, r.text.length - n) };
+  }).reverse().filter((r) => r.text);
+}
 // …and back out: lines [{type, runs}] (runs as paraRuns gives them)
 function spToFdx(lines, title = {}) {
   const NAMES = { heading: 'Scene Heading', action: 'Action', character: 'Character', paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition', shot: 'Shot' };
   const CAPS = ['heading', 'character', 'transition', 'shot'];
+  const SHUT = '      </DualDialogue>\n    </Paragraph>\n';
   const esc = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const textEl = (r, caps) => {
     const style = [r.b && 'Bold', r.i && 'Italic', r.u && 'Underline', r.s && 'Strikeout'].filter(Boolean).join('+');
@@ -503,10 +543,18 @@ function spToFdx(lines, title = {}) {
   };
   let out = '<?xml version="1.0" encoding="UTF-8" standalone="no" ?>\n<FinalDraft DocumentType="Script" Template="No" Version="1">\n\n  <Content>\n';
   let newPage = false;
-  for (const l of lines) {
+  // two people at once go in a <DualDialogue> of their own, in a paragraph
+  const pairs = scriptPairs(lines.map((l) => ({ type: l.type, newPage: l.newPage, text: (l.runs || []).map((r) => r.text).join('') })));
+  for (const [i, l] of lines.entries()) {
+    if (pairs.some((x) => x.to === i)) out += SHUT;
     newPage = newPage || !!l.newPage;
     let runs = (l.runs || []).filter((r) => r.text);
     if (!runs.length) continue;
+    if (l.type === 'character') runs = spDropPairMark(runs);
+    if (pairs.some((x) => x.first === i)) {
+      out += `    <Paragraph${newPage ? ' StartsNewPage="Yes"' : ''}>\n      <DualDialogue>\n`;
+      newPage = false;
+    }
     if (l.type === 'heading' && title.underlineHeadings) runs = runs.map((r) => ({ ...r, b: true, u: true }));
     // a marked shot goes out without its mark, in the writer's capitals
     const marked = l.type === 'shot' && spIsShot(runs.map((r) => r.text).join(''));
@@ -515,6 +563,7 @@ function spToFdx(lines, title = {}) {
     out += `    <Paragraph Type="${NAMES[l.type] || 'Action'}"${newPage ? ' StartsNewPage="Yes"' : ''}>\n${runs.map((r) => textEl(r, CAPS.includes(l.type) && !marked)).join('')}    </Paragraph>\n`;
     newPage = false;
   }
+  if (pairs.some((x) => x.to === lines.length)) out += SHUT;
   out += '  </Content>\n';
   const para = (text, align, st) => {
     const style = st ? [st.b && 'Bold', st.i && 'Italic', st.u && 'Underline'].filter(Boolean).join('+') : '';
@@ -552,7 +601,7 @@ const SP_NAMES = {
 };
 const spKey = (n) => K('⌘' + n, 'Ctrl+' + n);
 // the screen's own marks on a script's lines, never saved
-const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-line', 'data-check'];
+const SP_SCREEN_ATTRS = ['data-pg', 'data-fill', 'data-contd', 'data-ghost', 'data-ghost-empty', 'data-scene-note', 'data-line', 'data-check', 'data-side', 'data-up', 'data-room'];
 // characters NEO guessed from a line in capitals, and headings it made of
 // INT./EXT.: either goes back to action when the guess turns out wrong
 const spGuessed = new WeakSet();
@@ -577,11 +626,15 @@ function spCleanMarks(p) {
   // (a new line split from one that starts a page doesn't start one too)
   if (p.hasAttribute('data-newpage')) p.removeAttribute('data-newpage');
 }
+const SP_PAIR_MOST = 240; // lines in one speech of a pair
 // a page break's fill, as a custom property the stylesheet can read
 (() => {
   const st = document.createElement('style');
   let css = '';
   for (let n = 0; n <= SP_LINES_PER_PAGE; n++) css += `.sp-geom>p[data-fill="${n}"]{--fill:${n}}`;
+  // two people at once: how far the second speech moves up, and the room
+  // under it when the first one is longer
+  for (let n = 0; n <= SP_PAIR_MOST; n++) css += `.script-body>p[data-up="${n}"]{--up:${n}}.script-body>p[data-room="${n}"]{--room:${n}}`;
   st.textContent = css;
   document.head.appendChild(st);
 })();
@@ -593,7 +646,7 @@ function spParas() {
   for (const b of spBodies()) for (const p of b.children) if (p.tagName === 'P') out.push(p);
   return out;
 }
-const spLinesOf = (ps) => ps.map((p) => ({ type: spType(p), text: p.textContent }));
+const spLinesOf = (ps) => ps.map((p) => ({ type: spType(p), text: p.textContent, newPage: p.hasAttribute('data-newpage') }));
 // the line the caret is in (or was, before a click in the pane took focus)
 let spLastPara = null;
 function spCaretPara() {
@@ -672,7 +725,8 @@ function spAfterChange(p) {
   if (!body) return;
   spLastPara = p;
   syncChapter(body, spChapterOf(p));
-  spSchedule();
+  // (beside two people at once, the columns are set again before it shows)
+  spSchedule([p, p.previousElementSibling, p.nextElementSibling].some((x) => x && x.hasAttribute('data-side')) ? 0 : undefined);
   spRefreshGhost();
   spShowElement();
 }
@@ -695,6 +749,11 @@ function scriptKey(e, body) {
   if (cmd && !e.shiftKey && !e.altKey && /^Digit[1-7]$/.test(e.code || '')) {
     e.preventDefault();
     spSetElement(SP_TYPES[Number(e.code.slice(5)) - 1]);
+    return true;
+  }
+  if (cmd && !e.shiftKey && !e.altKey && e.code === 'Digit8') {
+    e.preventDefault();
+    spTogglePair();
     return true;
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return false;
@@ -779,6 +838,14 @@ function spEnter(p, body) {
     r.selectNodeContents(p);
     try { r.setStart(sel.anchorNode, sel.anchorOffset); } catch { /* where it is */ }
     if (r.toString().trim() === ')') spCaretToEnd(p);
+  }
+  // and in a name, before the ^ that says two people talk at once
+  if (type === 'character' && scriptIsSecond(text) && !spCaretAtEnd(p)) {
+    const sel = window.getSelection();
+    const r = document.createRange();
+    r.selectNodeContents(p);
+    try { r.setStart(sel.anchorNode, sel.anchorOffset); } catch { /* where it is */ }
+    if (r.toString().trim() === SCRIPT_PAIR_MARK) spCaretToEnd(p);
   }
   if (spCaretAtStart(p)) {
     // at the start of a line with words: an empty line opens above it, a
@@ -940,10 +1007,140 @@ function scriptInput(body) {
     else if (type === 'action' && text.startsWith('(') && p.previousElementSibling &&
       ['dialogue', 'paren'].includes(spType(p.previousElementSibling))) spSetClass(p, 'paren');
     spLastPara = p;
+    spPlacePairAt(p);
   }
   spSchedule();
   spRefreshGhost();
   spShowElement();
+}
+
+// ---- two people at once ----
+// Two speeches side by side, the way a script prints them. What says so is
+// the ^ after the second name, in the text itself, so it's there in a copy,
+// a paste, ⌘Z and the file; where the lines stand is the screen's own and
+// never saved. The lines stay one under the other in the page, and the
+// second speech is moved up beside the first.
+function spMarkPairs(ps, lines) {
+  const pairs = scriptPairs(lines);
+  const side = new Map();
+  for (const x of pairs) for (let i = x.first; i < x.to; i++) side.set(ps[i], i < x.second ? 'a' : 'b');
+  for (const p of ps) {
+    const want = side.get(p) || null;
+    if (p.getAttribute('data-side') !== want) { if (want) p.setAttribute('data-side', want); else p.removeAttribute('data-side'); }
+    if (want !== 'b') { p.removeAttribute('data-up'); p.removeAttribute('data-room'); }
+  }
+  return pairs;
+}
+// how high each speech stands, read from the page, and the second one put
+// beside the first (a page that isn't showing keeps its places)
+function spPlacePairs(ps, pairs) {
+  const tall = pairs.map((x) => {
+    const lh = parseFloat(getComputedStyle(ps[x.first]).lineHeight) || 0;
+    const from = (a, b) => ps[b].getBoundingClientRect().bottom - ps[a].getBoundingClientRect().top;
+    const room = parseFloat(getComputedStyle(ps[x.to - 1]).paddingBottom) || 0;
+    const zoom = ps[x.first].offsetHeight ? ps[x.first].getBoundingClientRect().height / ps[x.first].offsetHeight : 1;
+    return lh > 0 && ps[x.first].offsetHeight ? [from(x.first, x.second - 1) / zoom / lh, (from(x.second, x.to - 1) / zoom - room) / lh].map((n) => Math.min(SP_PAIR_MOST, Math.max(1, Math.round(n)))) : null;
+  });
+  pairs.forEach((x, k) => {
+    if (!tall[k]) return;
+    const [a, b] = tall[k];
+    for (let i = x.second; i < x.to; i++) {
+      for (const [name, want] of [['data-up', i === x.second ? String(a) : null], ['data-room', i === x.to - 1 && a > b ? String(a - b) : null]]) {
+        if (ps[i].getAttribute(name) !== want) { if (want) ps[i].setAttribute(name, want); else ps[i].removeAttribute(name); }
+      }
+    }
+  });
+}
+// the pair a line is in, set again as it's typed
+function spPlacePairAt(p) {
+  if (!p.hasAttribute('data-side')) return;
+  const ps = [p];
+  const starts = (q) => q.getAttribute('data-side') === 'a' && spType(q) === 'character';
+  while (!starts(ps[0]) && ps[0].previousElementSibling && ps[0].previousElementSibling.hasAttribute('data-side')) ps.unshift(ps[0].previousElementSibling);
+  for (let n = p.nextElementSibling; n && n.hasAttribute('data-side') && !starts(n); n = n.nextElementSibling) ps.push(n);
+  const second = ps.findIndex((q) => q.getAttribute('data-side') === 'b');
+  if (second > 0) spPlacePairs(ps, [{ first: 0, second, to: ps.length }]);
+}
+// What the button would do for the line the caret is in: { name, first, on },
+// the second speaker's line, the first's, and whether they talk at once now.
+// null when no two speeches stand together here. Only the speeches around
+// the line are looked at, so it's quick in a long script
+function spPairHere(p = spCaretPara()) {
+  if (!p) return null;
+  const talk = (q) => q && q.tagName === 'P' && (spType(q) !== 'action' && spType(q) !== 'heading' && spType(q) !== 'transition' || !q.textContent.trim());
+  if (!talk(p)) return null;
+  const ps = [p];
+  while (talk(ps[0].previousElementSibling)) ps.unshift(ps[0].previousElementSibling);
+  while (talk(ps[ps.length - 1].nextElementSibling)) ps.push(ps[ps.length - 1].nextElementSibling);
+  const at = ps.indexOf(p);
+  const lines = spLinesOf(ps);
+  const is = scriptPairs(lines).find((x) => at >= x.first && at < x.to);
+  if (is) return { first: ps[is.first], name: ps[is.second], on: true };
+  // this speech and the one before it, or the first one and the next
+  const names = lines.flatMap((l, i) => (l.type === 'character' ? [i] : []));
+  for (const k of [names.filter((i) => i <= at).pop(), names.find((i) => i > at)]) {
+    if (k === undefined || scriptIsSecond(lines[k].text)) continue;
+    const would = scriptPairs(lines.map((l, i) => (i === k ? { ...l, text: l.text + SCRIPT_PAIR_MARK } : l))).find((x) => x.second === k && at >= x.first && at < x.to);
+    if (would) return { first: ps[would.first], name: ps[k], on: false };
+  }
+  return null;
+}
+// ⌘8, the button beside the speech, the pane, the Format menu: the ^ goes in
+// after the second name, or comes off. Typed in, so ⌘Z takes it back
+function spTogglePair() {
+  const p = spCaretPara();
+  const at = spPairHere(p);
+  if (!at) { toast(t('Two people talk at once when one speech comes right after another. Put the cursor in the second one.'), 5000); return; }
+  const body = spBodyOf(p);
+  const sel = window.getSelection();
+  let off = p.textContent.length;
+  if (document.activeElement === body && sel.rangeCount && p.contains(sel.anchorNode)) {
+    const r = document.createRange();
+    r.selectNodeContents(p);
+    r.setEnd(sel.anchorNode, sel.anchorOffset);
+    off = r.toString().length;
+  } else body.focus({ preventScroll: true });
+  const text = at.name.textContent;
+  if (at.on) {
+    selectChars(at.name, scriptNoPairMark(text).length, text.length);
+    document.execCommand('delete');
+    if (!at.name.textContent && !at.name.querySelector('br')) at.name.appendChild(document.createElement('br'));
+  } else {
+    selectChars(at.name, text.length, text.length);
+    spInsert((/\S$/.test(text) ? ' ' : '') + SCRIPT_PAIR_MARK);
+  }
+  off = Math.min(off, p.textContent.length);
+  selectChars(p, off, off);
+  spAfterChange(p);
+  spRepaginate();
+}
+// The button itself, over the paper and no part of it: at the second name
+// while the caret is in one of two speeches that stand together, or above
+// them when they already talk at once
+let spPairOn = false; // for the Format menu's tick
+function spPairButton() {
+  const at = book && isScript() && currentTab === 'manuscript' && !$('#editor-view').hidden ? spPairHere() : null;
+  let b = $('#sp-pair');
+  if (spPairOn !== !!(at && at.on)) { spPairOn = !!(at && at.on); spReportState(); }
+  for (const el of $$('#nav-list .sp-pair-el')) el.classList.toggle('current', spPairOn);
+  if (!at) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'sp-pair';
+    // the caret stays where it is, and the keyboard up
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.onclick = () => spTogglePair();
+  }
+  setText(b, at.on ? t('Take turns') : t('At once'));
+  b.setAttribute('aria-pressed', String(at.on));
+  b.title = at.on ? t('They talk at the same time. One after the other instead') : t('Both talk at the same time');
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
+  const paper = $('#paper').getBoundingClientRect();
+  const row = (at.on ? at.first : at.name).getBoundingClientRect();
+  b.classList.toggle('above', at.on);
+  b.style.top = (row.top - paper.top) / zoom + 'px';
+  b.style.left = (spBodyOf(at.name).getBoundingClientRect().right - paper.left) / zoom + 'px';
+  if (!b.isConnected) $('#paper').appendChild(b);
 }
 
 // ---- a scene's card note, in gray on its empty first line ----
@@ -994,6 +1191,8 @@ function spCheckText(f) {
     case 'never-reached': return t('The story never gets here, because of the {word} above.', { word: f.word });
     case 'no-flag': return t('{name} is never set.', { name: f.name }) + near;
     case 'speaker-like': case 'sort-like': return t('{name} is only here once.', { name: f.name }) + near;
+    case 'no-pair': return t('{name} has nobody to talk at once with. The other speech has to stand right above this one.', { name: f.name });
+    case 'third-voice': return t('Only two people can talk at once.');
     case 'nobody-speaks': return t('{name} says nothing.', { name: f.name });
     case 'spoken-word': return t('{name} would say this out loud.', { name: f.who });
     case 'name-shape': return t('A label is one word, like {name}.', { name: f.name });
@@ -1006,6 +1205,7 @@ function spCheckText(f) {
 function spFixText(f) {
   if (f.fix.after) return t('Add the end');
   if (f.fix.type) return t('Take it out of the speech');
+  if (f.code === 'no-pair' || f.code === 'third-voice') return t('Take turns');
   if (f.fix.set[0] === SCRIPT_PLAIN_MARK) return t('Keep it as a stage direction');
   return t('Change it to {text}', { text: f.fix.set });
 }
@@ -1058,7 +1258,8 @@ function spCheckButtons() {
   layer.textContent = '';
   const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
   const top = $('#paper').getBoundingClientRect().top;
-  for (const p of new Set(spFound.map((f) => f.p))) {
+  let last = -Infinity;
+  for (const p of [...new Set(spFound.map((f) => f.p))].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)) {
     const mine = spFound.filter((f) => f.p === p);
     const quiet = mine.every((f) => SP_QUIET.includes(f.code));
     const b = document.createElement('button');
@@ -1066,7 +1267,9 @@ function spCheckButtons() {
     b.textContent = quiet ? '…' : '!';
     b.title = mine.map(spCheckText).join(' ');
     b.setAttribute('aria-label', b.title);
-    b.style.top = (p.getBoundingClientRect().top - top) / zoom + 'px';
+    // (two people at once can both have one on the same row)
+    last = Math.max((p.getBoundingClientRect().top - top) / zoom, p.hasAttribute('data-side') ? last + 28 : -Infinity);
+    b.style.top = last + 'px';
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.onclick = (e) => spShowCheck(p, e.clientX, e.clientY, b);
     layer.appendChild(b);
@@ -1164,7 +1367,8 @@ function spMeasure(ps, live) {
   if (live && ps.length) {
     const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 0;
     const first = ps[0].getBoundingClientRect().height;
-    if (lh > 0 && first > 0) return ps.map((p) => Math.max(1, Math.round(p.getBoundingClientRect().height / lh)));
+    // (less the room kept under the shorter of two people at once)
+    if (lh > 0 && first > 0) return ps.map((p) => Math.max(1, Math.round(p.getBoundingClientRect().height / lh) - (Number(p.getAttribute('data-room')) || 0)));
   }
   let room = $('#sp-measure');
   if (!room) {
@@ -1180,7 +1384,7 @@ function spMeasure(ps, live) {
   const frag = document.createDocumentFragment();
   for (const p of ps) {
     const c = p.cloneNode(true);
-    for (const a of ['data-pg', 'data-fill', 'data-ghost', 'data-ghost-empty']) c.removeAttribute(a);
+    for (const a of ['data-pg', 'data-fill', 'data-ghost', 'data-ghost-empty', 'data-up', 'data-room']) c.removeAttribute(a);
     frag.appendChild(c);
   }
   inner.appendChild(frag);
@@ -1198,10 +1402,11 @@ function spRepaginate() {
     const c = spContdOn() && lines[i].type === 'character' && spContd(lines, i);
     if (p.hasAttribute('data-contd') !== c) p.toggleAttribute('data-contd', c);
   });
+  const pairs = spMarkPairs(ps, lines);
   const narrow = $('#paper').classList.contains('narrow');
   const live = !narrow && currentTab === 'manuscript' && !$('#paper').hidden;
   const counts = spMeasure(ps, live);
-  const pg = spPaginate(ps.map((p, i) => ({ type: lines[i].type, marked: p.classList.contains('sp-marked'), lines: counts[i], newPage: p.hasAttribute('data-newpage') })));
+  const pg = spPaginate(ps.map((p, i) => ({ type: lines[i].type, marked: p.classList.contains('sp-marked'), side: p.getAttribute('data-side'), lines: counts[i], newPage: p.hasAttribute('data-newpage') })));
   ps.forEach((p, i) => {
     const a = pg.at[i];
     const page = spPageMark(i, a.brk) ? String(a.page) : null;
@@ -1210,7 +1415,9 @@ function spRepaginate() {
     if (p.getAttribute('data-fill') !== fill) { if (fill) p.setAttribute('data-fill', fill); else p.removeAttribute('data-fill'); }
   });
   spSceneNoteGhosts(ps, lines);
+  spPlacePairs(ps, pairs);
   spMarkLines(ps, lines);
+  spPairButton();
   const chapters = $('#chapters');
   chapters.style.setProperty('--sp-last', String(Math.max(0, SP_LINES_PER_PAGE - pg.used)));
   if (narrow) chapters.style.setProperty('--sp-fullw', chapters.clientWidth + 'px');
@@ -1218,7 +1425,7 @@ function spRepaginate() {
   const scenes = [];
   ps.forEach((p, i) => {
     if (lines[i].type === 'heading') scenes.push({ p, i, slug: lines[i].text.trim(), lines: 0 });
-    if (scenes.length) scenes[scenes.length - 1].lines += counts[i] + pg.at[i].before;
+    if (scenes.length) scenes[scenes.length - 1].lines += pg.at[i].takes || 0;
   });
   const before = spLayout.scenes.map((s) => s.slug + s.lines).join('|');
   spLayout = { ps, at: pg.at, pages: pg.pages, used: pg.used, scenes, counts };
@@ -1271,9 +1478,10 @@ let spShownElement = null;
 function spShowElement() {
   const p = spCaretPara();
   const type = p ? spType(p) : null;
+  spPairButton();
   if (type === spShownElement) return;
   spShownElement = type;
-  for (const el of $$('#nav-list .sp-el')) el.classList.toggle('current', el.dataset.el === type);
+  for (const el of $$('#nav-list .sp-el[data-el]')) el.classList.toggle('current', el.dataset.el === type);
   spReportState();
 }
 // the scene the caret is in, lit in the pane
@@ -1284,7 +1492,7 @@ function spHighlightScene() {
 function spReportState() {
   if (!window.neo.scriptState) return;
   const on = !!book && isScript() && !$('#editor-view').hidden;
-  window.neo.scriptState({ book: !!book && !$('#editor-view').hidden, on, element: on ? spShownElement || 'action' : null, underline: on && spUnderlineOn(), contd: on && spContdOn() });
+  window.neo.scriptState({ book: !!book && !$('#editor-view').hidden, on, element: on ? spShownElement || 'action' : null, underline: on && spUnderlineOn(), contd: on && spContdOn(), pair: on && spPairOn });
 }
 // the Format menu's two script-style items, and Page Break Here
 function spToggleStyle(key) {
@@ -1339,6 +1547,15 @@ function renderScriptNav() {
     pressable(item, t(SP_NAMES[type]));
     list.appendChild(item);
   });
+  const two = document.createElement('div');
+  two.className = 'nav-item sp-el sp-pair-el';
+  two.innerHTML = '<div class="n-row"><span class="n-label"></span><span class="n-words"></span></div>';
+  two.querySelector('.n-label').textContent = t('Two at once');
+  two.querySelector('.n-words').textContent = spKey(SP_TYPES.length + 1);
+  two.addEventListener('mousedown', (e) => e.preventDefault());
+  two.onclick = () => spTogglePair();
+  pressable(two, t('Two at once'));
+  list.appendChild(two);
   const help = document.createElement('div');
   help.className = 'nav-item sp-help';
   help.innerHTML = '<div class="n-row"><span class="n-label"></span></div>';
@@ -1779,7 +1996,8 @@ function spApplyStyle() {
 const SP_CAPS = ['heading', 'character', 'transition', 'shot'];
 function spRunsHtml(l) {
   const caps = SP_CAPS.includes(l.type) && !(l.type === 'shot' && spIsShot(l.text));
-  return l.runs.map((r) => runHtml({ ...r, text: caps ? r.text.toUpperCase() : r.text })).join('') + (l.contd ? " (CONT'D)" : '');
+  const runs = l.type === 'character' ? spDropPairMark(l.runs) : l.runs;
+  return runs.map((r) => runHtml({ ...r, text: caps ? r.text.toUpperCase() : r.text })).join('') + (l.contd ? " (CONT'D)" : '');
 }
 async function spPdfHtml() {
   // (an empty line that starts a page passes its page on to the next one)
@@ -1797,21 +2015,28 @@ async function spPdfHtml() {
     return p;
   });
   await document.fonts.load('1em "Courier Prime"').catch(() => {});
+  const pairs = scriptPairs(lines);
+  for (const x of pairs) for (let i = x.first; i < x.to; i++) ps[i].setAttribute('data-side', i < x.second ? 'a' : 'b');
   const counts = spMeasure(ps, false);
-  const pg = spPaginate(lines.map((l, i) => ({ type: l.type, marked: l.type === 'shot' && spIsShot(l.text), lines: counts[i], newPage: l.newPage })));
+  const pg = spPaginate(lines.map((l, i) => ({ type: l.type, side: ps[i].getAttribute('data-side'), marked: l.type === 'shot' && spIsShot(l.text), lines: counts[i], newPage: l.newPage })));
   const pages = [];
+  const line = (l, above) => `<p${spClassAttr(l.type, l.text)} style="margin-top:${above}em">${spRunsHtml(l) || '&nbsp;'}</p>`;
   lines.forEach((l, i) => {
     const a = pg.at[i];
+    const two = pairs.find((x) => i >= x.first && i < x.to);
+    if (two && i > two.first) return; // it went with the first line of the two
     if (!pages[a.page - 1]) pages[a.page - 1] = [];
-    const cls = spClassAttr(l.type, l.text);
-    const html = spRunsHtml(l) || '&nbsp;';
-    pages[a.page - 1].push(`<p${cls} style="margin-top:${a.before}em">${html}</p>`);
+    // two people at once: a column each, in a row of its own
+    const column = (from, to) => `<div>${lines.slice(from, to).map((x, k) => line(x, k ? pg.at[from + k].before : 0)).join('')}</div>`;
+    const put = two ? (above) => `<div class="two" style="margin-top:${above}em">${column(two.first, two.second)}${column(two.second, two.to)}</div>` : (above) => line(l, above);
+    const high = two ? a.takes - a.before : counts[i];
+    pages[a.page - 1].push(put(a.before));
     // longer than the room left on its page: the rest is carried onto the
     // pages after, each showing the next slice of the same paragraph
     let shown = SP_LINES_PER_PAGE - (a.top || 0);
-    for (let k = a.page; shown < counts[i]; k++) {
+    for (let k = a.page; shown < high; k++) {
       if (!pages[k]) pages[k] = [];
-      pages[k].push(`<p${cls} style="margin-top:-${shown}em">${html}</p>`);
+      pages[k].push(put(-shown));
       shown += SP_LINES_PER_PAGE;
     }
   });
@@ -1842,6 +2067,13 @@ p.sp-dialogue { margin-left: 6em; width: 21.3em; }
 p.sp-transition { text-align: right; }
 p.sp-heading, p.sp-shot { font-weight: bold; }
 p.sp-marked { border-left: 2pt solid #000; margin-left: -8pt; padding-left: 6pt; }
+.two { display: flex; width: 36.3em; }
+.two > div { flex: none; width: 17.1em; }
+.two > div + div { margin-left: 2.1em; }
+.two p { width: 17.1em; }
+.two p.sp-dialogue { width: 17.1em; margin-left: 0; }
+.two p.sp-paren { width: 13.5em; margin-left: 1.8em; }
+.two p.sp-character { width: 13.5em; margin-left: 3.6em; }
 ${spUnderlineOn() ? 'p.sp-heading { text-decoration: underline; }' : ''}
 .title { text-align: center; }
 .tp-main { position: absolute; top: 3.5in; left: 1.5in; width: 6in; }

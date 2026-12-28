@@ -161,7 +161,7 @@ test('Fountain in: a pasted script comes back as its elements', () => {
   ].join('\n');
   assert.deepEqual(plain(sp.spFromFountain(src)), [
     L('heading', 'EXT. MARINA - NIGHT'), L('action', 'Fog. A bell rings.'), L('character', 'KIM'), L('paren', '(quietly)'),
-    L('dialogue', 'Three nights.'), L('character', 'VERNON'), L('dialogue', 'Four.'), L('transition', 'CUT TO:'),
+    L('dialogue', 'Three nights.'), L('character', 'VERNON ^'), L('dialogue', 'Four.'), L('transition', 'CUT TO:'),
     L('heading', 'FLASHBACK'), L('action', 'LOUD NOISE'), { ...L('character', 'McCLANE'), newPage: true }, L('dialogue', 'Yippee.')
   ]);
 });
@@ -239,7 +239,7 @@ test('Final Draft in: styles, dual dialogue, a title page, (CONT\'D) off the nam
   const { lines, title } = plain(sp.spFromFdx(xml));
   assert.deepEqual(lines.map((l) => l.type + ':' + l.runs.map((x) => x.text).join('')), [
     'heading:INT. GALLEY - NIGHT', 'action:The bell rings & stops.', 'character:KIM', 'dialogue:Now.',
-    'character:VERNON', 'paren:(quietly)', 'dialogue:Now.', 'action:THE END'
+    'character:VERNON ^', 'paren:(quietly)', 'dialogue:Now.', 'action:THE END'
   ]);
   assert.equal(lines[1].runs[1].b && lines[1].runs[1].i, true);
   assert.deepEqual(title, { title: 'NO WIND', credit: 'Written by', author: 'Hugh Howey', contact: 'Nelson Literary', draft: 'Draft 2' });
@@ -309,4 +309,67 @@ test('a marked shot goes to Final Draft without the slash and in its own capital
 test('one blank line above a marked shot, two above a heading of its own', () => {
   const at = sp.spPaginate([{ type: 'action', lines: 1 }, { type: 'shot', marked: true, lines: 1 }, { type: 'shot', lines: 1 }]).at;
   assert.deepEqual(plain(at.map((a) => a.before)), [0, 1, 2]);
+});
+
+test('two people at once: side by side they take the room of the longer one, and stay on one page', () => {
+  const it = (type, lines, side, extra) => ({ type, lines, side, ...extra });
+  const two = [it('action', 1), it('character', 1, 'a'), it('dialogue', 4, 'a'), it('character', 1, 'b'), it('paren', 1, 'b'), it('dialogue', 1, 'b'), it('action', 1)];
+  let pg = plain(sp.spPaginate(two));
+  assert.deepEqual(pg.at.map((a) => a.before), [0, 1, 0, 0, 0, 0, 1]);
+  assert.deepEqual(pg.at.map((a) => a.top), [0, 2, 3, 2, 3, 4, 8]);
+  assert.deepEqual(pg.at.map((a) => a.takes || 0), [1, 6, 0, 0, 0, 0, 2]);
+  assert.equal(pg.used, 9);
+  // the second one the longer
+  pg = plain(sp.spPaginate([it('character', 1, 'a'), it('dialogue', 1, 'a'), it('character', 1, 'b'), it('dialogue', 5, 'b'), it('action', 1)]));
+  assert.deepEqual(pg.at.map((a) => a.top), [0, 1, 0, 1, 7]);
+  // not room for both: both go over, and the page counts once
+  pg = plain(sp.spPaginate([it('action', 50), ...two.slice(1)]));
+  assert.deepEqual(pg.at.map((a) => a.page), [1, 2, 2, 2, 2, 2, 2]);
+  assert.equal(pg.at.filter((a) => a.brk).length, 1);
+  assert.equal(pg.pages, 2);
+  // two pairs in a row are two pairs
+  pg = plain(sp.spPaginate([...two.slice(1, 6), ...two.slice(1, 6)]));
+  assert.deepEqual(pg.at.map((a) => a.top), [0, 1, 0, 1, 2, 6, 7, 6, 7, 8]);
+  // longer than a page: what follows comes after the longer one
+  pg = plain(sp.spPaginate([it('character', 1, 'a'), it('dialogue', 60, 'a'), it('character', 1, 'b'), it('dialogue', 2, 'b'), it('action', 1)]));
+  assert.deepEqual(pg.at.map((a) => a.page), [1, 1, 1, 1, 2]);
+  assert.equal(pg.at[4].top, 8);
+});
+
+test('two people at once in Fountain: the ^ last on the second name, there and back', () => {
+  const said = [L('character', 'KIM'), L('paren', '(quietly)'), L('dialogue', 'Now.'), L('character', 'VERNON (V.O.) ^'), L('dialogue', 'Now.')];
+  const out = sp.spToFountain(said);
+  assert.equal(out, 'KIM\n(quietly)\nNow.\n\nVERNON (V.O.) ^\nNow.\n');
+  assert.deepEqual(plain(sp.spFromFountain(out)), said);
+  // however it was spaced, forced or carried in
+  for (const [typed, name] of [['STEEL^', 'STEEL ^'], ['STEEL    ^', 'STEEL ^'], ['@McCLANE ^', 'McCLANE ^'], ['STEEL (CONT\'D) ^', 'STEEL ^']]) {
+    assert.equal(sp.spFromFountain(`BRICK\nScrew it.\n\n${typed}\nScrew it.`)[2].text, name);
+  }
+  assert.match(sp.spToFountain([L('character', 'kim'), L('dialogue', 'A.'), L('character', 'man in the blue hat, waving^'), L('dialogue', 'B.')]), /\n@MAN IN THE BLUE HAT, WAVING \^\n/);
+});
+
+test('two people at once in Final Draft: a <DualDialogue> of their own, there and back', () => {
+  const run = (text, extra = {}) => ({ text, b: false, i: false, u: false, s: false, ...extra });
+  const line = (type, text, extra) => ({ type, runs: [run(text)], ...extra });
+  const lines = [line('action', 'Rain.'), line('character', 'KIM', { newPage: true }), line('dialogue', 'Now.'), line('character', 'VERNON ^'), line('paren', '(quietly)'),
+    { type: 'dialogue', runs: [run('Now'), run(' or never.', { i: true })] }, line('character', 'KIM'), line('dialogue', 'Fine.')];
+  const xml = sp.spToFdx(lines);
+  assert.doesNotMatch(xml, /\^/);
+  assert.match(xml, new RegExp('<Paragraph StartsNewPage="Yes">\\n\\s*<DualDialogue>\\n\\s*<Paragraph Type="Character">\\n\\s*<Text>KIM</Text>[\\s\\S]*<Text>VERNON</Text>[\\s\\S]*or never\\.</Text>\\n\\s*</Paragraph>\\n\\s*</DualDialogue>\\n\\s*</Paragraph>\\n\\s*<Paragraph Type="Character">\\n\\s*<Text>KIM</Text>'));
+  assert.equal(xml.split('<Paragraph').length, xml.split('</Paragraph>').length);
+  assert.deepEqual(plain(sp.spFromFdx(xml).lines), plain(lines));
+  // at the very end of a script, too
+  const end = sp.spToFdx(lines.slice(0, 6));
+  assert.match(end, /<\/DualDialogue>\n\s*<\/Paragraph>\n\s*<\/Content>/);
+  assert.deepEqual(plain(sp.spFromFdx(end).lines), plain(lines.slice(0, 6)));
+  // as others write it: a type and an id on the paragraph around the two
+  const theirs = xml.replace('<Paragraph StartsNewPage="Yes">', '<Paragraph Type="General" id="7" StartsNewPage="Yes">');
+  assert.deepEqual(plain(sp.spFromFdx(theirs).lines), plain(lines));
+});
+
+test('a ^ with nobody to talk at once with leaves no mark in Final Draft, and stays in Fountain', () => {
+  const alone = [L('action', 'Rain.'), L('character', 'KIM ^'), L('dialogue', 'Now.')];
+  assert.match(sp.spToFountain(alone), /KIM \^/);
+  const xml = sp.spToFdx(alone.map((l) => ({ ...l, runs: [{ text: l.text }] })));
+  assert.doesNotMatch(xml, /\^|Dual/);
 });

@@ -1037,6 +1037,7 @@ async function showSnapshot(name) {
     body.appendChild(snapHolderEl(ch.html));
     sec.appendChild(body);
     v.appendChild(sec);
+    if (isScript()) { const ps = [...body.children].filter((p) => p.tagName === 'P'); spPlacePairs(ps, spMarkPairs(ps, spLinesOf(ps))); }
     if (ch.same) continue;
     const paras = [...body.children];
     if (ch.now === null) { paras.forEach((p) => p.classList.add('snap-gone')); continue; }
