@@ -269,11 +269,12 @@ async function main() {
           const ps = [...document.querySelector('.chapter-body').children];
           const box = (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
           const b = document.querySelector('#sp-pair');
-          return { ps: ps.map(box), wide: ps.slice(1).filter((q) => q.scrollWidth > q.clientWidth + 2).map((q) => q.textContent), button: b && { ...box(b), says: b.textContent }, page: box(document.querySelector('#chapters')), high: innerHeight };
+          return { narrow: document.querySelector('#paper').classList.contains('narrow'), ps: ps.map(box), wide: ps.slice(1).filter((q) => q.scrollWidth > q.clientWidth + 2).map((q) => q.textContent), button: b && { ...box(b), says: b.textContent }, page: box(document.querySelector('#chapters')), high: innerHeight };
         })()`);
         await at(7, 4);
         await tick(300);
         let now = await look();
+        assert.equal(now.narrow, name === 'phone');
         const [june, , said, otto, , left, after] = now.ps.slice(2);
         assert.ok(Math.abs(june.top - otto.top) <= 1, JSON.stringify([june, otto]));
         for (const a of now.ps.slice(2, 5)) for (const b of now.ps.slice(5, 8)) assert.ok(a.right <= b.left, 'the columns don\'t touch');
@@ -281,7 +282,7 @@ async function main() {
         for (const q of now.ps) assert.ok(q.left >= now.page.left && q.right <= now.page.right + 1);
         assert.deepEqual(now.wide, []);
         assert.equal(now.button.says, 'Take turns');
-        assert.ok(now.button.bottom <= otto.top + 2 && now.button.left >= now.page.left && now.button.right <= now.page.right, JSON.stringify(now.button));
+        assert.ok(now.button.bottom <= otto.top + 3 && now.button.bottom - now.button.top < 24 && now.button.left >= now.page.left && now.button.right <= now.page.right, JSON.stringify(now.button));
         await shoot(name + '-two-on');
         await at(12, 2);
         await tick(300);

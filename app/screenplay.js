@@ -1795,7 +1795,7 @@ function spEditorMode() {
   }
 }
 if (SP_NARROW.addEventListener) {
-  SP_NARROW.addEventListener('change', () => { if (book && isScript() && !$('#editor-view').hidden) { const c = captureCaret(); renderChapters(); restoreCaret(c); } });
+  SP_NARROW.addEventListener('change', () => { if (book && isScript() && !$('#editor-view').hidden) { const c = captureCaret(); spEditorMode(); renderChapters(); restoreCaret(c); } });
 }
 window.addEventListener('resize', () => { if (book && isScript() && $('#paper').classList.contains('narrow')) spSchedule(200); });
 
