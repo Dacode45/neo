@@ -143,7 +143,7 @@ const places = () => js(`(() => {
   const ps = [...document.querySelector('.chapter-body').children];
   const lh = parseFloat(getComputedStyle(ps[0]).lineHeight);
   const at = ps[0].getBoundingClientRect();
-  return ps.map((p) => { const r = p.getBoundingClientRect(); return [p.getAttribute('data-side'), Math.round((r.top - at.top) / lh), r.left > at.left + document.querySelector('.chapter-body').clientWidth / 2 ? 'right' : 'left', Math.round(r.height / lh)]; });
+  return ps.map((p) => { const r = p.getBoundingClientRect(); return [p.getAttribute('data-side'), Math.round((r.top - at.top) / lh), r.left > document.querySelector('.chapter-body').getBoundingClientRect().left + document.querySelector('.chapter-body').getBoundingClientRect().width / 2 ? 'right' : 'left', Math.round(r.height / lh)]; });
 })()`);
 const TWO = '<p>Rain.</p><p class="sp-character">KIM</p><p class="sp-dialogue">Take the coat, the key and the lamp, and don\'t stop on the bridge, whatever you hear.</p><p class="sp-character">BO</p><p class="sp-paren">(low)</p><p class="sp-dialogue">Stay.</p><p>The door.</p>';
 

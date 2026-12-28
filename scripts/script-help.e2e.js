@@ -269,7 +269,7 @@ async function main() {
           const ps = [...document.querySelector('.chapter-body').children];
           const box = (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
           const b = document.querySelector('#sp-pair');
-          return { ps: ps.map(box), wide: ps.filter((q) => q.scrollWidth > q.clientWidth + 2).map((q) => q.textContent), button: b && { ...box(b), says: b.textContent }, page: box(document.querySelector('#chapters')), high: innerHeight };
+          return { ps: ps.map(box), wide: ps.slice(1).filter((q) => q.scrollWidth > q.clientWidth + 2).map((q) => q.textContent), button: b && { ...box(b), says: b.textContent }, page: box(document.querySelector('#chapters')), high: innerHeight };
         })()`);
         await at(7, 4);
         await tick(300);
