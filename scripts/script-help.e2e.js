@@ -304,6 +304,18 @@ async function main() {
       });
     }
 
+    await test('the button for two at once stays with the script', async () => {
+      assert.equal(await js(`!!document.querySelector('#sp-pair')`), true);
+      for (const id of await js(`library.shelves[0].bookIds`)) {
+        await js(`(async () => { await backToShelf(); await openBook('${id}'); })()`);
+        await tick(200);
+        if (await js('isScript()')) continue;
+        assert.equal(await js(`!!document.querySelector('#sp-pair')`), false);
+        return;
+      }
+      throw new Error('no novel to open');
+    });
+
     await test('no uncaught error in all that', async () => { assert.deepEqual(errors, []); });
     if (shots) {
       win.setContentSize(1180, 820);
